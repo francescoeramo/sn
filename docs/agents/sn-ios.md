@@ -15,13 +15,21 @@ Leggi AGENTS.md e il manuale come richiesto dal repository. Per iOS carica la sk
 ## Stato e incremento successivo
 
 Leggi [STATO-IOS.md](../STATO-IOS.md) e [PROSSIMA-SESSIONE.md](../PROSSIMA-SESSIONE.md).
-M0 è funzionante, M0.5 completata, M1 implementata e installata; restano i gate
-manuali picker/accessibilità. Le API M1 sono già bearer e gli XCTest sessione/HTTP
-Linux sono distinti dal runner Darwin/SwiftUI. Non rifare M0.5 o l'implementazione M1.
+M0 funzionante, M0.5 completata, M1 chiusa per lo sviluppo. M2.1 lettura/player
+foto implementati, installati e accettati dal proprietario il 27 ottobre 2026.
+Il prossimo incremento è **M2.2 pubblicazione storie foto**: contratto mirato,
+test e composer secondo il [piano M2](../PIANO-IOS-M2.md). La lettura
+GET /api/native/stories esiste; pubblicazione/view/viewers restano proposte
+finché non implementate. Non ripetere M0.5/M1/M2.1 senza una regressione.
+L'ascolto VoiceOver del player non è attestato: non trasformare l'accettazione
+del proprietario in una prova tecnica mai eseguita.
 
-Il [piano M2](../PIANO-IOS-M2.md) definisce storie native per incrementi.
-Le route elencate sono proposte, non API esistenti. Chiusa M1, iniziare soltanto
-M2.1 dal contratto dati/test e poi dal player foto. Chat e altri domini restano successivi.
+Per il percorso completo leggi [PERCORSO-APP-STORE.md](../PERCORSO-APP-STORE.md).
+Carica app-development quando disponibile. Non leggere, analizzare, modificare
+o versionare file .env, credenziali, chiavi private, token, firme o configurazioni
+provider/auth. Le istruzioni storiche nei vecchi comandi non prevalgono sulla
+memoria corrente. Non stimare la quota residua dall'ampiezza del contesto;
+fermati al 10% solo se il valore è esposto dal servizio.
 
 ## Metodo
 

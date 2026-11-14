@@ -7,6 +7,10 @@ e gli output di build non sono documenti operativi da riscrivere manualmente.
 
 ## Punti di ingresso
 
+- [Percorso fino all'App Store](PERCORSO-APP-STORE.md): piano del 14 novembre 2026,
+  dal prossimo incremento M2.2 a distribuzione, manutenzione e aggiornamenti.
+- [OpenCode](OPENCODE.md): skill integrate, workflow e comandi di ripresa verificati.
+
 - [Manuale del progetto](MANUALE-PROGETTO.md): contesto completo obbligatorio.
 - [Stato iOS](STATO-IOS.md): stato e gate correnti.
 - [Piano nativo](PIANO-APP-NATIVA.md): invarianti e storia delle tappe.

@@ -1,5 +1,19 @@
 # SN — manuale operativo del progetto
 
+## Strumenti e percorso di rilascio — 14 novembre 2026
+
+OpenCode 2.2.5, skill browser/desktop Vercel e workflow generale integrati;
+guida aggiornata in [OPENCODE.md](OPENCODE.md). Il piano dettagliato dalla
+prossima tappa M2.2 fino a parità nativa, TestFlight, App Store, manutenzione
+e aggiornamenti è [PERCORSO-APP-STORE.md](PERCORSO-APP-STORE.md).
+Nessun nuovo incremento/test applicativo, accesso cloud o pubblicazione eseguiti.
+Il checkpoint è [PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md).
+
+Per la richiesta corrente e le riprese correlate vale il divieto di leggere,
+analizzare, modificare o versionare .env, chiavi/token privati, credenziali,
+firme e configurazioni provider/auth. Prevale sulle procedure storiche sotto;
+non eseguire comandi che stampino ambiente o configurazioni risolte.
+
 <!-- sn-ios-context:start -->
 > **Stato iOS al 27 ottobre 2026:** M1 chiusa per lo sviluppo; M2.1 lettura e
 > player foto installati e accettati come funzionanti dal proprietario. Prossimo

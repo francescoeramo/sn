@@ -1,5 +1,11 @@
 # Stato iOS — punto di riferimento per le sessioni
 
+Nota strumenti del **14 novembre 2026**: nessun nuovo incremento o test iOS
+eseguito. Stato applicativo sotto invariato, prossimo incremento **M2.2**.
+OpenCode e memoria aggiornati: [OPENCODE.md](OPENCODE.md),
+[ripresa](PROSSIMA-SESSIONE.md) e [percorso App Store](PERCORSO-APP-STORE.md).
+Le istruzioni storiche che invitano a iniziare M1/M2.1 non prevalgono su questo stato.
+
 Aggiornamento: **27 ottobre 2026, fine sessione**.
 
 ## Accettazione del proprietario — 27 ottobre 2026, fine sessione

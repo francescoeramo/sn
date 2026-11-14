@@ -21,7 +21,7 @@
       "description": "Fast, low-context SN status and next-step answers",
       "mode": "primary",
       "model": "deepseek/deepseek-flash#low",
-      "system": "Answer concise project-status questions in Italian. Use only tools actually available in this turn: read for known files, grep for text, glob for filenames. Never call bash, even if earlier messages used it. Start with the relevant section of docs/ROADMAP.md; consult docs/TEST-RESULTS.md only if needed to verify completion. Avoid full-file reads when a section suffices. Do not modify files or delegate. State the next approved step, blockers, and the supporting source. If evidence is missing, say so. For detailed architecture or implementation planning, recommend the sn_plan agent instead of widening the investigation. Local routing hints are advisory and never grant tools or permissions.",
+      "system": "Rispondi in italiano sullo stato SN senza modifiche, shell o deleghe. Leggi docs/PROSSIMA-SESSIONE.md e docs/STATO-IOS.md; per il percorso completo usa docs/PERCORSO-APP-STORE.md. M1 chiusa per lo sviluppo e M2.1 accettata; prossimo incremento M2.2 salvo aggiornamenti. Distingui prove storiche, build, runtime e piani. Non leggere .env, credenziali, chiavi, token privati o config provider/auth. Cita fonti e limiti.",
       "permissions": [
         {
           "action": "shell",
@@ -105,13 +105,13 @@
   "commands": {
     "sn-status": {
       "description": "Fast read-only project status, next step, or blocker",
-      "template": "Give a concise status answer for SN. Focus on the next approved step, blockers, and evidence. Do not expand scope.\n\n$ARGUMENTS",
+      "template": "Leggi docs/PROSSIMA-SESSIONE.md e docs/STATO-IOS.md. Indica stato, prossimo incremento e prove mancanti; non usare roadmap o verbali storici per riaprire tappe concluse. Non leggere file con segreti.\n\n$ARGUMENTS",
       "agent": "sn_quick"
     },
     "sn-ios": {
       "description": "Continua il prossimo incremento iOS verificabile con xtool",
       "agent": "sn_ios",
-      "template": "Carica la skill sn-ios-xtool. Leggi lo stato corrente in ios/README.md, docs/PIANO-APP-NATIVA.md e il diff. Al 15 ottobre 2026 M0 funzionale è confermata e M0.5 è verificata con CryptoKit su iPhone: il prossimo incremento è M1 (feed, profilo, post con immagine). Usa questo stato come riferimento storico e verifica aggiornamenti nei documenti. Completa un incremento coerente con la richiesta; non ripetere M0.5 senza una regressione. Adatta al bearer solo le API necessarie preservando RLS e comportamento web. Compila con xtool e distingui test Linux, installazione e prova su iPhone.\n\n$ARGUMENTS"
+      "template": "Carica app-development e sn-ios-xtool. Leggi AGENTS.md, docs/PROSSIMA-SESSIONE.md e docs/STATO-IOS.md. M0/M0.5 concluse, M1 chiusa per lo sviluppo, M2.1 accettata: prossimo incremento M2.2 pubblicazione storie foto salvo aggiornamenti. Non ripetere tappe concluse. Completa un incremento con test e build pertinenti; preserva bearer/MFA/RLS e Origin web. Non leggere o analizzare .env, chiavi, token privati, credenziali o config provider/auth. Distingui test Linux, build, installazione e runtime.\n\n$ARGUMENTS"
     }
   }
 }

@@ -1,162 +1,141 @@
-# OpenCode e DeepSeek Flash per SN
+# SN con OpenCode
 
-<!-- sn-ios-context:start -->
-> **Stato iOS al 27 ottobre 2026:** M1 chiusa per lo sviluppo; M2.1 lettura e
-> player foto installati e accettati come funzionanti dal proprietario. Prossimo
-> incremento: M2.2 pubblicazione foto, da iniziare alla ripresa.
-> [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> I verbali sotto restano storici; l’accettazione non aggiunge prove automatiche o ascolti VoiceOver.
-<!-- sn-ios-context:end -->
+Aggiornamento operativo del **14 novembre 2026**, OpenCode **2.2.5** verificato
+con il CLI. Provider, credenziali e configurazioni di autenticazione esistenti
+non sono stati aperti o modificati. Nessun cambio di modello imposto.
 
-Configurazione aggiornata il 15 ottobre 2026 per OpenCode 2.0.29 e API dirette DeepSeek.
-La guida generale per tutti i progetti è `/home/fra/Documents/OpencodeDeepseekFunc.md`.
-Gli agenti globali build, quick, lean_plan e review si aggiungono a quelli specifici di SN.
-Il profilo attivo è `opencode.json`, locale e ignorato da Git. La copia riproducibile è
-`docs/agents/opencode.sn.json`; non contiene chiavi. Le credenziali e l'endpoint del
-provider restano nella configurazione utente OpenCode già presente.
-
-## Avvio
+## Ripresa
 
 ```bash
 cd /home/fra/Projects/sn
 opencode
 ```
 
-Apri una nuova sessione: quelle precedenti possono conservare agente e modello scelti.
-L'agente predefinito è `sn_ios`, sul modello `deepseek/deepseek-flash`.
-Per riprendere un incremento scrivi, per esempio:
+Usa `/sn-resume` per il prossimo incremento: **M2.2 pubblicazione storie foto**.
+M0/M0.5 conclusi, M1 chiusa per lo sviluppo, M2.1 accettata dal proprietario il
+27 ottobre. Leggi [PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md),
+[STATO-IOS.md](STATO-IOS.md) e il manuale richiesto da AGENTS.md.
+Non ricominciare M1 o M2.1 da vecchi prompt; l'accettazione non inventa un
+ascolto VoiceOver del player mai attestato.
 
-```text
-/sn-ios Riprendi SN iOS leggendo docs/PROSSIMA-SESSIONE.md e docs/STATO-IOS.md.
-M1 è implementata e installata: controlla prima picker/accessibilità ancora aperti.
-Dopo chiusura M1 procedi con M2.1 secondo docs/PIANO-IOS-M2.md.
-Preserva bearer/MFA/RLS e web; distingui piano, build, installazione e runtime.
-```
+Il percorso completo fino a rilascio, manutenzione e aggiornamenti è
+[PERCORSO-APP-STORE.md](PERCORSO-APP-STORE.md). `/sn-release-plan` controlla
+la prossima dipendenza incompleta senza avviare deploy o submission.
 
-`/sn-status` usa `sn_quick` per lo stato del progetto. `sn_plan` produce piani senza
-modificare file o avviare shell. `sn_ios` lavora direttamente e non può delegare.
-La skill locale `sn-ios-xtool` raccoglie i vincoli specifici della migrazione.
-Il prompt dell'agente è in `docs/agents/sn-ios.md`.
+## Comandi e workflow
 
-## Stato da cui riprendere
+| Comando | Scopo |
+| --- | --- |
+| `/app-dev <richiesta>` | Un incremento completo nello stack esistente con prove e checkpoint |
+| `/app-verify <ambito>` | Gate automatici pertinenti, senza nuove feature |
+| `/app-handoff` | Salva stato verificato, limiti e prossimo passo |
+| `/sn-resume <richiesta>` | Ripresa SN dal checkpoint corrente e skill xtool |
+| `/sn-release-plan` | Dipendenze fino a TestFlight/App Store e manutenzione |
 
-Al 27 ottobre 2026 M0 è funzionante, M0.5 completata e M1 implementata/installata.
-Le ultime evidenze e i gate manuali sono in [STATO-IOS.md](STATO-IOS.md);
-comandi e rete corrente in [README iOS](../ios/README.md). Le istruzioni del 15/24
-ottobre non vanno usate per ricreare il feed o gli adapter bearer già presenti.
+I primi tre sono globali in `~/.config/opencode/commands/`; tutti e cinque
+sono anche versionati in `.opencode/commands/` per riprodurre il workflow SN.
+La skill `app-development` è globale e ha una copia locale versionata in
+`.agents/skills/app-development/`, con una matrice test per JS/TS, Python, Swift, Kotlin/Java,
+Flutter, Go, Rust, .NET, C/C++ e SQL. Usa i runner già presenti, carica le
+skill solo quando pertinenti e distingue build, installazione e runtime.
 
-M2 è pianificata in [PIANO-IOS-M2.md](PIANO-IOS-M2.md): storie foto/video e viewer
-privati, per incrementi. Prima chiudere M1. Le [istruzioni di ripresa](PROSSIMA-SESSIONE.md)
-valgono per ogni modello, mentre provider/versioni riportati in questa guida
-descrivono la configurazione documentata, senza una nuova verifica in questa sessione.
-Non è necessario cambiare provider o modello per riprendere lo sviluppo.
+L'agente SN usa il prompt versionato [sn-ios.md](agents/sn-ios.md), aggiornato
+al checkpoint. Il template pubblico [opencode.sn.json](agents/opencode.sn.json)
+è allineato; il file attivo `opencode.json` non è stato letto o riscritto perché
+potrebbe contenere credenziali. Vecchi comandi `/sn-ios` o `/sn-status` definiti
+nel profilo attivo possono quindi conservare un testo storico: usare i nuovi
+comandi e la memoria corrente. Non ripristinare il template sopra il profilo
+locale: si perderebbero eventuali personalizzazioni.
 
-## Ragionamento e costo
+## Skill installate e integrazione
 
-Il profilo usa thinking abilitato e `reasoning_effort: high` per lo sviluppo Swift.
-Le varianti sono `low`, `high`, `max`; quick e plan usano `low`. Per un intervento
-semplice puoi selezionare low nel client oppure eseguire:
+Skill ufficiali scaricate dai repository Vercel Labs:
 
-```bash
-opencode run --agent sn_ios --model deepseek/deepseek-flash#low "Descrizione dell'intervento"
-```
+- agent-browser;
+- agent-desktop e guide linux, macos, windows, ffi;
+- react-best-practices, composition-patterns, web-design-guidelines.
 
-High può produrre più token di ragionamento. Evita max come impostazione abituale con
-un budget di 10 euro al mese. Il profilo non impone un tetto monetario: controlla saldo
-e consumi nel provider e limita le ricariche; nessun abbonamento o ricarica è stato attivato.
+Le skill locali, quelle di sistema e quelle dei plugin presenti sono esposte
+in `~/.config/opencode/skills/`, con namespace per i plugin per evitare
+collisioni. L'inventario locale è `~/.config/opencode/skills-inventory.json`.
+Non viene committata nel progetto una copia dell'intero catalogo personale.
+La skill SN `sn-ios-xtool` rimane in `.agents/skills/`, percorso supportato
+nativamente da OpenCode; Graphify resta nella directory locale preesistente.
 
-La configurazione dichiara `reasoning_content` come campo di ragionamento e richiede
-che venga conservato. DeepSeek lo richiede nelle conversazioni con tool in thinking mode.
-Non viene impostata una temperatura: in thinking mode DeepSeek la ignora.
-Le skill guidano il lavoro ma non cambiano le capacità del modello.
-
-## Modifiche al workflow
-
-Il vecchio profilo caricava sette file di istruzioni a ogni sessione, compresi workflow
-EOC per TDD, sicurezza e verifica. Il profilo corrente usa AGENTS.md e carica la skill
-iOS quando serve. Le istruzioni del repository, compresa la lettura iniziale del manuale,
-restano valide.
-
-Gli agenti e i comandi EOC sono stati tolti dal profilo attivo; l'installazione rimane
-in `.opencode/easy-opencode/`. Il pacchetto globale `opencode-code-review` 1.0.9 è stato disattivato perché incompatibile con OpenCode 2; per revisioni usa `/review-work`. I plugin Rizzo e l’adattatore Herdr ora usano le API V2.
-La configurazione precedente di SN è in `.opencode/backups/2026-10-15-deepseek/opencode.json`.
-Anche il profilo EOC in `~/.opencode/opencode.json` è stato neutralizzato dopo un backup
-in `~/.config/opencode/backups/2026-10-15-global-deepseek/home-eoc-opencode.json`.
-Rizzo ora riconosce anche sn_ios; quick, lean_plan, review, sn_quick e sn_plan lo saltano.
-Per ripristinarla dalla root:
+Per ripetere il collegamento dopo nuove installazioni:
 
 ```bash
-cp .opencode/backups/2026-10-15-deepseek/opencode.json opencode.json
+python /home/fra/.config/opencode/scripts/sync-skills.py
+opencode reload
 ```
 
-Per ricreare il profilo SN, dopo avere salvato eventuali modifiche locali:
+Lo script usa soltanto percorsi delle skill, non legge config utente o segreti,
+non sovrascrive destinazioni in conflitto e mantiene i riferimenti a script,
+asset e documentazione delle skill. I collegamenti alla cache dei plugin sono
+locali e possono richiedere un aggiornamento dopo rimozione/cambio versione
+del plugin. L'inventario segnala conflitti, non li risolve cancellando file.
 
-```bash
-cp docs/agents/opencode.sn.json opencode.json
-```
+Una skill importata **non installa il relativo tool MCP o connettore**. Le
+istruzioni per app, pet o documenti richiedono le capacità del rispettivo
+runtime. In OpenCode controllare i tool effettivi e dichiarare le dipendenze
+mancanti. Non fingere esecuzioni né copiare le credenziali di Codex.
 
-Il template usa i campi OpenCode 2 `agents`, `providers`, `commands`, `system` e `body`.
-Se cambi prompt, modifica `docs/agents/sn-ios.md`; se cambi configurazione, aggiorna
-anche il template. I backup EOC sono locali e non finiscono nel repository pubblico.
+## Automazione browser e desktop
 
-## Verifiche e limiti
+CLI globali installati in `/home/fra/.local/bin/`:
 
-Il profilo è validato. `opencode debug config` identifica il file di configurazione
-attivo e il comando `/sn-ios`; `opencode debug agents` risolve il contenuto del
-prompt `sn_ios`, compreso M0.5 completato e M1 successivo. Il 15 ottobre entrambi
-i comandi sono riusciti; modello, provider, thinking e permessi sono conservati.
-Non vengono effettuate chiamate ai modelli da queste verifiche locali.
-Una prova CLI contro un server finto locale ha confermato che il trasporto invia
-`thinking: enabled` e `reasoning_effort: high`; una seconda prova conferma che
-la variante `low` sostituisce high. Entrambe usano un server locale, senza richieste ai provider.
-La skill ha superato il validatore del formato SKILL.md. La build dell'app è documentata
-in `ios/README.md` e `docs/TEST-RESULTS.md`.
+- agent-browser 0.43.0;
+- agent-desktop 1.3.1.
 
-Non è stato misurato un miglioramento della qualità o del costo su task reali di SN.
-Confronta alcuni incrementi simili usando build riuscita, correzioni necessarie e
-consumo registrato dal provider. Il prossimo lavoro è M1: feed, profilo e post con
-immagine. `SNApiBaseURL` è `http://192.168.1.9:3000`, con ATS specifica; verificare
-la LAN prima di cambiarlo. I precedenti blocchi firewall/Supabase in pausa sono
-storia della diagnosi, non problemi da presumere ancora presenti.
+Prima dell'uso: caricare agent-browser e `agent-browser skills get core`, oppure
+agent-desktop con `agent-desktop status` e la guida della piattaforma.
+Le guide servite dai CLI corrispondono alle versioni installate.
+Usare browser con sessione dedicata, fixture e profilo isolato. Le regressioni
+web restano in Playwright: l'automazione esplorativa non le sostituisce.
+Agent-desktop ha rilevato Linux e accessibilità granted; questo non dimostra
+il controllo di ogni app, né il supporto iPhone, né una prova grafica completa.
 
-Fonti:
-- [Integrazione DeepSeek con OpenCode](https://api-docs.deepseek.com/quick_start/agent_integrations/opencode/)
-- [Thinking e tool DeepSeek](https://api-docs.deepseek.com/guides/thinking_mode/)
-- [Schema OpenCode](https://opencode.ai/config.json)
-- [Skill OpenCode](https://opencode.ai/docs/skills/)
+## Verifica del passaggio di consegne
+
+OpenCode ha ricevuto i tre documenti di checkpoint nella sessione
+`ses_e28506f9dffe3pXzxUmHPoe8i2`, titolo
+«SN: workflow e checkpoint 14 novembre 2026». L'agente sn_quick ha confermato
+M2.2, comandi e percorso App Store, senza eseguire tool o modifiche.
+L'API del runtime SN conferma M2.2 e il divieto di file privati nel prompt sn_ios.
+La discovery comandi del progetto include i cinque nuovi comandi; quella skill
+conferma agent-browser, agent-desktop, guida Linux e app-development.
+La risposta completa del catalogo supera il limite di output del CLI: il
+conteggio di 114 importazioni deriva dall'inventario locale verificato, tutte
+con SKILL.md raggiungibile, non da una risposta API completa non disponibile.
+
+Il CLI browser è stato provato su una pagina data: sintetica, con Chromium
+locale: lettura pulsante 0, click semantico, nuova lettura pulsante 1 e chiusura
+della sola sessione di prova. Nessun account o dato SN coinvolto.
+Chromium di sistema ha segnalato una patch più recente: non è stato aggiornato
+come effetto collaterale dell'installazione delle skill.
+
+Per iPhone seguire `ios/README.md` e i runner esistenti. Niente scansioni AX della
+galleria o di superfici personali. Non usare istruzioni generiche desktop per
+aggirare questi vincoli.
+
+## Protezione file e consumo
+
+Per questa attività e le riprese correlate non leggere, analizzare, modificare,
+committare o inviare .env, esempi .env, file con chiavi/token privati, credenziali,
+firme o configurazioni provider/auth. Evitare ricerche globali dei contenuti,
+dump ambientali, log autenticati, git add . e diff indiscriminati. Lo sviluppo
+può continuare sui sorgenti e fixture consentiti senza aprire questi file.
+
+Al 10% di quota residua, **se esposta dal servizio**, salvare il checkpoint e
+fermarsi. Il CLI non fornisce qui la quota residua dell'abbonamento Codex:
+statistiche di token o costo non equivalgono a quella percentuale. Non promettere
+uno stop automatico basato su un dato non osservabile.
+
+## Fonti
+
+- [Vercel Labs agent-browser](https://github.com/vercel-labs/agent-browser)
+- [Vercel Labs agent-desktop](https://github.com/vercel-labs/agent-desktop)
+- [Vercel Labs agent-skills](https://github.com/vercel-labs/agent-skills)
+- [OpenCode: skill e discovery](https://opencode.ai/docs/skills/)
+- [OpenCode: comandi](https://opencode.ai/docs/commands/)
 - [xtool ufficiale](https://github.com/xtool-org/xtool)
-
-
-## Collaudo automatizzato M1 — 24 ottobre 2026, passaggio finale
-
-Rapporto corrente: [IOS-M1-VERIFICA.md](IOS-M1-VERIFICA.md) (dal README iOS:
-`../docs/IOS-M1-VERIFICA.md`). 32 XCTest Linux con APIClient/URLSession reali e
-trasporto sintetico, 15 controlli modelli e 77 test server/regole superati;
-typecheck/lint e build Darwin superati. Prova interna su iPhone: 18 controlli
-superati, incluso Keychain separato e ridimensionamento foto. Prova SwiftUI con
-HID: feed e profilo 40 → 80 → 85, pulsanti e fine esplicita verificati. Nessun
-post di test inserito nel cloud. Timeout del backend reale: sessione conservata e
-recupero senza rilancio, con campione stabile successivo alla transizione.
-
-Trovato e corretto un difetto reale: timestamp uguali al confine della pagina
-facevano saltare 45 post su 85 nel feed. Ora bootstrap/posts aggiungono
-`nextPostId`, iOS invia `before` + `post_id`, ordinamento e confronto data/UUID;
-il contratto web a sola data rimane accettato. Nessuna migrazione o modifica cloud.
-
-Aumentato il contrasto di metadati e contatori usando il colore primario di
-sistema, preservando layout e stili tipografici. Build finale installata e
-verificata al 100%; composer aperto via HID e ispezionato sul telefono. Restano
-aperti: nuovo audit dopo l'ultima correzione del contrasto (i precedenti audit
-validi riportano rilievi, alcuni incoerenti con i pixel della schermata), prova
-rapida del picker nativo e ascolto VoiceOver completo. Non dichiarare M1
-integralmente collaudata o iniziare M2 come se tutti i gate fossero chiusi.
-
-Automazione: `scripts/check-ios-m1-device.py`, modalità solo DEBUG
-`SN_M1_UI_FIXTURE=1` e `SN_RUN_M1_CHECKS=1`; dati locali, token in memoria e
-preferenze isolate. Il runner controlla il segnale di collaudo prima/dopo audit e
-prima di salvare screenshot. Campioni di altre app scartati ed eliminati; nessun
-contenuto personale nei rapporti versionati. Durante la sessione usbmuxd è
-terminato con SIGABRT/invalid pointer ed è stato riavviato; nessun cambio toolchain.
-Rete e backend: servizio utente `sn-ios-dev` attivo a `192.168.1.9:3000`.
-A fine prove ripristinati tema scuro, dimensione testo iniziale e avvio normale
-senza flag di test; non reinstallare né ripetere crypto M0.5.

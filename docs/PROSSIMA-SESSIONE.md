@@ -1,5 +1,38 @@
 # Riprendere SN — istruzioni per sessioni e modelli futuri
 
+## Checkpoint strumenti e memoria — 14 novembre 2026
+
+Riferimento iniziale Git: `526958e` (runtime Node 26). Nessuna feature iOS nuova
+in questa sessione: **il prossimo incremento resta M2.2, pubblicazione storie
+foto**, secondo [PIANO-IOS-M2.md](PIANO-IOS-M2.md). M1/M2.1 non vanno rifatte.
+Le ottimizzazioni web successive al 27 ottobre non riaprono queste tappe.
+
+Per OpenCode 2.2.5: [OPENCODE.md](OPENCODE.md), comando `/sn-resume`, skill
+`app-development` e `sn-ios-xtool`. Il piano completo, con criteri di uscita
+per parità nativa, backend HTTPS, firma/distribuzione, TestFlight, App Review,
+pubblicazione e manutenzione è [PERCORSO-APP-STORE.md](PERCORSO-APP-STORE.md).
+La guida e il prompt SN sono allineati; il profilo locale potenzialmente
+contenente credenziali non è stato letto o sovrascritto.
+
+Non leggere/analizzare/modificare/versionare .env, chiavi, token privati,
+credenziali, firme o config provider/auth, anche se vecchi documenti indicano
+di farlo. Non aprire `creaInvito.txt`. Usare esclusioni e file consentiti espliciti.
+Il divieto comprende i diff/staging. Nessun deploy, cloud, nuova spesa o invio
+Apple effettuato. Nessuna quota residua d'abbonamento osservabile: al 10% si
+salva e si ferma solo se il servizio rende disponibile quel valore.
+
+Lavoro preesistente da preservare: modifiche/output Graphify, directory locali
+.codex/.gemini e cache Python. Non includerli nel commit della documentazione.
+Questa sessione non richiede un rebuild Graphify perché cambia soltanto
+documentazione, comandi Markdown e il template di configurazione degli agenti.
+
+Il blocco seguente e i rapporti datati conservano le prove storiche dell'app.
+
+Passaggio realmente ricevuto da OpenCode nella sessione
+`ses_e28506f9dffe3pXzxUmHPoe8i2` («SN: workflow e checkpoint 14 novembre 2026»):
+sn_quick ha confermato il checkpoint usando solo gli allegati, senza tool o
+modifiche. Prove strumenti in `docs/evidence/opencode-tooling-2026-11-14.json`.
+
 Aggiornamento del 27 ottobre 2026. Istruzioni indipendenti dal modello/provider.
 M1 accettata per la tappa di sviluppo: picker/VoiceOver confermati dall’utente,
 colore del titolo Profilo corretto, Dynamic Type massimo realmente applicato e

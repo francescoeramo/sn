@@ -45,6 +45,23 @@ Per OpenCode leggi `docs/OPENCODE.md`; la skill locale è `sn-ios-xtool`.
 
 ## Documentazione e passaggio di consegne
 
+### Ripresa e strumenti — 14 novembre 2026
+
+Per OpenCode usare `/sn-resume`, `/app-dev`, `/app-verify` e `/app-handoff`.
+Il workflow globale è `app-development`; il percorso dettagliato fino ad App
+Store e manutenzione è `docs/PERCORSO-APP-STORE.md`. M2.2 pubblicazione foto
+rimane il prossimo incremento; questa revisione degli strumenti non lo implementa.
+I vecchi prompt M1/M2.1 non prevalgono su `docs/STATO-IOS.md`.
+
+Per l'attività corrente e le riprese correlate non leggere, cercare contenuti,
+analizzare, modificare, committare o inviare file `.env` (anche esempi), file
+con chiavi/token privati, credenziali, firme o configurazioni provider/auth.
+Usare ricerche e diff su percorsi espliciti consentiti; niente dump ambientali,
+`git add .` o staging indiscriminato. Questo vincolo prevale sulle vecchie
+procedure documentate che richiedono l'apertura di file di configurazione.
+Al 10% di quota residua, se il servizio la espone, salvare la memoria e fermarsi;
+se non osservabile dichiararlo senza inventare percentuali.
+
 Lo stato corrente iOS è centralizzato in `docs/STATO-IOS.md`; comandi/evidenze
 in `ios/README.md`. Leggere `docs/PROSSIMA-SESSIONE.md` quando si riprende il lavoro.
 Conservare i verbali storici, marcandoli come tali quando sono superati; un piano
