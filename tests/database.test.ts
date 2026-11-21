@@ -342,6 +342,20 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
       await asUser<{ story_id: string }>(alice, 'select story_id from public.story_views'),
     ).toEqual([{ story_id: story.id }]);
     expect(await asUser(eve, 'select * from public.story_views')).toHaveLength(0);
+    await asUser(alice, 'insert into public.story_views(story_id,viewer_id) values($1,$2) on conflict do nothing', [story.id, alice]);
+    await db.exec('begin; savepoint before_story_block;');
+    try {
+      await asUser(bob, 'insert into public.blocks(blocker_id,blocked_id) values($1,$2)', [bob, alice]);
+      expect(await asUser(bob, 'select * from public.story_views')).toHaveLength(0);
+      expect(await asUser(alice, 'select * from public.story_views')).toHaveLength(0);
+      await db.exec('rollback to savepoint before_story_block;');
+      await db.query("update public.posts set expires_at=now()-interval '1 second' where id=$1", [story.id]);
+      expect(await asUser(bob, 'select * from public.story_views')).toHaveLength(0);
+      await db.query('delete from public.posts where id=$1', [story.id]);
+      expect((await db.query('select * from public.story_views where story_id=$1', [story.id])).rows).toHaveLength(0);
+    } finally {
+      await db.exec('rollback; reset role;');
+    }
     const indexes = await db.query<{ indexname: string }>(
       "select indexname from pg_indexes where schemaname='public' and tablename='story_views' order by indexname",
     );
@@ -1564,6 +1578,18 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
         [bob + '/00000000-0000-4000-8000-000000000555'],
       ),
     ).rejects.toThrow('row-level security');
+  });
+  it('accetta video fino a 20 MB conservando limiti immagini e quote aggregate', async () => {
+    const path = bob + '/' + crypto.randomUUID();
+    try {
+      await asUser(bob, "insert into public.media_assets(path,owner_id,bytes,mime) values($1,$2,20000000,'video/mp4')", [path, bob]);
+      await expect(asUser(bob, "insert into public.media_assets(path,owner_id,bytes,mime) values($1,$2,20000001,'video/mp4')", [bob + '/' + crypto.randomUUID(), bob])).rejects.toThrow();
+      await expect(asUser(bob, "insert into public.media_assets(path,owner_id,bytes,mime) values($1,$2,3145729,'image/jpeg')", [bob + '/' + crypto.randomUUID(), bob])).rejects.toThrow();
+      const bucket = await db.query<{file_size_limit: number}>("select file_size_limit from storage.buckets where id='media'");
+      expect(Number(bucket.rows[0].file_size_limit)).toBe(20_000_000);
+    } finally {
+      await db.query('delete from public.media_assets where path=$1', [path]);
+    }
   });
   it('il server conserva un file riservato senza dipendere dai metadati interni di Storage', async () => {
     const path = bob + '/00000000-0000-4000-8000-000000000556';

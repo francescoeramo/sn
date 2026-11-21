@@ -1,4 +1,4 @@
-import { nativeStoriesPage } from '@/lib/server/native-stories';
+import { nativeStoriesPage, nativeStoryFor, nativeStoryViewers } from '@/lib/server/native-stories';
 import { nativeFeedSnapshot } from '@/lib/server/native-feed';
 import { syncChat } from '@/lib/server/chat';
 import {
@@ -29,6 +29,7 @@ import {
   nativeRefreshInput,
   nativeMfaInput,
   postInput,
+  storyViewInput,
 } from '@/lib/core/rules';
 import {
   database,
@@ -151,6 +152,24 @@ export async function GET(request: NextRequest, { params }: Context) {
     if (route === 'auth/sessions') {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
+    }
+    if (route === 'native/story') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('story_id'));
+      await nativeStoryFor(subject, id);
+      return json({ ok: true });
+    }
+    if (route === 'native/story/viewers') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const search = request.nextUrl.searchParams;
+      const id = userId.parse(search.get('story_id'));
+      const before = search.get('before');
+      const viewer = search.get('viewer_id');
+      const cursor = before !== null || viewer !== null
+        ? postCursorInput.parse({ created_at: before, post_id: viewer }) : undefined;
+      return json(await nativeStoryViewers(subject, id, cursor));
     }
     if (route === 'native/stories') {
       requireBearer(request);
@@ -356,10 +375,37 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (isNativeAuthRoute(route)) return await nativeAuth(route, request);
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
-    const nativeWrite = route === 'native/post' || route === 'native/upload';
+    const nativeWrite =
+      route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/story/view') {
+      const value = storyViewInput.parse(await body(request));
+      const story = await nativeStoryFor(nativeIdentity!, value.story_id);
+      if (story.author_id === nativeIdentity!.user.id) return json({ ok: true });
+      return json(await mutate({ type: 'view-story', story_id: value.story_id }, false, nativeIdentity));
+    }
+    if (route === 'native/story') {
+      const value = postInput.parse(await body(request));
+      if (
+        value.kind !== 'story' || !value.media_path || value.media?.length ||
+        value.circle_ids?.length || value.poll
+      )
+        throw new ApiError('La storia richiede una sola foto.', 400);
+      const { db, user } = nativeIdentity!;
+      const asset = checked(
+        await db.from('media_assets').select('path,mime')
+          .eq('path', value.media_path).eq('owner_id', user.id).maybeSingle(),
+      );
+      if (!asset || !['image/jpeg', 'video/mp4'].includes(asset.mime))
+        throw new ApiError('Scegli una foto JPEG o un video MP4 caricato dal tuo account.', 400);
+      return json(await mutate({
+        type: 'post', body: value.body, kind: 'story',
+        media_path: value.media_path, alt: value.alt,
+        content_warning: value.content_warning,
+      }, false, nativeIdentity));
+    }
     if (route === 'native/post') {
       const value = postInput.parse(await body(request));
       if (value.kind !== 'post') throw new ApiError('Formato non disponibile.', 400);
@@ -566,13 +612,13 @@ export async function POST(request: NextRequest, { params }: Context) {
       return json(await deleteAccount(data.password));
     }
     if (route === 'upload' || route === 'native/upload') {
-      if (Number(request.headers.get('content-length')) > LIMITS.file + 20000)
-        throw new ApiError('Il file supera 3 MB.', 413);
+      if (Number(request.headers.get('content-length')) > LIMITS.videoFile + 20000)
+        throw new ApiError('Il file supera 20 MB.', 413);
       const { db, user } = nativeIdentity ?? (await identity());
       const contentType = request.headers.get('content-type');
       if (!contentType?.startsWith('multipart/form-data;'))
         throw new ApiError('Formato non valido.', 415);
-      const payload = await readLimited(request, LIMITS.file + 20000);
+      const payload = await readLimited(request, LIMITS.videoFile + 20000);
       const form = await new Response(payload as BodyInit, {
         headers: { 'Content-Type': contentType },
       }).formData();
@@ -584,10 +630,10 @@ export async function POST(request: NextRequest, { params }: Context) {
           : form.get('scope') === 'chat'
             ? chatFileKind(file.type)
             : fileKind(file.type)) ||
-        file.size > LIMITS.file ||
+        file.size > (file.type.startsWith('video/') ? LIMITS.videoFile : LIMITS.file) ||
         !file.size
       )
-        throw new ApiError('Carica un’immagine o un video entro 3 MB.');
+        throw new ApiError('Carica un’immagine entro 3 MiB o un video entro 20 MB.');
       const bytes = new Uint8Array(await file.arrayBuffer());
       const match =
         (form.get('scope') === 'encrypted-chat' && file.type === 'application/octet-stream') ||

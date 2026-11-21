@@ -3,6 +3,9 @@ import { NextRequest } from 'next/server';
 
 const fixture = vi.hoisted(() => ({
   mfa: false,
+  queryTable: '',
+  story: { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' } as {id: string; author_id: string} | null,
+  asset: { path: 'native-user/photo', mime: 'image/jpeg' } as { path: string; mime: string } | null,
   calls: [] as string[],
   rows: [] as { id: string; created_at: string }[],
   queryCalls: [] as [string, ...unknown[]][],
@@ -12,6 +15,7 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/lib/server/supabase')>();
   const query = {
     select: () => query,
+    maybeSingle: async () => ({ data: fixture.queryTable === 'posts' ? fixture.story : fixture.asset, error: null }),
     lt: (key: string, value: string) => {
       fixture.queryCalls.push(['lt', key, value]);
       return query;
@@ -48,7 +52,7 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
       Promise.resolve({ data: fixture.rows, error: null }).then(resolve),
   };
   fixture.identity.db = {
-    from: () => query,
+    from: (table: string) => { fixture.queryTable = table; return query; },
     storage: {
       from: () => ({
         download: async () => ({ data: new Blob(['photo'], { type: 'image/jpeg' }), error: null }),
@@ -106,6 +110,8 @@ function get(route: string, token: string) {
 }
 beforeEach(() => {
   fixture.mfa = false;
+  fixture.story = { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' };
+  fixture.asset = { path: 'native-user/photo', mime: 'image/jpeg' };
   fixture.calls.length = 0;
   fixture.queryCalls.length = 0;
   fixture.rows = [];
@@ -130,7 +136,7 @@ it('native bootstrap requires bearer without cookie fallback and keeps private r
   expect((await get('native/bootstrap', 'Bearer valid')).status).toBe(403);
 });
 
-it.each(['native/post', 'native/upload'])(
+it.each(['native/post', 'native/upload', 'native/story', 'native/story/view'])(
   '%s requires bearer even with a cookie',
   async (route) => {
     expect((await post(route)).status).toBe(401);
@@ -138,7 +144,7 @@ it.each(['native/post', 'native/upload'])(
     expect(mutate).not.toHaveBeenCalled();
   },
 );
-it.each(['native/post', 'native/upload'])(
+it.each(['native/post', 'native/upload', 'native/story', 'native/story/view'])(
   '%s rejects invalid bearer and missing MFA',
   async (route) => {
     expect((await post(route, 'Bearer bad')).status).toBe(401);
@@ -342,4 +348,73 @@ it('native stories requires bearer/MFA even with cookies and rejects incomplete 
   expect(response.headers.get('cache-control')).toBe('private, no-store');
   expect(response.headers.get('set-cookie')).toBeNull();
   expect(response.headers.get('access-control-allow-origin')).toBeNull();
+});
+
+it('native story checks owned JPEG and delegates only its photo contract', async () => {
+  const data = { body: '😀'.repeat(64), kind: 'story', media_path: 'native-user/photo', alt: 'Foto', content_warning: ' Avviso ' };
+  const response = await post('native/story', 'Bearer valid', data);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(fixture.queryCalls).toContainEqual(['eq', 'owner_id', 'native-user']);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'path', data.media_path]);
+  expect(mutate).toHaveBeenCalledWith({ ...data, type: 'post', content_warning: 'Avviso' }, false, fixture.identity);
+  vi.mocked(mutate).mockClear();
+  for (const change of [
+    { body: '😀'.repeat(65) }, { content_warning: 'x'.repeat(161) }, { kind: 'post' },
+    { media_path: null }, { media: [{ media_path: 'another', alt: '', caption: '' }] },
+    { circle_ids: ['00000000-0000-4000-8000-000000000001'] },
+  ]) {
+    expect((await post('native/story', 'Bearer valid', { ...data, ...change })).status).toBe(400);
+  }
+  for (const asset of [null, { path: data.media_path, mime: 'audio/mp4' }]) {
+    fixture.asset = asset;
+    expect((await post('native/story', 'Bearer valid', data)).status).toBe(400);
+  }
+  expect(mutate).not.toHaveBeenCalled();
+});
+
+it('native story accepts MP4 from the same verified ownership query', async () => {
+  fixture.asset = { path: 'native-user/video', mime: 'video/mp4' };
+  expect((await post('native/story', 'Bearer valid', { body: '', kind: 'story', media_path: fixture.asset.path, alt: '' })).status).toBe(200);
+});
+it('view receipt derives the viewer, checks active visibility and ignores own stories', async () => {
+  const story_id = fixture.story!.id;
+  expect((await post('native/story/view', 'Bearer valid', { story_id, viewer_id: 'forged' })).status).toBe(200);
+  expect(mutate).toHaveBeenCalledWith({ type: 'view-story', story_id }, false, fixture.identity);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'kind', 'story']);
+  expect(fixture.queryCalls.some(([op, column]) => op === 'gt' && column === 'expires_at')).toBe(true);
+  vi.mocked(mutate).mockClear();
+  fixture.story!.author_id = 'native-user';
+  expect((await post('native/story/view', 'Bearer valid', { story_id })).status).toBe(200);
+  expect(mutate).not.toHaveBeenCalled();
+  fixture.story = null;
+  expect((await post('native/story/view', 'Bearer valid', { story_id })).status).toBe(404);
+  expect((await post('native/story/view', 'Bearer valid', { story_id: 'bad' })).status).toBe(400);
+});
+it('viewer list is owner gated, private, finite and validates the complete cursor', async () => {
+  const id = fixture.story!.id;
+  const route = 'native/story/viewers?story_id=' + id;
+  const response = await get(route, 'Bearer valid');
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(fixture.queryCalls).toContainEqual(['eq', 'author_id', 'native-user']);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'story_id', id]);
+  expect(fixture.queryCalls).toContainEqual(['limit', 41]);
+  expect((await get(route, 'Bearer bad')).status).toBe(401);
+  fixture.mfa = true;
+  expect((await get(route, 'Bearer valid')).status).toBe(403);
+  fixture.mfa = false;
+  for (const query of ['&before=bad', '&viewer_id=bad', '&before=2026-11-21T00:00:00Z']) {
+    expect((await get(route + query, 'Bearer valid')).status).toBe(400);
+  }
+  fixture.story = null;
+  expect((await get(route, 'Bearer valid')).status).toBe(404);
+});
+
+it('single story visibility check requires bearer and current RLS visibility', async () => {
+  const route = 'native/story?story_id=' + fixture.story!.id;
+  expect((await get(route, 'Bearer valid')).status).toBe(200);
+  expect((await get(route, 'Bearer bad')).status).toBe(401);
+  fixture.story = null;
+  expect((await get(route, 'Bearer valid')).status).toBe(404);
 });

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { nativeStoriesPage } from '@/lib/server/native-stories';
+import { nativeStoriesPage, nativeStoryViewers } from '@/lib/server/native-stories';
 
 const fixture = vi.hoisted(() => ({
   calls: [] as [string, string, ...unknown[]][],
@@ -8,6 +8,7 @@ const fixture = vi.hoisted(() => ({
 }));
 const from = vi.fn((table: string) => {
   const query = {
+    maybeSingle: async () => ({ data: fixture.rows.posts?.[0] ?? null, error: null }),
     select: (columns: string) => {
       fixture.calls.push([table, 'select', columns]);
       return query;
@@ -130,3 +131,18 @@ it.each(['follows', 'posts', 'story_views'])(
     await expect(nativeStoriesPage(subject)).rejects.toMatchObject({ status: 400 });
   },
 );
+
+it('viewer pages use viewed_at/viewer_id ties and never return the lookahead', async () => {
+  fixture.rows.story_views = Array.from({ length: 41 }, (_, i) => ({ viewer_id: String(i), viewed_at: timestamp, viewer: null }));
+  const cursor = { created_at: timestamp, post_id: '00000000-0000-4000-8000-000000000100' };
+  const page = await nativeStoryViewers(subject, 'story-1', cursor);
+  expect(page.viewers).toHaveLength(40);
+  expect(page.nextCursor).toEqual({ created_at: timestamp, post_id: '39' });
+  expect(fixture.calls).toContainEqual(['posts', 'eq', 'author_id', 'me']);
+  expect(fixture.calls).toContainEqual(['story_views', 'eq', 'story_id', 'story-1']);
+  expect(fixture.calls).toContainEqual(['story_views', 'or', `viewed_at.lt.${timestamp},and(viewed_at.eq.${timestamp},viewer_id.lt.${cursor.post_id})`]);
+  fixture.rows.story_views.pop();
+  expect((await nativeStoryViewers(subject, 'story-1')).nextCursor).toBeNull();
+  fixture.rows.posts = [];
+  await expect(nativeStoryViewers(subject, 'hidden')).rejects.toMatchObject({ status: 404 });
+});

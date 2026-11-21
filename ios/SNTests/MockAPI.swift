@@ -170,9 +170,24 @@ actor MockAPI: APIClientProtocol {
         }
         return try response.get()
     }
+    private var holdMedia = false
+    private var mediaGate: CheckedContinuation<Void, Never>?
+    private var mediaStarted: CheckedContinuation<Void, Never>?
+    func suspendMedia() { holdMedia = true }
+    func waitForMedia() async {
+        if mediaGate != nil { return }
+        await withCheckedContinuation { mediaStarted = $0 }
+    }
+    func releaseMedia() { holdMedia = false; mediaGate?.resume(); mediaGate = nil }
     func media(accessToken: String, path: String) async throws -> Data {
         mediaCount += 1
-        return try mediaResult.get()
+        let result = mediaResult
+        if holdMedia {
+            await withCheckedContinuation { continuation in
+                mediaGate = continuation; mediaStarted?.resume(); mediaStarted = nil
+            }
+        }
+        return try result.get()
     }
     func profilePosts(accessToken: String, before: PostCursor?) async throws -> ProfilePostsPage {
         profileCursors.append(before)
@@ -212,6 +227,23 @@ actor MockAPI: APIClientProtocol {
     func upload(accessToken: String, jpeg: Data) async throws -> UploadedMedia {
         uploadCount += 1
         return try uploadResult.get()
+    }
+    private(set) var recordedViews: [String] = []
+    var viewResult: Result<Void, APIError> = .success(())
+    func setViewResult(_ result: Result<Void, APIError>) { viewResult = result }
+    func validateStory(accessToken: String, id: String) async throws {}
+    func viewStory(accessToken: String, id: String) async throws {
+        recordedViews.append(id)
+        try viewResult.get()
+    }
+    func storyViewers(accessToken: String, id: String, before: PostCursor?) async throws -> StoryViewersPage {
+        StoryViewersPage(viewers: [], nextCursor: nil)
+    }
+    func uploadVideo(accessToken: String, mp4: Data) async throws -> UploadedMedia {
+        try await upload(accessToken: accessToken, jpeg: mp4)
+    }
+    func publishStory(accessToken: String, post: NewPost) async throws {
+        try await publish(accessToken: accessToken, post: post)
     }
     func publish(accessToken: String, post: NewPost) async throws {
         publishedPosts.append(post)

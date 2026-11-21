@@ -1,11 +1,11 @@
 # SN
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 27 ottobre 2026:** M1 chiusa per lo sviluppo; M2.1 lettura e
-> player foto installati e accettati come funzionanti dal proprietario. Prossimo
-> incremento: M2.2 pubblicazione foto, da iniziare alla ripresa.
+> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
+> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
+> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
 > [Stato](docs/STATO-IOS.md) · [Piano M2](docs/PIANO-IOS-M2.md) · [Ripresa](docs/PROSSIMA-SESSIONE.md)
-> I verbali sotto restano storici; l’accettazione non aggiunge prove automatiche o ascolti VoiceOver.
+> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
 <!-- sn-ios-context:end -->
 
 SN è un social per un piccolo gruppo di amici, con interfaccia in italiano e inglese. Ha un feed finito, profili privati per impostazione predefinita, nuovi messaggi cifrati e nessuna pubblicità.

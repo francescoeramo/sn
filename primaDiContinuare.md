@@ -1,17 +1,14 @@
 # Continuare SN su iOS
 
-Leggere `AGENTS.md` e tutto [il manuale](docs/MANUALE-PROGETTO.md), poi
-[le istruzioni di ripresa](docs/PROSSIMA-SESSIONE.md), [lo stato corrente](docs/STATO-IOS.md)
-e [il README operativo](ios/README.md).
+Leggere [AGENTS.md](AGENTS.md), tutto [il manuale](docs/MANUALE-PROGETTO.md),
+[lo stato](docs/STATO-IOS.md), [la ripresa](docs/PROSSIMA-SESSIONE.md)
+e [il README operativo](ios/README.md). Gemini dispone di [GEMINI.md](GEMINI.md).
 
-Al 27 ottobre 2026 M0 è funzionante, M0.5 è completata e M1 è implementata e
-installata. Restano picker manuale e verifica accessibilità/VoiceOver prima di
-chiudere M1. Non ripartire da M0/M0.5 o dall'implementazione iniziale del feed.
+Al 21 novembre 2026 M1 è chiusa per lo sviluppo; M2 foto e video sono implementati,
+installati e confermati dal proprietario. Viewer privati implementati. Il bug di
+preparazione video è corretto, con 52 controlli interni iPhone superati.
+Restano VoiceOver, background e matrice viewer cloud multi-account: consultare
+[la verifica M2](docs/IOS-M2-VERIFICA.md). Non ricominciare M0/M0.5/M1/M2.
 
-Il [piano M2](docs/PIANO-IOS-M2.md) definisce le storie native: prima lettura/player
-foto, poi pubblicazione foto, video e visualizzazioni private. È un piano, non
-codice già presente. Dopo chiusura M1 iniziare dal contratto di M2.1.
-
-Usare SwiftPM + xtool su Linux e iPhone USB, mantenere bearer/MFA/RLS e protezioni
-web. Per comandi, verifiche, limiti delle prove e prompt pronto per qualsiasi
-modello usare `docs/PROSSIMA-SESSIONE.md`; per OpenCode vedere `docs/OPENCODE.md`.
+Usare SwiftPM + xtool su Linux e iPhone USB; preservare bearer/MFA/RLS e Origin web.
+Nessuna nuova operazione cloud o pubblicazione è autorizzata da questo documento.

@@ -1,12 +1,146 @@
 # SN per iOS: SwiftUI e xtool
 
-<!-- sn-ios-context:start -->
-> **Stato iOS al 27 ottobre 2026:** M1 chiusa per lo sviluppo; M2.1 lettura e
-> player foto installati e accettati come funzionanti dal proprietario. Prossimo
-> incremento: M2.2 pubblicazione foto, da iniziare alla ripresa.
-> [Stato](../docs/STATO-IOS.md) · [Piano M2](../docs/PIANO-IOS-M2.md) · [Ripresa](../docs/PROSSIMA-SESSIONE.md)
-> I verbali sotto restano storici; l’accettazione non aggiunge prove automatiche o ascolti VoiceOver.
-<!-- sn-ios-context:end -->
+## Conferma del proprietario e checkpoint — 21 novembre 2026
+
+Dopo la correzione dell'importazione video il proprietario conferma «ok funziona».
+La conferma chiude il problema segnalato di preparazione/caricamento del video
+reale. Foto già pubblicata e vista con conferma precedente. M2.3 funzionale per
+proseguire; M2.4 viewer privati implementata, senza nuova attestazione multi-account.
+Non attribuire a questa frase prove specifiche di audio, pausa/background,
+VoiceOver, scadenza reale o tutti i ruoli cloud.
+
+Build finale installata via USB, Verifying 100%, avvio normale ripristinato.
+52 controlli interni iPhone superati (incluse importazione MP4 e MOV HEVC/HDR);
+80 UI video, 28 fuori schermo, 28 foto per tema e 56 composer nei run datati.
+82 XCTest Linux e 213 test server nella verifica M2 iniziale; 106 test mirati
+per il limite video, typecheck/lint e build Darwin riusciti successivamente.
+I risultati delle esecuzioni finali sono in TEST-RESULTS.md e nel report di accettazione.
+
+Limiti correnti: video 20.000.000 byte / 20 secondi, sorgente iOS 64 MiB;
+foto 3 MiB. Quote aggregate 40 MiB per utente e 800 MiB totali invariate.
+Migrazione `20261121183220_video_file_limit.sql` autorizzata, applicata a `sndb`
+e verificata; nessuna nuova operazione cloud richiesta per la ripresa.
+
+Prossimo passo: chiudere i controlli manuali rimasti della matrice M2 con il
+proprietario, poi scegliere il prossimo incremento del piano nativo. Non
+reimplementare M2.2/M2.3 né ripetere crypto M0.5. Evidenza di accettazione:
+`docs/evidence/ios-m2-owner-acceptance-2026-11-21.md`. La quota residua del
+servizio non è osservabile. I checkpoint sottostanti descrivono gli stati precedenti.
+
+
+## Correzione importazione video — 21 novembre 2026
+
+Riprodotto l'errore di preparazione: il picker copiava ogni video in un file
+con estensione `.source`, non riconosciuta da AVURLAsset. I precedenti test
+usavano direttamente `.mp4` e non coprivano quel passaggio. Entrambe le nuove
+prove con `.source` sono fallite su iPhone (MP4 e MOV HEVC/HDR sintetici).
+
+Il percorso condiviso `StoryMovie.importFile` conserva ora soltanto estensioni
+video ammesse (mov/mp4/m4v, fallback mov), sempre con nome casuale. Protezione,
+pulizia, limite sorgente 64 MiB, durata 20 s e risultato 20 MB invariati.
+Aggiunto messaggio con fase e codice numerico per errori prima generici, senza
+nomi/percorso/metadati personali. Nessuna modifica cloud aggiuntiva.
+
+Build Darwin riuscita; 52 controlli interni iPhone superati, incluse importazione
+e conversione di MP4 e MOV HEVC Main10 HLG sintetici attraverso il nuovo metodo.
+Installazione finale verificata al 100% e avvio normale ripristinato.
+Il picker reale della libreria e la pubblicazione
+restano da confermare dal proprietario. Evidenza: `ios-video-import-fix-2026-11-21.json`
+in `docs/evidence/`. Quota residua del servizio non osservabile.
+
+
+## Limite video portato a 20 MB — 21 novembre 2026
+
+Su richiesta del proprietario, video MP4/WebM fino a 20.000.000 byte nell'upload
+server e nel database; exporter iOS MP4 allineato a 20 MB. Foto e altri allegati
+restano a 3 MiB, sorgente iOS entro 64 MiB e durata massima 20 s. Quote aggregate
+invariate (40 MiB per utente, 800 MiB totali). Non è un aumento della durata.
+Migrazione autorizzata e applicata a `sndb`, versione `20261121183220`, con
+vincolo per MIME e bucket `media` verificati dopo l'applicazione.
+Build Darwin e installazione USB Verifying 100% riuscite; 106 test mirati,
+typecheck/lint e 50 controlli interni iPhone superati. App normale ripristinata.
+Il proprietario deve riprovare il video reale: il successo dell'upload personale
+non è ancora attestato. Evidenza: `docs/evidence/ios-video-20mb-2026-11-21.json`.
+Le sezioni precedenti sotto conservano la cronologia e i relativi limiti.
+
+
+## Video e viewer M2.3/M2.4 — 21 novembre 2026
+
+Implementazione sezioni 5–6 del piano M2: MP4 H.264 fino a 20 s/20 MB,
+sorgente entro 64 MiB, preparazione cancellabile e metadati rimossi. AVPlayer
+legge un temporaneo privato con protezione completa, eliminato quando non serve;
+background conserva solo la posizione e riprende dopo nuova verifica RLS.
+Ricevuta dopo effettiva visibilità/consenso, viewer riservati e paginati; controllo
+visibilità all'apertura/foreground e ogni 15 s. Nessun URL pubblico per AVPlayer.
+
+82 XCTest Linux, 213 test server/regole, build web/Darwin riusciti. Build
+conclusiva installata, Verifying 100%; prove e limiti in [stato](../docs/STATO-IOS.md)
+e [matrice M2](../docs/IOS-M2-VERIFICA.md). Le prove UI video (80) e fuori schermo
+(28) usano soltanto fixture .invalid e ripristinano app normale e preferenze.
+Comando nuovo con Python pymobiledevice3: `scripts/check-ios-m2-video.py`;
+flag `--offscreen` per il caso media caricato ma non visibile. Diagnostica
+interna estesa in `scripts/check-ios-probe.py` (50 controlli superati). Regressione
+foto: 28 controlli per tema e 56 composer superati; avvio normale e preferenze
+ripristinati. Picker personale mai automatizzato.
+Flusso video confermato dal proprietario dopo il fix descritto sopra. Restano
+prove specifiche audio/pausa/background, VoiceOver e viewer reali multi-account.
+
+
+## Ambiente e build M2.2 — 21 novembre 2026
+
+Composer storia foto e adapter `POST /api/native/story` implementati.
+75 XCTest Linux, 206 test web/server, lint/typecheck e build Next riusciti;
+la prima build Next è stata interrotta da un avviso sicurezza, la ripetizione è
+riuscita senza aggiornare dipendenze. Build Darwin riuscita con Swift 6.4.2.
+Stato funzionale e gate in [STATO-IOS.md](../docs/STATO-IOS.md).
+
+Riparazioni locali effettuate:
+- `xtool sdk status` inizialmente “Not installed”; registrato l'SDK già in cache
+  con `xtool sdk install`, senza scaricare/rifare Xcode.
+- L'installer ha copiato header del Clang di sistema 23, incompatibili con il
+  compilatore Swift LLVM 21 (errori arm_neon.h). Nell'SDK installato gli header
+  sono ora quelli di `/usr/lib/swift/usr/lib/clang/21/include`; gli originali
+  sono conservati in `include-system-clang23` nella stessa directory dell'SDK.
+  Cache precedente spostata in `/tmp/sn-m22-build-before-header-repair`.
+- `ios/Package.swift` abilita esplicitamente cross-import-overlays: il percorso
+  SwiftBuild del vecchio xtool non trasmetteva il flag presente nel toolset classico.
+  PhotosPickerItem è nuovamente compilabile.
+- Su autorizzazione del proprietario: `python scripts/prepare-ios-dev.py --host
+  192.168.1.14`; backend attivo e endpoint native/stories senza bearer risponde 401.
+
+L'installazione iniziale è fallita con sessione Apple scaduta; il proprietario
+ha completato il login con la copia ufficiale separata
+`/tmp/sn-xtool124/squashfs-root/AppRun` (1.24.0). AppImage verificata con SHA-256
+`dbfd9d7216f077c84c171b688c4173c37c23ca76bf7fd185d1a9ae8a53dab59f`.
+La [release upstream](https://github.com/xtool-org/xtool/releases/tag/1.24.0)
+corregge una causa dei 503. Nessuna credenziale letta o richiesta in chat.
+
+Installazione con `/tmp/sn-xtool124/squashfs-root/AppRun install --usb
+  ios/xtool/SN.app`: Verifying 100%, exit 0. Primo provisioning 409 superato
+al secondo tentativo. DeveloperDiskImage montato con il Python pymobiledevice3
+(`mounter auto-mount`) prima delle prove; primo avvio transitorio fallito,
+avvio normale e prove successive riusciti.
+
+`scripts/check-ios-probe.py`: 32 controlli interni iPhone superati.
+`scripts/check-ios-m2-composer.py`: 56 controlli finali chiaro/scuro superati,
+scarto senza pubblicazione, un upload/un invio sintetico, refresh delle storie,
+massimo testo verificato e ripristinato. Corretto un problema reale: la sheet
+ospitata nella sezione List si chiudeva al cambio Dynamic Type; ora è nel Feed.
+Le prime prove OCR si fermavano su spazi, parole ripetute e testi di sistema;
+il runner usa ritagli/canali per i controlli, soltanto dopo il marcatore fixture.
+Catture sintetiche ispezionate; tema, testo e avvio normale ripristinati.
+Nessuna galleria personale o scrittura cloud automatica.
+
+Prova reale confermata dal proprietario: ha ripristinato Supabase, sospeso
+per inattività, poi ha pubblicato la storia foto ed è riuscito a vederla nel
+player. Il 503 auth_unavailable era riproducibile con refresh sintetico;
+Safari raggiungeva il backend, UFW inattivo e permesso Rete locale attivo.
+Ripristino cloud effettuato dal proprietario, nessuna configurazione privata
+letta o modificata dall’agente. M2.2 chiusa per lo sviluppo successivo:
+prossimo incremento M2.3 video. VoiceOver specifico e matrice reale completa
+non attestati dalla sola conferma di pubblicazione/visione.
+[Rapporto M2.2](../docs/evidence/ios-m2-composer-2026-11-21.json).
+
 
 ## Accettazione del proprietario — 27 ottobre 2026, fine sessione
 

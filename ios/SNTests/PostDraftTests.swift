@@ -2,6 +2,45 @@ import XCTest
 @testable import SN
 
 final class PostDraftTests: XCTestCase {
+    func testStoryRequiresPhotoAndCountsTrimmedUTF16() {
+        var draft = PostDraft(isStory: true)
+        draft.body = String(repeating: "😀", count: 64)
+        XCTAssertFalse(draft.canPublish)
+        let first = draft.selectPhoto(present: true)
+        draft.finishPhoto(Data([1]), revision: first)
+        draft.body = "  " + draft.body + "\n"
+        XCTAssertTrue(draft.canPublish)
+        draft.body += "😀"
+        XCTAssertFalse(draft.canPublish)
+        draft.body = ""
+        XCTAssertTrue(draft.canPublish)
+        draft.uploadedPath = "owned/photo"
+        draft.warningEnabled = true
+        draft.contentWarning = " "
+        XCTAssertFalse(draft.canPublish)
+        XCTAssertEqual(draft.uploadedPath, "owned/photo")
+        draft.contentWarning = "Avviso"
+        XCTAssertTrue(draft.canPublish)
+        draft.selectPhoto(present: false)
+        XCTAssertNil(draft.uploadedPath)
+        XCTAssertFalse(draft.canPublish)
+    }
+
+    func testVideoSelectionUsesTheSameRevisionAndRemovalRules() {
+        var draft = PostDraft(isStory: true)
+        let old = draft.selectPhoto(present: true)
+        let latest = draft.selectPhoto(present: true)
+        XCTAssertFalse(draft.finishVideo(Data([1]), revision: old))
+        XCTAssertFalse(draft.canPublish)
+        XCTAssertTrue(draft.finishVideo(Data([2]), revision: latest))
+        XCTAssertTrue(draft.canPublish)
+        XCTAssertNil(draft.jpeg)
+        XCTAssertEqual(draft.attachment, Data([2]))
+        draft.selectPhoto(present: false)
+        XCTAssertNil(draft.video)
+        XCTAssertFalse(draft.canPublish)
+    }
+
     func testOnlyConfirmedRejectionsAllowManualResend() {
         XCTAssertTrue(APIError.transport.mayHaveCommitted)
         XCTAssertTrue(APIError.server(status: 408, message: "Timeout", code: nil).mayHaveCommitted)

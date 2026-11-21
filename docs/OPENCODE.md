@@ -11,9 +11,9 @@ cd /home/fra/Projects/sn
 opencode
 ```
 
-Usa `/sn-resume` per il prossimo incremento: **M2.2 pubblicazione storie foto**.
-M0/M0.5 conclusi, M1 chiusa per lo sviluppo, M2.1 accettata dal proprietario il
-27 ottobre. Leggi [PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md),
+Usa `/sn-resume` per i gate residui M2: foto/video sono implementati e confermati
+dal proprietario al 21 novembre, viewer privati implementati. M0/M0.5 conclusi
+e M1 chiusa per lo sviluppo. Leggi [PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md),
 [STATO-IOS.md](STATO-IOS.md) e il manuale richiesto da AGENTS.md.
 Non ricominciare M1 o M2.1 da vecchi prompt; l'accettazione non inventa un
 ascolto VoiceOver del player mai attestato.
@@ -41,7 +41,7 @@ skill solo quando pertinenti e distingue build, installazione e runtime.
 
 L'agente SN usa il prompt versionato [sn-ios.md](agents/sn-ios.md), aggiornato
 al checkpoint. Il template pubblico [opencode.sn.json](agents/opencode.sn.json)
-è allineato; il file attivo `opencode.json` non è stato letto o riscritto perché
+resta un riferimento storico non riletto in questa sessione; il file attivo `opencode.json` non è stato letto o riscritto perché
 potrebbe contenere credenziali. Vecchi comandi `/sn-ios` o `/sn-status` definiti
 nel profilo attivo possono quindi conservare un testo storico: usare i nuovi
 comandi e la memoria corrente. Non ripristinare il template sopra il profilo

@@ -2,10 +2,15 @@ import SwiftUI
 import UIKit
 import ImageIO
 
+private enum ComposerPresentation: String, Identifiable {
+    case post, story
+    var id: String { rawValue }
+}
+
 struct FeedView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     let me: Me?
-    @State private var composing = false
+    @State private var composing: ComposerPresentation?
     @State private var storySelection: StorySelection?
 
     var body: some View {
@@ -21,7 +26,7 @@ struct FeedView: View {
                             Button("Riprova") { Task { await coordinator.probe() } }
                         }
                     }
-                    StoriesSection { storySelection = $0 }
+                    StoriesSection(onCompose: { composing = .story }, onSelect: { storySelection = $0 })
                     if coordinator.homePosts.isEmpty {
                         ContentUnavailableView {
                             Label(coordinator.offline ? "Connessione assente" : "Il tuo feed è ancora vuoto", systemImage: coordinator.offline ? "cable.connector.slash" : "text.bubble")
@@ -56,10 +61,10 @@ struct FeedView: View {
                 .navigationTitle("SN")
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Nuovo post", systemImage: "square.and.pencil") { composing = true }
+                        Button("Nuovo post", systemImage: "square.and.pencil") { composing = .post }
                     }
                 }
-                .sheet(isPresented: $composing) { ComposePostView() }
+                .sheet(item: $composing) { ComposePostView(isStory: $0 == .story) }
             }
             .tabItem { Label("Feed", systemImage: "house") }
             NavigationStack {
@@ -117,7 +122,7 @@ struct FeedView: View {
             }
             .tabItem { Label("Profilo", systemImage: "person.crop.circle") }
         }
-        .sheet(item: $storySelection) { selected in
+        .sheet(item: $storySelection, onDismiss: { coordinator.finishStoryPlayback() }) { selected in
             StoryPlayer(stories: selected.stories, selectedId: selected.selectedId)
         }
     }

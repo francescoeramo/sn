@@ -98,6 +98,42 @@ struct APIClient: APIClientProtocol {
         return try decode(UploadedMedia.self, from: data)
     }
 
+    func uploadVideo(accessToken: String, mp4: Data) async throws -> UploadedMedia {
+        let boundary = "SN-\(UUID().uuidString)"
+        var body = Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"story.mp4\"\r\nContent-Type: video/mp4\r\n\r\n".utf8)
+        body.append(mp4)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        return try decode(UploadedMedia.self, from: await request(path: "/api/native/upload", method: "POST", token: accessToken,
+            body: body, contentType: "multipart/form-data; boundary=\(boundary)"))
+    }
+
+    func validateStory(accessToken: String, id: String) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: query("/api/native/story", name: "story_id", value: id), method: "GET", token: accessToken, body: nil)
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+    func viewStory(accessToken: String, id: String) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/story/view", method: "POST", token: accessToken,
+                                    body: JSONSerialization.data(withJSONObject: ["story_id": id]))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
+    func storyViewers(accessToken: String, id: String, before: PostCursor?) async throws -> StoryViewersPage {
+        var url = URLComponents()
+        url.path = "/api/native/story/viewers"
+        url.queryItems = [URLQueryItem(name: "story_id", value: id)]
+        if let before { url.queryItems! += [URLQueryItem(name: "before", value: before.created_at), URLQueryItem(name: "viewer_id", value: before.post_id)] }
+        let data = try await request(path: url.string!.replacingOccurrences(of: "+", with: "%2B"), method: "GET", token: accessToken, body: nil)
+        return try decode(StoryViewersPage.self, from: data)
+    }
+
+    func publishStory(accessToken: String, post: NewPost) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/story", method: "POST", token: accessToken, body: encoder.encode(post))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func publish(accessToken: String, post: NewPost) async throws {
         _ = try await request(path: "/api/native/post", method: "POST", token: accessToken, body: encoder.encode(post))
     }

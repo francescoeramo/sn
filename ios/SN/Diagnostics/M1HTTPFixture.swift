@@ -14,7 +14,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
     static func coordinator(screen: String? = nil) -> AuthCoordinator {
         control.reset()
         control.setWarningFixture(screen == "warning")
-        control.setStoriesFixture(screen == "stories")
+        control.setStoriesFixture(screen == "stories" || screen == "story-compose" || (screen?.hasPrefix("video") ?? false))
+        control.setVideoFixture((screen?.hasPrefix("video") ?? false))
+        control.setOffscreenFixture(screen == "video-offscreen")
         let store = FixtureStore(screen: screen)
         let defaults = UserDefaults(suiteName: "it.sn.m1-fixture")!
         defaults.removePersistentDomain(forName: "it.sn.m1-fixture")
@@ -49,12 +51,21 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         private var malformed = false
         private var showWarning = false
         private var showStories = false
+        private var showVideo = false
+        private var pagedStories = false
+        private var offscreenVideo = false
         private var paths: [String] = []
         private var contractValid = true
 
-        func reset() { lock.withLock { disconnected = false; malformed = false; showWarning = false; showStories = false; paths = []; contractValid = true } }
+        func reset() { lock.withLock { disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
+        func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
+        var offscreenFixture: Bool { lock.withLock { offscreenVideo } }
+        func setVideoFixture(_ value: Bool) { lock.withLock { showVideo = value } }
+        func setStoryPages(_ value: Bool) { lock.withLock { pagedStories = value } }
+        var storyPagesFixture: Bool { lock.withLock { pagedStories } }
+        var videoFixture: Bool { lock.withLock { showVideo } }
         var storiesFixture: Bool { lock.withLock { showStories } }
         var warningFixture: Bool { lock.withLock { showWarning } }
         func setOffline(_ value: Bool) { lock.withLock { disconnected = value } }
@@ -105,7 +116,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
             try Self.control.receive(request)
             let url = request.url!
             if url.path == "/api/media" {
-                let data = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=")!
+                let data = Self.control.videoFixture ? StoryVideoFixture.playerClip : Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=")!
                 let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
                     headerFields: ["Content-Type": "image/png"])!
                 client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
@@ -138,21 +149,39 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
             } else if url.path == "/api/profile/posts" {
                 payload = ["posts": page, "nextCursor": rows.count > 40
                     ? ["created_at": Self.timestamp, "post_id": page.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/story/viewers" {
+                payload = ["viewers": [["viewer_id": "00000000-0000-4000-8000-000000000003",
+                    "viewed_at": Self.timestamp, "viewer": ["id": "00000000-0000-4000-8000-000000000003",
+                    "username": "lettore", "display_name": "Lettore sintetico"]]], "nextCursor": NSNull()]
             } else if url.path == "/api/native/stories" {
                 let expires = ISO8601DateFormatter().string(from: Date().addingTimeInterval(3600))
                 let items: [[String: Any]] = Self.control.storiesFixture ? (1...2).map { index in
-                    ["id": "story-fixture-\(index)", "author_id": Self.userId,
-                     "body": "Testo storia sintetica \(index)", "media_path": "fixture/story-\(index).png",
-                     "media_type": "image/png", "alt": "Foto sintetica \(index)",
-                     "content_warning": index == 1 ? "Avviso storia sintetica" : "Avviso seconda storia",
+                    ["id": "story-fixture-\(index)", "author_id": index == 1 ? "00000000-0000-4000-8000-000000000002" : Self.userId,
+                     "body": Self.control.offscreenFixture ? String(repeating: "a\n", count: 60) : "Testo storia sintetica \(index)", "media_path": "fixture/story-\(index).png",
+                     "media_type": Self.control.videoFixture ? "video/mp4" : "image/png", "alt": "Foto sintetica \(index)",
+                     "content_warning": Self.control.offscreenFixture ? "" : (index == 1 ? "Avviso storia sintetica" : "Avviso seconda storia"),
                      "created_at": Self.timestamp, "expires_at": expires,
                      "author": ["id": Self.userId, "username": "collaudo", "display_name": index == 1 ? "Storia prova" : "Seconda storia"],
                      "media": [], "viewed": false]
                 } : []
-                payload = ["stories": items, "nextCursor": NSNull()]
+                if Self.control.storyPagesFixture {
+                    let remaining: [[String: Any]] = Self.posts().filter { row in
+                        params["post_id"].map { boundary in (row["id"] as! String) < boundary } ?? true
+                    }.map { row in
+                        var copy = row
+                        copy["kind"] = "story"; copy["expires_at"] = expires; copy["viewed"] = false
+                        copy["author"] = NSNull()
+                        return copy
+                    }
+                    let page = Array(remaining.prefix(40))
+                    payload = ["stories": page, "nextCursor": remaining.count > 40
+                        ? ["created_at": Self.timestamp, "post_id": page.last!["id"]!] : NSNull()]
+                } else {
+                    payload = ["stories": items, "nextCursor": NSNull()]
+                }
             } else if url.path == "/api/native/upload" {
                 payload = ["path": "fixture-photo", "mime": "image/jpeg"]
-            } else if url.path == "/api/native/post" || url.path == "/api/native/auth/logout" {
+            } else if url.path == "/api/native/story" || url.path == "/api/native/story/view" || url.path == "/api/native/post" || url.path == "/api/native/auth/logout" {
                 payload = ["ok": true]
             } else {
                 throw URLError(.unsupportedURL)

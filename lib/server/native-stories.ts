@@ -1,5 +1,5 @@
 import 'server-only';
-import { checked, type identityFrom } from './supabase';
+import { ApiError, checked, type identityFrom } from './supabase';
 import type { z } from 'zod';
 import type { postCursorInput } from '@/lib/core/rules';
 
@@ -47,4 +47,30 @@ export async function nativeStoriesPage({ db, user }: Identity, cursor?: Cursor)
     stories: stories.map((story) => ({ ...story, viewed: viewedIds.has(story.id) })),
     nextCursor: rows.length > 40 && last ? { created_at: last.created_at, post_id: last.id } : null,
   };
+}
+
+/** The parent read is both an ownership gate and a current RLS/expiry check. */
+export async function nativeStoryFor(identity: Identity, id: string, ownerOnly = false) {
+  let query = identity.db.from('posts').select('id,author_id')
+    .eq('id', id).eq('kind', 'story').gt('expires_at', new Date().toISOString());
+  if (ownerOnly) query = query.eq('author_id', identity.user.id);
+  const story = checked(await query.maybeSingle());
+  if (!story) throw new ApiError('Storia non disponibile.', 404);
+  return story;
+}
+
+export async function nativeStoryViewers(identity: Identity, id: string, cursor?: Cursor) {
+  await nativeStoryFor(identity, id, true);
+  let query = identity.db.from('story_views')
+    .select('viewer_id,viewed_at,viewer:profiles!story_views_viewer_id_fkey(id,username,display_name)')
+    .eq('story_id', id).order('viewed_at', { ascending: false })
+    .order('viewer_id', { ascending: false }).limit(41);
+  if (cursor) query = query.or(
+    `viewed_at.lt.${cursor.created_at},and(viewed_at.eq.${cursor.created_at},viewer_id.lt.${cursor.post_id})`,
+  );
+  const rows = checked(await query);
+  const viewers = rows.slice(0, 40);
+  const last = viewers.at(-1);
+  return { viewers, nextCursor: rows.length > 40 && last
+    ? { created_at: last.viewed_at, post_id: last.viewer_id } : null };
 }

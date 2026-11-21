@@ -65,6 +65,26 @@ async def run(args):
                                     text = ' '.join(w['text'].casefold() for w in words if w['text'].strip())
                                     expected = r'collaudo m[1il]' if name in ('feed', 'before-prova') else r'collaudo m[2z]'
                                     marker = re.search(expected, text) and 'dati locali' in text
+                                    if not marker and name == 'maximum-text':
+                                        width, height = struct.unpack('>II', data[16:24])
+                                        header = subprocess.run(['magick', 'png:-', '-crop', f'{width}x{round(height * .27)}+0+0', 'png:-'],
+                                            input=data, capture_output=True, check=True, timeout=10).stdout
+                                        extra = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '11', 'tsv'],
+                                            input=header, capture_output=True, check=True, timeout=10)
+                                        words += list(csv.DictReader(io.StringIO(extra.stdout.decode()), delimiter='\t'))
+                                        text = ' '.join(w['text'].strip().casefold() for w in words if w['text'].strip())
+                                        marker = re.search(expected, text) and 'dati locali' in text
+                                        if not marker:
+                                            offset = round(height * .12)
+                                            band = subprocess.run(['magick', 'png:-', '-crop', f'{width}x{round(height * .08)}+0+{offset}', 'png:-'],
+                                                input=data, capture_output=True, check=True, timeout=10).stdout
+                                            extra = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '6', 'tsv'],
+                                                input=band, capture_output=True, check=True, timeout=10)
+                                            for word in csv.DictReader(io.StringIO(extra.stdout.decode()), delimiter='\t'):
+                                                word['top'] = str(int(word['top']) + offset)
+                                                words.append(word)
+                                            text = ' '.join(w['text'].strip().casefold() for w in words if w['text'].strip())
+                                            marker = re.search(expected, text) and 'dati locali' in text
                                     if marker: break
                                     await asyncio.sleep(.5)
                                 if not marker:
@@ -74,7 +94,7 @@ async def run(args):
                                 return text, words, struct.unpack('>II', data[16:24])
                             async def tap_word(word):
                                 _, words, (width, height) = await snapshot('before-' + word)
-                                matches = [w for w in words if w['text'].casefold() == word]
+                                matches = [w for w in words if w['text'].strip().casefold() == word]
                                 check(appearance + '_unique_' + word, len(matches) == 1)
                                 target = matches[0]
                                 x = round((int(target['left']) + int(target['width']) / 2) * 65535 / width)

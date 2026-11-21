@@ -1,5 +1,105 @@
 # Riprendere SN — istruzioni per sessioni e modelli futuri
 
+## Conferma del proprietario e checkpoint — 21 novembre 2026
+
+Dopo la correzione dell'importazione video il proprietario conferma «ok funziona».
+La conferma chiude il problema segnalato di preparazione/caricamento del video
+reale. Foto già pubblicata e vista con conferma precedente. M2.3 funzionale per
+proseguire; M2.4 viewer privati implementata, senza nuova attestazione multi-account.
+Non attribuire a questa frase prove specifiche di audio, pausa/background,
+VoiceOver, scadenza reale o tutti i ruoli cloud.
+
+Build finale installata via USB, Verifying 100%, avvio normale ripristinato.
+52 controlli interni iPhone superati (incluse importazione MP4 e MOV HEVC/HDR);
+80 UI video, 28 fuori schermo, 28 foto per tema e 56 composer nei run datati.
+82 XCTest Linux e 213 test server nella verifica M2 iniziale; 106 test mirati
+per il limite video, typecheck/lint e build Darwin riusciti successivamente.
+I risultati delle esecuzioni finali sono in TEST-RESULTS.md e nel report di accettazione.
+
+Limiti correnti: video 20.000.000 byte / 20 secondi, sorgente iOS 64 MiB;
+foto 3 MiB. Quote aggregate 40 MiB per utente e 800 MiB totali invariate.
+Migrazione `20261121183220_video_file_limit.sql` autorizzata, applicata a `sndb`
+e verificata; nessuna nuova operazione cloud richiesta per la ripresa.
+
+Prossimo passo: chiudere i controlli manuali rimasti della matrice M2 con il
+proprietario, poi scegliere il prossimo incremento del piano nativo. Non
+reimplementare M2.2/M2.3 né ripetere crypto M0.5. Evidenza di accettazione:
+`docs/evidence/ios-m2-owner-acceptance-2026-11-21.md`. La quota residua del
+servizio non è osservabile. I checkpoint sottostanti descrivono gli stati precedenti.
+
+
+## Correzione importazione video — 21 novembre 2026
+
+Riprodotto l'errore di preparazione: il picker copiava ogni video in un file
+con estensione `.source`, non riconosciuta da AVURLAsset. I precedenti test
+usavano direttamente `.mp4` e non coprivano quel passaggio. Entrambe le nuove
+prove con `.source` sono fallite su iPhone (MP4 e MOV HEVC/HDR sintetici).
+
+Il percorso condiviso `StoryMovie.importFile` conserva ora soltanto estensioni
+video ammesse (mov/mp4/m4v, fallback mov), sempre con nome casuale. Protezione,
+pulizia, limite sorgente 64 MiB, durata 20 s e risultato 20 MB invariati.
+Aggiunto messaggio con fase e codice numerico per errori prima generici, senza
+nomi/percorso/metadati personali. Nessuna modifica cloud aggiuntiva.
+
+Build Darwin riuscita; 52 controlli interni iPhone superati, incluse importazione
+e conversione di MP4 e MOV HEVC Main10 HLG sintetici attraverso il nuovo metodo.
+Installazione finale verificata al 100% e avvio normale ripristinato.
+Il picker reale della libreria e la pubblicazione
+restano da confermare dal proprietario. Evidenza: `ios-video-import-fix-2026-11-21.json`
+in `docs/evidence/`. Quota residua del servizio non osservabile.
+
+
+## Limite video portato a 20 MB — 21 novembre 2026
+
+Su richiesta del proprietario, video MP4/WebM fino a 20.000.000 byte nell'upload
+server e nel database; exporter iOS MP4 allineato a 20 MB. Foto e altri allegati
+restano a 3 MiB, sorgente iOS entro 64 MiB e durata massima 20 s. Quote aggregate
+invariate (40 MiB per utente, 800 MiB totali). Non è un aumento della durata.
+Migrazione autorizzata e applicata a `sndb`, versione `20261121183220`, con
+vincolo per MIME e bucket `media` verificati dopo l'applicazione.
+Build Darwin e installazione USB Verifying 100% riuscite; 106 test mirati,
+typecheck/lint e 50 controlli interni iPhone superati. App normale ripristinata.
+Il proprietario deve riprovare il video reale: il successo dell'upload personale
+non è ancora attestato. Evidenza: `docs/evidence/ios-video-20mb-2026-11-21.json`.
+Le sezioni precedenti sotto conservano la cronologia e i relativi limiti.
+
+
+## Ripresa M2.3/M2.4 — 21 novembre 2026
+
+Video e visualizzazioni private implementati e installati via USB con Verifying
+100%. Prove automatiche concluse: 82 test Swift Linux, 213 server/regole,
+build Darwin/web; su iPhone 50 controlli interni, 80 UI video, 28 fuori schermo,
+28 foto scuro, 28 foto chiaro e 56 composer foto. App normale e preferenze
+ripristinate. Le fixture usano soltanto contenuti sintetici .invalid.
+
+Resta il collaudo del proprietario: picker/pubblicazione/player video reali,
+audio/pausa/ritorno dal background e ascolto VoiceOver. La richiesta è stata
+inviata; non usare altre fixture mentre il proprietario prova l'app. Per la
+matrice viewer cloud servono account di prova autorizzati. Non sostituire queste
+prove con quelle embedded. Stato in [STATO-IOS.md](STATO-IOS.md), matrice in
+[IOS-M2-VERIFICA.md](IOS-M2-VERIFICA.md) ed evidenze JSON collegate.
+Non ripetere la diagnosi metadati risolta, né tappe concluse senza regressione.
+Nessuna nuova migrazione, accesso a file privati o pubblicazione automatica.
+Quota residua non osservabile. M2.2 foto resta confermata dal proprietario.
+
+## Ripresa M2.2 — 21 novembre 2026
+
+M2.2 implementata e installata via USB, Verifying 100%. Il proprietario ha
+ripristinato il login Apple con la copia ufficiale xtool 1.24.0 in
+`/tmp/sn-xtool124/squashfs-root/AppRun`. 32 controlli interni e 56 controlli
+finali del composer su iPhone superati. Tema, testo e avvio normale ripristinati.
+Corretta la chiusura del composer al cambio Dynamic Type; sheet ora nel Feed.
+
+**Prossimo passo: M2.3 — video**, secondo PIANO-IOS-M2.md. Il proprietario ha
+ripristinato Supabase, sospeso per inattività, e conferma pubblicazione della
+storia foto e visione nel player. M2.2 chiusa per lo sviluppo successivo.
+Il precedente 503 auth_unavailable non richiede una modifica al client.
+La conferma non costituisce ascolto VoiceOver o prova integrale della matrice.
+Non ripetere M1/M2.1/M2.2 senza una regressione concreta.
+Dettagli e prove in [STATO-IOS.md](STATO-IOS.md) e [README iOS](../ios/README.md).
+Non leggere configurazioni o credenziali.
+
+
 ## Checkpoint strumenti e memoria — 14 novembre 2026
 
 Riferimento iniziale Git: `526958e` (runtime Node 26). Nessuna feature iOS nuova

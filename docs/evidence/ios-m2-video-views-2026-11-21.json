@@ -1,0 +1,1209 @@
+{
+  "date": "2026-11-21",
+  "scope": "PIANO-IOS-M2 sections 5 through 6: M2.3 video and M2.4 private viewers",
+  "status": "implemented_installed_owner_video_confirmed_specific_matrix_gates_pending",
+  "local_checks": {
+    "linux_swift_tests": 82,
+    "server_tests": 213,
+    "postgres_embedded_tests_subset": 64,
+    "lint": "passed",
+    "typecheck": "passed",
+    "darwin_build": "passed",
+    "web_build": "passed_on_retry_after_Next_security_nudge"
+  },
+  "device_reports": {
+    "diagnostics": {
+      "status": "passed",
+      "scope": "SN internal synthetic diagnostics only",
+      "checks": [
+        {
+          "name": "feed_first_40",
+          "passed": true
+        },
+        {
+          "name": "feed_second_80_same_timestamp",
+          "passed": true
+        },
+        {
+          "name": "feed_third_85_unique",
+          "passed": true
+        },
+        {
+          "name": "feed_terminal_no_more_requests",
+          "passed": true
+        },
+        {
+          "name": "profile_first_40_independent",
+          "passed": true
+        },
+        {
+          "name": "profile_second_80_same_timestamp",
+          "passed": true
+        },
+        {
+          "name": "profile_third_85_terminal",
+          "passed": true
+        },
+        {
+          "name": "offline_keeps_session_and_posts",
+          "passed": true
+        },
+        {
+          "name": "foreground_automatic_recovery",
+          "passed": true
+        },
+        {
+          "name": "http_bearer_no_cookies_no_cache",
+          "passed": true
+        },
+        {
+          "name": "late_photo_does_not_unlock_publish",
+          "passed": true
+        },
+        {
+          "name": "remove_photo_clears_media_upload_alt",
+          "passed": true
+        },
+        {
+          "name": "warning_160_utf16_allowed",
+          "passed": true
+        },
+        {
+          "name": "warning_over_160_utf16_rejected",
+          "passed": true
+        },
+        {
+          "name": "story_requires_photo",
+          "passed": true
+        },
+        {
+          "name": "story_128_utf16_allowed_with_photo",
+          "passed": true
+        },
+        {
+          "name": "story_over_128_utf16_rejected",
+          "passed": true
+        },
+        {
+          "name": "story_synthetic_upload_publish_refresh",
+          "passed": true
+        },
+        {
+          "name": "stories_first_40",
+          "passed": true
+        },
+        {
+          "name": "stories_second_80_timestamp_ties",
+          "passed": true
+        },
+        {
+          "name": "stories_third_85_unique_terminal",
+          "passed": true
+        },
+        {
+          "name": "stories_terminal_no_more_requests",
+          "passed": true
+        },
+        {
+          "name": "video_file_complete_protection",
+          "passed": true
+        },
+        {
+          "name": "video_transcoded_h264_under_3MiB",
+          "passed": true
+        },
+        {
+          "name": "video_original_metadata_removed",
+          "passed": true
+        },
+        {
+          "name": "video_audio_track_preserved",
+          "passed": true
+        },
+        {
+          "name": "video_audio_control",
+          "passed": true
+        },
+        {
+          "name": "video_pause_preserves_position",
+          "passed": true
+        },
+        {
+          "name": "video_reopen_resumes_position",
+          "passed": true
+        },
+        {
+          "name": "video_advances_at_end",
+          "passed": true
+        },
+        {
+          "name": "video_stop_clears_item",
+          "passed": true
+        },
+        {
+          "name": "video_playback_decode_failure_visible",
+          "passed": true
+        },
+        {
+          "name": "video_cancelled_export",
+          "passed": true
+        },
+        {
+          "name": "video_source_removed",
+          "passed": true
+        },
+        {
+          "name": "video_over_20s_rejected",
+          "passed": true
+        },
+        {
+          "name": "video_invalid_bytes_rejected",
+          "passed": true
+        },
+        {
+          "name": "photo_resized_1600_and_under_3MiB",
+          "passed": true
+        },
+        {
+          "name": "cancelled_photo_preparation_has_no_result",
+          "passed": true
+        },
+        {
+          "name": "invalid_photo_bytes_rejected",
+          "passed": true
+        },
+        {
+          "name": "isolated_keychain_roundtrip",
+          "passed": true
+        },
+        {
+          "name": "isolated_keychain_update_preserves_mfa",
+          "passed": true
+        },
+        {
+          "name": "isolated_keychain_rotation_clears_pending_mfa",
+          "passed": true
+        },
+        {
+          "name": "isolated_keychain_clear",
+          "passed": true
+        },
+        {
+          "name": "logout_clears_feed_profile",
+          "passed": true
+        },
+        {
+          "name": "restored_mfa_keeps_feed_closed",
+          "passed": true
+        },
+        {
+          "name": "pasted_mfa_code_opens_fixture_feed",
+          "passed": true
+        },
+        {
+          "name": "mfa_logout_returns_to_login",
+          "passed": true
+        },
+        {
+          "name": "storage_failure_keeps_memory_session",
+          "passed": true
+        },
+        {
+          "name": "storage_retry_never_sends_auth_requests",
+          "passed": true
+        },
+        {
+          "name": "logout_clears_storage_warning",
+          "passed": true
+        }
+      ],
+      "normal_launch_restored": true
+    },
+    "video_ui": {
+      "scope": "Synthetic M2 video and private receipts only; guarded OCR/HID; no gallery or cloud writes",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-prova_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_prova",
+          "passed": true
+        },
+        {
+          "name": "dark_protected_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_warning_before_video",
+          "passed": true
+        },
+        {
+          "name": "dark_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_no_media_or_receipt_before_consent",
+          "passed": true
+        },
+        {
+          "name": "dark_before-mostra_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_mostra",
+          "passed": true
+        },
+        {
+          "name": "dark_before-pausa_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_pausa",
+          "passed": true
+        },
+        {
+          "name": "dark_paused_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_pause_control_shows_resume",
+          "passed": true
+        },
+        {
+          "name": "dark_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_private_file_exists",
+          "passed": true
+        },
+        {
+          "name": "dark_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_single_visible_receipt",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nascondi_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_nascondi",
+          "passed": true
+        },
+        {
+          "name": "dark_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_private_file_removed",
+          "passed": true
+        },
+        {
+          "name": "dark_hidden_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_hidden_again",
+          "passed": true
+        },
+        {
+          "name": "dark_before-mostra_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_mostra",
+          "passed": true
+        },
+        {
+          "name": "dark_before-riprendi_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_riprendi",
+          "passed": true
+        },
+        {
+          "name": "dark_after-end_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_advanced_at_video_end",
+          "passed": true
+        },
+        {
+          "name": "dark_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_no_duplicate_receipt",
+          "passed": true
+        },
+        {
+          "name": "dark_no_next_warning_prefetch",
+          "passed": true
+        },
+        {
+          "name": "dark_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_private_file_removed",
+          "passed": true
+        },
+        {
+          "name": "dark_before-visto_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_visto",
+          "passed": true
+        },
+        {
+          "name": "dark_viewers_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_private_viewer_visible",
+          "passed": true
+        },
+        {
+          "name": "dark_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_only_own_viewers_requested",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-prova_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_prova",
+          "passed": true
+        },
+        {
+          "name": "light_protected_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_warning_before_video",
+          "passed": true
+        },
+        {
+          "name": "light_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_no_media_or_receipt_before_consent",
+          "passed": true
+        },
+        {
+          "name": "light_before-mostra_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_mostra",
+          "passed": true
+        },
+        {
+          "name": "light_before-pausa_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_pausa",
+          "passed": true
+        },
+        {
+          "name": "light_paused_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_pause_control_shows_resume",
+          "passed": true
+        },
+        {
+          "name": "light_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_private_file_exists",
+          "passed": true
+        },
+        {
+          "name": "light_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_single_visible_receipt",
+          "passed": true
+        },
+        {
+          "name": "light_before-nascondi_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_nascondi",
+          "passed": true
+        },
+        {
+          "name": "light_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_private_file_removed",
+          "passed": true
+        },
+        {
+          "name": "light_hidden_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_hidden_again",
+          "passed": true
+        },
+        {
+          "name": "light_before-mostra_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_mostra",
+          "passed": true
+        },
+        {
+          "name": "light_before-riprendi_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_riprendi",
+          "passed": true
+        },
+        {
+          "name": "light_after-end_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_advanced_at_video_end",
+          "passed": true
+        },
+        {
+          "name": "light_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_no_duplicate_receipt",
+          "passed": true
+        },
+        {
+          "name": "light_no_next_warning_prefetch",
+          "passed": true
+        },
+        {
+          "name": "light_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_private_file_removed",
+          "passed": true
+        },
+        {
+          "name": "light_before-visto_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_visto",
+          "passed": true
+        },
+        {
+          "name": "light_viewers_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_private_viewer_visible",
+          "passed": true
+        },
+        {
+          "name": "light_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_only_own_viewers_requested",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "passed"
+    },
+    "offscreen_ui": {
+      "scope": "Synthetic M2 video and private receipts only; guarded OCR/HID; no gallery or cloud writes",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-prova_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_prova",
+          "passed": true
+        },
+        {
+          "name": "dark_offscreen_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_offscreen_media_loaded",
+          "passed": true
+        },
+        {
+          "name": "dark_offscreen_receipt_not_sent",
+          "passed": true
+        },
+        {
+          "name": "dark_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_private_file_exists",
+          "passed": true
+        },
+        {
+          "name": "dark_before-chiudi_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_chiudi",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_private_file_removed",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-prova_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_prova",
+          "passed": true
+        },
+        {
+          "name": "light_offscreen_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_network_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_offscreen_media_loaded",
+          "passed": true
+        },
+        {
+          "name": "light_offscreen_receipt_not_sent",
+          "passed": true
+        },
+        {
+          "name": "light_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_private_file_exists",
+          "passed": true
+        },
+        {
+          "name": "light_before-chiudi_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_chiudi",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_file_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_private_file_removed",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "passed"
+    },
+    "photo_dark": {
+      "scope": "Synthetic M2 player only; guarded OCR/HID; no gallery or cloud writes",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_no_prefetch",
+          "passed": true
+        },
+        {
+          "name": "dark_before-prova_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_prova",
+          "passed": true
+        },
+        {
+          "name": "dark_protected_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_warning_before_content",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_no_media_before_consent",
+          "passed": true
+        },
+        {
+          "name": "dark_before-mostra_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_mostra",
+          "passed": true
+        },
+        {
+          "name": "dark_revealed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_revealed_body",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_single_media_read",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nascondi_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_nascondi",
+          "passed": true
+        },
+        {
+          "name": "dark_hidden_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_hidden_again",
+          "passed": true
+        },
+        {
+          "name": "dark_before-mostra_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_mostra",
+          "passed": true
+        },
+        {
+          "name": "dark_after-timer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_advance_or_voiceover_pause",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_no_next_warning_prefetch",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_text_restored",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "passed",
+      "report_path": ".impeccable/review/m234-photo-dark/report.json",
+      "passed_count": 28
+    },
+    "photo_light": {
+      "scope": "Synthetic M2 player only; guarded OCR/HID; no gallery or cloud writes",
+      "checks": [
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_no_prefetch",
+          "passed": true
+        },
+        {
+          "name": "light_before-prova_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_prova",
+          "passed": true
+        },
+        {
+          "name": "light_protected_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_warning_before_content",
+          "passed": true
+        },
+        {
+          "name": "light_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_no_media_before_consent",
+          "passed": true
+        },
+        {
+          "name": "light_before-mostra_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_mostra",
+          "passed": true
+        },
+        {
+          "name": "light_revealed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_revealed_body",
+          "passed": true
+        },
+        {
+          "name": "light_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_single_media_read",
+          "passed": true
+        },
+        {
+          "name": "light_before-nascondi_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_nascondi",
+          "passed": true
+        },
+        {
+          "name": "light_hidden_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_hidden_again",
+          "passed": true
+        },
+        {
+          "name": "light_before-mostra_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_mostra",
+          "passed": true
+        },
+        {
+          "name": "light_after-timer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_advance_or_voiceover_pause",
+          "passed": true
+        },
+        {
+          "name": "light_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_no_next_warning_prefetch",
+          "passed": true
+        },
+        {
+          "name": "light_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_text_restored",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "passed",
+      "report_path": ".impeccable/review/m234-photo-light/report.json",
+      "passed_count": 28
+    },
+    "photo_composer": {
+      "scope": "Synthetic M2 photo composer only; guarded OCR/HID; no gallery or cloud writes",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuova_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_nuova",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_story_composer",
+          "passed": true
+        },
+        {
+          "name": "dark_seeded_description",
+          "passed": true
+        },
+        {
+          "name": "dark_warning",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_text_restored",
+          "passed": true
+        },
+        {
+          "name": "dark_before-annulla_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_annulla",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_confirmation",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scarta_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_scarta",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_never_publishes",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuova_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_nuova",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_one_upload",
+          "passed": true
+        },
+        {
+          "name": "dark_one_publication",
+          "passed": true
+        },
+        {
+          "name": "dark_refresh_after_publication",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuova_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_nuova",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_story_composer",
+          "passed": true
+        },
+        {
+          "name": "light_seeded_description",
+          "passed": true
+        },
+        {
+          "name": "light_warning",
+          "passed": true
+        },
+        {
+          "name": "light_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_text_restored",
+          "passed": true
+        },
+        {
+          "name": "light_before-annulla_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_annulla",
+          "passed": true
+        },
+        {
+          "name": "light_discard_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_discard_confirmation",
+          "passed": true
+        },
+        {
+          "name": "light_before-scarta_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_scarta",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_discard_never_publishes",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuova_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_nuova",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_one_upload",
+          "passed": true
+        },
+        {
+          "name": "light_one_publication",
+          "passed": true
+        },
+        {
+          "name": "light_refresh_after_publication",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "passed",
+      "report_path": ".impeccable/review/m234-composer/report.json",
+      "passed_count": 56
+    }
+  },
+  "metadata_investigation": {
+    "latest_result": "passed",
+    "original_failure": "Source encoder identifier persisted with metadata=[]; blanket empty metadata assertion was inaccurate for generated fields",
+    "fix": "Export clean AVMutableComposition video/audio tracks and display transform, empty explicit metadata and forSharing filter",
+    "proof": "Synthetic title marker, location loci atom and original Lavf encoder bytes are present in input and absent from exported bytes; device check passed",
+    "generated_container_metadata": "May exist; not claimed absent"
+  },
+  "installation": {
+    "verified": true,
+    "verifying_100": true,
+    "latest_command": "xtool 1.24.0 install --usb ios/xtool/SN.app",
+    "notes": [
+      "Some attempts transferred 100% without final verification and were terminated/timed out",
+      "Retry verified",
+      "Latest change limits OCR title labels to video fixtures; normal product controls remain icons"
+    ]
+  },
+  "privacy": {
+    "real_credentials_accessed": false,
+    "automated_cloud_writes": false,
+    "gallery_automated": false,
+    "new_schema_or_cloud_changes": true
+  },
+  "pending": [
+    "VoiceOver listening",
+    "Specific audio/pause/background owner checks",
+    "Authorized multi-account cloud viewer matrix"
+  ],
+  "quota_remaining": "not_observable",
+  "toolchain": {
+    "swift": "6.4.2",
+    "deployment_target": "iOS 17",
+    "sdk": "iOS 27"
+  },
+  "graphify": {
+    "update": "passed",
+    "mode": "AST only",
+    "warning": "AuthCoordinatorTests.swift partially extracted; community labels not regenerated"
+  },
+  "owner_acceptance": {
+    "date": "2026-11-21",
+    "quote": "ok funziona",
+    "scope": "Real video flow after import extension correction",
+    "does_not_attest": [
+      "VoiceOver listening",
+      "Specific audio/pause/background behavior",
+      "Multi-account cloud viewers and real expiry"
+    ]
+  },
+  "final_handoff_validation": {
+    "npm_test": 217,
+    "test_files": 15,
+    "linux_xctest": 82
+  },
+  "subsequent_cloud_change": {
+    "authorized": true,
+    "migration": "20261121183220_video_file_limit.sql",
+    "scope": "Video 20 MB; bucket limit and mime-specific media_assets constraint",
+    "reference": "ios-video-20mb-2026-11-21.json"
+  }
+}

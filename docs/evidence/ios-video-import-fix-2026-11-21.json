@@ -1,0 +1,271 @@
+{
+  "date": "2026-11-21",
+  "scope": "Fix iOS video import preparation before upload",
+  "status": "implemented_installed_owner_video_confirmed_specific_matrix_gates_pending",
+  "cause": "Imported movies were copied with .source extension, unrecognized by AVURLAsset; original device tests used .mp4 and bypassed this import path",
+  "reproduction": {
+    "command": "scripts/check-ios-probe.py --output .impeccable/review/video-import-probe/report.json",
+    "failed_checks": [
+      {
+        "name": "video_import_mp4_source_extension",
+        "passed": false
+      },
+      {
+        "name": "video_import_hevc_hdr_mov_source_extension",
+        "passed": false
+      }
+    ],
+    "fixtures": "Generated blue MP4 H264 and MOV HEVC Main10 HLG, no real content"
+  },
+  "fix": "Shared StoryMovie.importFile retains only whitelisted mov/mp4/m4v extension with random basename; fallback mov. File size and protection unchanged. Added stage and numeric error code for otherwise generic failures.",
+  "regression": {
+    "status": "passed",
+    "scope": "SN internal synthetic diagnostics only",
+    "checks": [
+      {
+        "name": "feed_first_40",
+        "passed": true
+      },
+      {
+        "name": "feed_second_80_same_timestamp",
+        "passed": true
+      },
+      {
+        "name": "feed_third_85_unique",
+        "passed": true
+      },
+      {
+        "name": "feed_terminal_no_more_requests",
+        "passed": true
+      },
+      {
+        "name": "profile_first_40_independent",
+        "passed": true
+      },
+      {
+        "name": "profile_second_80_same_timestamp",
+        "passed": true
+      },
+      {
+        "name": "profile_third_85_terminal",
+        "passed": true
+      },
+      {
+        "name": "offline_keeps_session_and_posts",
+        "passed": true
+      },
+      {
+        "name": "foreground_automatic_recovery",
+        "passed": true
+      },
+      {
+        "name": "http_bearer_no_cookies_no_cache",
+        "passed": true
+      },
+      {
+        "name": "late_photo_does_not_unlock_publish",
+        "passed": true
+      },
+      {
+        "name": "remove_photo_clears_media_upload_alt",
+        "passed": true
+      },
+      {
+        "name": "warning_160_utf16_allowed",
+        "passed": true
+      },
+      {
+        "name": "warning_over_160_utf16_rejected",
+        "passed": true
+      },
+      {
+        "name": "story_requires_photo",
+        "passed": true
+      },
+      {
+        "name": "story_128_utf16_allowed_with_photo",
+        "passed": true
+      },
+      {
+        "name": "story_over_128_utf16_rejected",
+        "passed": true
+      },
+      {
+        "name": "story_synthetic_upload_publish_refresh",
+        "passed": true
+      },
+      {
+        "name": "stories_first_40",
+        "passed": true
+      },
+      {
+        "name": "stories_second_80_timestamp_ties",
+        "passed": true
+      },
+      {
+        "name": "stories_third_85_unique_terminal",
+        "passed": true
+      },
+      {
+        "name": "stories_terminal_no_more_requests",
+        "passed": true
+      },
+      {
+        "name": "video_import_mp4",
+        "passed": true
+      },
+      {
+        "name": "video_import_hevc_hdr_mov",
+        "passed": true
+      },
+      {
+        "name": "video_file_complete_protection",
+        "passed": true
+      },
+      {
+        "name": "video_transcoded_h264_under_20MB",
+        "passed": true
+      },
+      {
+        "name": "video_original_metadata_removed",
+        "passed": true
+      },
+      {
+        "name": "video_audio_track_preserved",
+        "passed": true
+      },
+      {
+        "name": "video_audio_control",
+        "passed": true
+      },
+      {
+        "name": "video_pause_preserves_position",
+        "passed": true
+      },
+      {
+        "name": "video_reopen_resumes_position",
+        "passed": true
+      },
+      {
+        "name": "video_advances_at_end",
+        "passed": true
+      },
+      {
+        "name": "video_stop_clears_item",
+        "passed": true
+      },
+      {
+        "name": "video_playback_decode_failure_visible",
+        "passed": true
+      },
+      {
+        "name": "video_cancelled_export",
+        "passed": true
+      },
+      {
+        "name": "video_source_removed",
+        "passed": true
+      },
+      {
+        "name": "video_over_20s_rejected",
+        "passed": true
+      },
+      {
+        "name": "video_invalid_bytes_rejected",
+        "passed": true
+      },
+      {
+        "name": "photo_resized_1600_and_under_3MiB",
+        "passed": true
+      },
+      {
+        "name": "cancelled_photo_preparation_has_no_result",
+        "passed": true
+      },
+      {
+        "name": "invalid_photo_bytes_rejected",
+        "passed": true
+      },
+      {
+        "name": "isolated_keychain_roundtrip",
+        "passed": true
+      },
+      {
+        "name": "isolated_keychain_update_preserves_mfa",
+        "passed": true
+      },
+      {
+        "name": "isolated_keychain_rotation_clears_pending_mfa",
+        "passed": true
+      },
+      {
+        "name": "isolated_keychain_clear",
+        "passed": true
+      },
+      {
+        "name": "logout_clears_feed_profile",
+        "passed": true
+      },
+      {
+        "name": "restored_mfa_keeps_feed_closed",
+        "passed": true
+      },
+      {
+        "name": "pasted_mfa_code_opens_fixture_feed",
+        "passed": true
+      },
+      {
+        "name": "mfa_logout_returns_to_login",
+        "passed": true
+      },
+      {
+        "name": "storage_failure_keeps_memory_session",
+        "passed": true
+      },
+      {
+        "name": "storage_retry_never_sends_auth_requests",
+        "passed": true
+      },
+      {
+        "name": "logout_clears_storage_warning",
+        "passed": true
+      }
+    ],
+    "normal_launch_restored": true
+  },
+  "darwin_build": "passed",
+  "cloud_changes": false,
+  "limits_unchanged": {
+    "video_bytes": 20000000,
+    "seconds": 20,
+    "source_bytes": 67108864
+  },
+  "pending": [
+    "VoiceOver listening",
+    "Specific audio/pause/background owner checks",
+    "Authorized multi-account cloud viewer matrix"
+  ],
+  "quota_remaining": "not_observable",
+  "installation": {
+    "verified100": true,
+    "exit_code": 0,
+    "normal_launch_restored": true,
+    "final_delta_after_device_probe": "Neutral wording allegato instead of video for generic errors; conversion unchanged"
+  },
+  "graphify": "AST update passed",
+  "owner_acceptance": {
+    "date": "2026-11-21",
+    "quote": "ok funziona",
+    "scope": "Real video flow after import extension correction",
+    "does_not_attest": [
+      "VoiceOver listening",
+      "Specific audio/pause/background behavior",
+      "Multi-account cloud viewers and real expiry"
+    ]
+  },
+  "final_handoff_validation": {
+    "npm_test": 217,
+    "test_files": 15,
+    "linux_xctest": 82
+  }
+}

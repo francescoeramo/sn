@@ -1,6 +1,7 @@
 import { z } from 'zod';
 export const LIMITS = {
   file: 3 * 1024 * 1024,
+  videoFile: 20_000_000,
   user: 40 * 1024 * 1024,
   total: 800 * 1024 * 1024,
   members: 20,

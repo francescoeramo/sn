@@ -41,12 +41,71 @@ final class AuthCoordinator: ObservableObject {
     @Published private(set) var isLoadingStories = false
     @Published private(set) var storiesError: String?
     private var storiesRefreshPending = false
+    private var viewAttempts: Set<String> = []
+    private var pendingViewed: Set<String> = []
+    func validateStory(id: String) async throws {
+        let requestEpoch = epoch
+        do { try await read { [api] token in try await api.validateStory(accessToken: token, id: id) } }
+        catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            handleFeedError(error)
+            throw error
+        }
+    }
+    func invalidateStory(_ story: NativeStory) {
+        stories.removeAll { $0.id == story.id }
+        pendingViewed.remove(story.id)
+        if let path = story.attachment?.media_path {
+            mediaRevisions[path, default: 0] += 1
+            imageTasks[path]?.cancel()
+            imageTasks.removeValue(forKey: path)
+            imageCache.removeObject(forKey: path as NSString)
+        }
+    }
+    func ownsStory(_ story: NativeStory) -> Bool { story.author_id == currentUserId }
+    func recordStoryView(_ story: NativeStory) async -> String? {
+        guard story.isActive(at: Date()), !ownsStory(story), !story.viewed,
+              viewAttempts.insert(story.id).inserted else { return nil }
+        do {
+            try await write { [api] token in try await api.viewStory(accessToken: token, id: story.id) }
+            pendingViewed.insert(story.id)
+            return nil
+        } catch is CancellationError { return nil }
+        catch { return "Visualizzazione non confermata. Non verrà reinviata automaticamente." }
+    }
+    func finishStoryPlayback() {
+        stories = stories.map { story in
+            var copy = story
+            if pendingViewed.contains(story.id) { copy.viewed = true }
+            return copy
+        }.enumerated().sorted {
+            if $0.element.viewed != $1.element.viewed { return !$0.element.viewed }
+            return $0.offset < $1.offset
+        }.map(\.element)
+        pendingViewed.removeAll()
+    }
+    func loadStoryViewers(id: String, cursor: PostCursor?) async throws -> StoryViewersPage {
+        let requestEpoch = epoch
+        do {
+            return try await read { [api] token in try await api.storyViewers(accessToken: token, id: id, before: cursor) }
+        } catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            handleFeedError(error)
+            throw error
+        }
+    }
+    func uploadStoryVideo(data: Data, uploaded: String?) async throws -> String {
+        if let uploaded { return uploaded }
+        return try await write { [api] token in try await api.uploadVideo(accessToken: token, mp4: data).path }
+    }
+    private var storiesGeneration = 0
     private let imageCache: NSCache<NSString, NSData> = {
         let cache = NSCache<NSString, NSData>()
         cache.totalCostLimit = 16 * 1024 * 1024
         cache.countLimit = 24
         return cache
     }()
+    private var mediaRevisions: [String: Int] = [:]
     private var imageTasks: [String: Task<Data, Error>] = [:]
     private var followedIds: Set<String> = []
     private var currentUserId: String?
@@ -373,6 +432,7 @@ final class AuthCoordinator: ObservableObject {
         let replacing = refresh || !storiesHaveLoaded
         let cursor = replacing ? nil : storiesCursor
         let requestEpoch = epoch
+        let generation = storiesGeneration
         isLoadingStories = true
         defer {
             if requestEpoch == epoch {
@@ -388,6 +448,10 @@ final class AuthCoordinator: ObservableObject {
                 try await api.stories(accessToken: token, before: cursor)
             }
             guard requestEpoch == epoch else { return }
+            guard generation == storiesGeneration else {
+                storiesRefreshPending = true
+                return
+            }
             var known = replacing ? Set<String>() : Set(stories.map(\.id))
             let now = Date()
             let additions = page.stories.filter { $0.isActive(at: now) && known.insert($0.id).inserted }
@@ -400,6 +464,11 @@ final class AuthCoordinator: ObservableObject {
             return
         } catch {
             guard requestEpoch == epoch else { return }
+            if (error as? APIError)?.isDefinitiveSessionFailure != true,
+               generation != storiesGeneration {
+                storiesRefreshPending = true
+                return
+            }
             storiesError = ErrorMessages.message(for: (error as? APIError) ?? .transport)
             handleFeedError(error)
         }
@@ -412,6 +481,7 @@ final class AuthCoordinator: ObservableObject {
             return cached as Data // A cache hit is not evidence of recovered connectivity.
         }
         let requestEpoch = epoch
+        let revision = mediaRevisions[path, default: 0]
         let task: Task<Data, Error>
         if let pending = imageTasks[path] {
             task = pending
@@ -426,13 +496,13 @@ final class AuthCoordinator: ObservableObject {
         }
         do {
             let data = try await task.value
-            guard requestEpoch == epoch else { throw CancellationError() }
+            guard requestEpoch == epoch, revision == mediaRevisions[path, default: 0] else { throw CancellationError() }
             imageTasks[path] = nil
             imageCache.setObject(data as NSData, forKey: path as NSString, cost: data.count)
             connectionRecovered()
             return data
         } catch {
-            guard requestEpoch == epoch else { throw CancellationError() }
+            guard requestEpoch == epoch, revision == mediaRevisions[path, default: 0] else { throw CancellationError() }
             imageTasks[path] = nil
             if let apiError = error as? APIError,
                apiError.isConnectivityFailure || apiError.isDefinitiveSessionFailure {
@@ -484,6 +554,16 @@ final class AuthCoordinator: ObservableObject {
         profileGeneration += 1
         feedGeneration += 1
         if isProbing || isLoadingMore { feedRefreshPending = true }
+    }
+
+    func sendStory(body: String, alt: String, path: String, contentWarning: String = "") async throws {
+        let post = NewPost(body: body, media_path: path, alt: alt,
+                           content_warning: contentWarning, kind: "story")
+        try await write { [api] token in
+            try await api.publishStory(accessToken: token, post: post)
+        }
+        storiesGeneration += 1
+        await loadStories(refresh: true)
     }
 
     private func resumePendingFeedRefresh() {
@@ -550,6 +630,7 @@ final class AuthCoordinator: ObservableObject {
         feedRefreshPending = false
         imageTasks.values.forEach { $0.cancel() }
         imageTasks.removeAll()
+        mediaRevisions.removeAll()
         imageCache.removeAllObjects()
         feed = []
         circlePostIds = []
@@ -565,6 +646,8 @@ final class AuthCoordinator: ObservableObject {
         isLoadingProfile = false
         profileRefreshPending = false
         stories = []
+        viewAttempts.removeAll()
+        pendingViewed.removeAll()
         storiesCursor = nil
         storiesHaveLoaded = false
         isLoadingStories = false

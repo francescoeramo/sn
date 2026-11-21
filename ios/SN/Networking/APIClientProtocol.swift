@@ -11,6 +11,11 @@ protocol APIClientProtocol: Sendable {
     func stories(accessToken: String, before: PostCursor?) async throws -> NativeStoriesPage
     func media(accessToken: String, path: String) async throws -> Data
     func upload(accessToken: String, jpeg: Data) async throws -> UploadedMedia
+    func uploadVideo(accessToken: String, mp4: Data) async throws -> UploadedMedia
+    func validateStory(accessToken: String, id: String) async throws
+    func viewStory(accessToken: String, id: String) async throws
+    func storyViewers(accessToken: String, id: String, before: PostCursor?) async throws -> StoryViewersPage
+    func publishStory(accessToken: String, post: NewPost) async throws
     func publish(accessToken: String, post: NewPost) async throws
 }
 

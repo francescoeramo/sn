@@ -7,6 +7,49 @@ import FoundationNetworking
 
 @MainActor
 final class M1HTTPTests: XCTestCase {
+    func testStoryHTTPWritesOnceWithBearerAndRejectsAmbiguousReceipts() async throws {
+        M1HTTPFixture.control.reset()
+        let post = NewPost(body: "Foto", media_path: "fixture-photo", alt: "", kind: "story")
+        try await M1HTTPFixture.client().publishStory(accessToken: "m1-fixture", post: post)
+        XCTAssertEqual(M1HTTPFixture.control.requests, ["/api/native/story"])
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(post)) as! [String: Any]
+        XCTAssertEqual(encoded["kind"] as? String, "story")
+        XCTAssertEqual(encoded["media_path"] as? String, "fixture-photo")
+        XCTAssertNil(encoded["expires_at"])
+        M1HTTPFixture.control.reset()
+        M1HTTPFixture.control.setMalformedResponse(true)
+        do {
+            try await M1HTTPFixture.client().publishStory(accessToken: "m1-fixture", post: post)
+            XCTFail("Expected ambiguous response")
+        } catch let error as APIError { XCTAssertTrue(error.mayHaveCommitted) }
+        XCTAssertEqual(M1HTTPFixture.control.requests, ["/api/native/story"])
+    }
+
+    func testStoryReceiptAndViewersUseRestrictedPrivateHTTP() async throws {
+        M1HTTPFixture.control.reset()
+        let client = M1HTTPFixture.client()
+        let id = "00000000-0000-4000-8000-000000000010"
+        try await client.validateStory(accessToken: "m1-fixture", id: id)
+        try await client.viewStory(accessToken: "m1-fixture", id: id)
+        let cursor = PostCursor(created_at: "2026-11-21T10:00:00+02:00", post_id: id)
+        let page = try await client.storyViewers(accessToken: "m1-fixture", id: id, before: cursor)
+        XCTAssertEqual(page.viewers.first?.name, "Lettore sintetico")
+        XCTAssertNil(page.nextCursor)
+        let paths = M1HTTPFixture.control.requests
+        XCTAssertEqual(paths.count, 3)
+        XCTAssertTrue(paths[0].hasPrefix("/api/native/story?story_id="))
+        XCTAssertEqual(paths[1], "/api/native/story/view")
+        XCTAssertTrue(paths[2].contains("viewer_id="))
+        XCTAssertTrue(paths[2].contains("%2B02:00"))
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+        M1HTTPFixture.control.reset()
+        M1HTTPFixture.control.setMalformedResponse(true)
+        do { try await client.viewStory(accessToken: "m1-fixture", id: id); XCTFail("Expected ambiguous receipt") }
+        catch let error as APIError { XCTAssertTrue(error.mayHaveCommitted) }
+        XCTAssertEqual(M1HTTPFixture.control.requests, ["/api/native/story/view"])
+    }
+
     func testSyntheticStorageFailureKeepsFeedAndExposesLocalRetry() async {
         let coordinator = M1HTTPFixture.coordinator(screen: "storage")
         await coordinator.restore()

@@ -1,5 +1,7 @@
 @AGENTS.md
 
-Per riprendere lo sviluppo iOS leggere [istruzioni di sessione](docs/PROSSIMA-SESSIONE.md),
-[stato corrente](docs/STATO-IOS.md) e [piano M2](docs/PIANO-IOS-M2.md).
-M1 è implementata con gate manuali aperti; M2 è soltanto pianificata.
+Per iOS leggere [stato](docs/STATO-IOS.md), [ripresa](docs/PROSSIMA-SESSIONE.md)
+e [matrice M2](docs/IOS-M2-VERIFICA.md). Al 21 novembre 2026 foto e video sono
+implementati, installati e confermati funzionanti dal proprietario; viewer
+privati implementati. Restano gate manuali specifici, non una nuova M2.2.
+Per i comandi usare [ios/README.md](ios/README.md).

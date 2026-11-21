@@ -1,6 +1,7 @@
 #if DEBUG && canImport(UIKit)
 import Foundation
 import UIKit
+@preconcurrency import AVFoundation
 
 /// Explicit launch-only verification on real iOS. Synthetic HTTP and an isolated store.
 @MainActor
@@ -48,6 +49,108 @@ enum M1DeviceChecks {
         record("warning_160_utf16_allowed", draft.canPublish)
         draft.contentWarning += "😀"
         record("warning_over_160_utf16_rejected", !draft.canPublish)
+
+        var storyDraft = PostDraft(isStory: true)
+        storyDraft.body = String(repeating: "😀", count: 64)
+        record("story_requires_photo", !storyDraft.canPublish)
+        let storyRevision = storyDraft.selectPhoto(present: true)
+        storyDraft.finishPhoto(Data([1]), revision: storyRevision)
+        record("story_128_utf16_allowed_with_photo", storyDraft.canPublish)
+        storyDraft.body += "😀"
+        record("story_over_128_utf16_rejected", !storyDraft.canPublish)
+        do {
+            let path = try await coordinator.uploadPhoto(jpeg: Data([255, 216, 255]), uploaded: nil)
+            try await coordinator.sendStory(body: "Collaudo", alt: "Foto sintetica", path: path!)
+            record("story_synthetic_upload_publish_refresh", M1HTTPFixture.control.requests.suffix(3) ==
+                ["/api/native/upload", "/api/native/story", "/api/native/stories"])
+        } catch { record("story_synthetic_upload_publish_refresh", false) }
+
+        M1HTTPFixture.control.setStoryPages(true)
+        await coordinator.loadStories(refresh: true)
+        record("stories_first_40", coordinator.stories.count == 40)
+        await coordinator.loadStories()
+        record("stories_second_80_timestamp_ties", coordinator.stories.count == 80)
+        await coordinator.loadStories()
+        record("stories_third_85_unique_terminal", coordinator.stories.count == 85 && Set(coordinator.stories.map(\.id)).count == 85 && coordinator.storiesCursor == nil)
+        let readsAtEnd = M1HTTPFixture.control.requests.count
+        await coordinator.loadStories()
+        record("stories_terminal_no_more_requests", M1HTTPFixture.control.requests.count == readsAtEnd)
+        M1HTTPFixture.control.setStoryPages(false)
+
+        for (name, suffix, data) in [("mp4", "mp4", StoryVideoFixture.clip), ("hevc_hdr_mov", "mov", StoryVideoFixture.hdrMovie)] {
+            do {
+                let selected = try PrivateStoryFile(extension: suffix)
+                try selected.write(data)
+                let imported = try StoryMovie.importFile(selected.url)
+                let result = try await StoryVideoPreparation.prepare(imported.file)
+                record("video_import_" + name, !result.isEmpty)
+            } catch { record("video_import_" + name, false) }
+        }
+
+        do {
+            var source: PrivateStoryFile? = try PrivateStoryFile(extension: "mp4")
+            try source!.write(StoryVideoFixture.clip)
+            let sourceURL = source!.url
+            let attributes = try FileManager.default.attributesOfItem(atPath: sourceURL.path)
+            record("video_file_complete_protection", attributes[.protectionKey] as? FileProtectionType == .complete)
+            let converted = try await StoryVideoPreparation.prepare(source!)
+            record("video_transcoded_h264_under_20MB", !converted.isEmpty && converted.count <= StoryVideoPreparation.maximumBytes)
+            // The synthetic MP4 contains a title, a loci location atom and its original encoder.
+            let markers = ["SN-SYNTHETIC-SOURCE", "loci", "Lavf"]
+            record("video_original_metadata_removed", markers.allSatisfy {
+                StoryVideoFixture.clip.range(of: Data($0.utf8)) != nil && converted.range(of: Data($0.utf8)) == nil
+            })
+            let controller = StoryVideoController()
+            try controller.load(converted)
+            let audioTracks = try await controller.player.currentItem!.asset.loadTracks(withMediaType: .audio)
+            record("video_audio_track_preserved", !audioTracks.isEmpty)
+            controller.toggleAudio()
+            record("video_audio_control", !controller.muted && !controller.player.isMuted)
+            controller.toggleAudio() // Keep the synthetic tone muted during automatic diagnostics.
+            controller.play(true)
+            for _ in 0..<40 where controller.elapsed < 0.2 {
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            controller.play(false)
+            let frozen = controller.player.currentTime().seconds
+            try await Task.sleep(for: .milliseconds(350))
+            record("video_pause_preserves_position", frozen.isFinite && frozen > 0 && abs(controller.player.currentTime().seconds - frozen) < 0.08)
+            controller.stop()
+            try controller.load(converted, startingAt: frozen)
+            controller.play(true)
+            for _ in 0..<30 where controller.elapsed < frozen + 0.15 { try await Task.sleep(for: .milliseconds(100)) }
+            record("video_reopen_resumes_position", controller.elapsed >= frozen + 0.1)
+            controller.play(true)
+            for _ in 0..<40 where !controller.ended {
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            record("video_advances_at_end", controller.ended)
+            controller.stop()
+            record("video_stop_clears_item", controller.player.currentItem == nil && !controller.ready)
+            try controller.load(Data([1, 2, 3]))
+            for _ in 0..<30 where !controller.failed { try await Task.sleep(for: .milliseconds(100)) }
+            record("video_playback_decode_failure_visible", controller.failed)
+            controller.stop()
+            do {
+                let cancellationSource = source!
+                let cancelled = Task { try await StoryVideoPreparation.prepare(cancellationSource) }
+                cancelled.cancel()
+                do { _ = try await cancelled.value; record("video_cancelled_export", false) }
+                catch is CancellationError { record("video_cancelled_export", true) }
+                catch { record("video_cancelled_export", false) }
+            }
+            source = nil
+            record("video_source_removed", !FileManager.default.fileExists(atPath: sourceURL.path))
+            let long = try PrivateStoryFile(extension: "mp4")
+            try long.write(StoryVideoFixture.tooLong)
+            do { _ = try await StoryVideoPreparation.prepare(long); record("video_over_20s_rejected", false) }
+            catch StoryVideoPreparation.Failure.duration { record("video_over_20s_rejected", true) }
+            catch { record("video_over_20s_rejected", false) }
+            let invalid = try PrivateStoryFile(extension: "mp4")
+            try invalid.write(Data([1, 2, 3]))
+            do { _ = try await StoryVideoPreparation.prepare(invalid); record("video_invalid_bytes_rejected", false) }
+            catch { record("video_invalid_bytes_rejected", true) }
+        } catch { record("video_preparation_pipeline", false) }
 
         let image = UIGraphicsImageRenderer(size: CGSize(width: 3200, height: 2000)).image { context in
             UIColor.systemBlue.setFill()

@@ -1,5 +1,160 @@
 # Stato iOS — punto di riferimento per le sessioni
 
+## Conferma del proprietario e checkpoint — 21 novembre 2026
+
+Dopo la correzione dell'importazione video il proprietario conferma «ok funziona».
+La conferma chiude il problema segnalato di preparazione/caricamento del video
+reale. Foto già pubblicata e vista con conferma precedente. M2.3 funzionale per
+proseguire; M2.4 viewer privati implementata, senza nuova attestazione multi-account.
+Non attribuire a questa frase prove specifiche di audio, pausa/background,
+VoiceOver, scadenza reale o tutti i ruoli cloud.
+
+Build finale installata via USB, Verifying 100%, avvio normale ripristinato.
+52 controlli interni iPhone superati (incluse importazione MP4 e MOV HEVC/HDR);
+80 UI video, 28 fuori schermo, 28 foto per tema e 56 composer nei run datati.
+82 XCTest Linux e 213 test server nella verifica M2 iniziale; 106 test mirati
+per il limite video, typecheck/lint e build Darwin riusciti successivamente.
+I risultati delle esecuzioni finali sono in TEST-RESULTS.md e nel report di accettazione.
+
+Limiti correnti: video 20.000.000 byte / 20 secondi, sorgente iOS 64 MiB;
+foto 3 MiB. Quote aggregate 40 MiB per utente e 800 MiB totali invariate.
+Migrazione `20261121183220_video_file_limit.sql` autorizzata, applicata a `sndb`
+e verificata; nessuna nuova operazione cloud richiesta per la ripresa.
+
+Prossimo passo: chiudere i controlli manuali rimasti della matrice M2 con il
+proprietario, poi scegliere il prossimo incremento del piano nativo. Non
+reimplementare M2.2/M2.3 né ripetere crypto M0.5. Evidenza di accettazione:
+`docs/evidence/ios-m2-owner-acceptance-2026-11-21.md`. La quota residua del
+servizio non è osservabile. I checkpoint sottostanti descrivono gli stati precedenti.
+
+
+## Correzione importazione video — 21 novembre 2026
+
+Riprodotto l'errore di preparazione: il picker copiava ogni video in un file
+con estensione `.source`, non riconosciuta da AVURLAsset. I precedenti test
+usavano direttamente `.mp4` e non coprivano quel passaggio. Entrambe le nuove
+prove con `.source` sono fallite su iPhone (MP4 e MOV HEVC/HDR sintetici).
+
+Il percorso condiviso `StoryMovie.importFile` conserva ora soltanto estensioni
+video ammesse (mov/mp4/m4v, fallback mov), sempre con nome casuale. Protezione,
+pulizia, limite sorgente 64 MiB, durata 20 s e risultato 20 MB invariati.
+Aggiunto messaggio con fase e codice numerico per errori prima generici, senza
+nomi/percorso/metadati personali. Nessuna modifica cloud aggiuntiva.
+
+Build Darwin riuscita; 52 controlli interni iPhone superati, incluse importazione
+e conversione di MP4 e MOV HEVC Main10 HLG sintetici attraverso il nuovo metodo.
+Installazione finale verificata al 100% e avvio normale ripristinato.
+Il picker reale della libreria e la pubblicazione
+restano da confermare dal proprietario. Evidenza: `ios-video-import-fix-2026-11-21.json`
+in `docs/evidence/`. Quota residua del servizio non osservabile.
+
+
+## Limite video portato a 20 MB — 21 novembre 2026
+
+Su richiesta del proprietario, video MP4/WebM fino a 20.000.000 byte nell'upload
+server e nel database; exporter iOS MP4 allineato a 20 MB. Foto e altri allegati
+restano a 3 MiB, sorgente iOS entro 64 MiB e durata massima 20 s. Quote aggregate
+invariate (40 MiB per utente, 800 MiB totali). Non è un aumento della durata.
+Migrazione autorizzata e applicata a `sndb`, versione `20261121183220`, con
+vincolo per MIME e bucket `media` verificati dopo l'applicazione.
+Build Darwin e installazione USB Verifying 100% riuscite; 106 test mirati,
+typecheck/lint e 50 controlli interni iPhone superati. App normale ripristinata.
+Il proprietario deve riprovare il video reale: il successo dell'upload personale
+non è ancora attestato. Evidenza: `docs/evidence/ios-video-20mb-2026-11-21.json`.
+Le sezioni precedenti sotto conservano la cronologia e i relativi limiti.
+
+
+## M2.3 e M2.4 — 21 novembre 2026
+
+Video e visualizzazioni private implementati, build Darwin riuscita.
+Contratto e matrice puntuale in [IOS-M2-VERIFICA.md](IOS-M2-VERIFICA.md).
+82 XCTest Linux, 213 test server/regole e build web riusciti; i 64 test PGlite
+includono isolamento viewer, blocco, scadenza e cancellazione. Nessuna nuova
+migrazione o modifica Supabase eseguita dall'agente.
+
+Video: sorgente fino a 64 MiB, massimo 20 secondi, conversione fuori UI in MP4
+H.264 (preset 640×480), massimo 20 MB; rimozione dei metadati originali.
+File temporanei con protezione completa, cancellazione, audio muto iniziale,
+pausa/fine video, pulizia a chiusura/Nascondi/background e ripresa dalla posizione.
+Il server verifica MIME/byte/proprietà, non decodifica la durata del filmato.
+
+Ricevuta solo con media nell'area visibile, consenso e primo piano; il video
+richiede il primo fotogramma pronto. Nessun retry automatico degli esiti ambigui.
+Viewer privati dell'autore, pagine 40+1 e cursore viewed_at/viewer_id. Controllo
+RLS/scadenza all'apertura, foreground e ogni 15 s; rifiuti rimuovono anche cache
+RAM e risposte media tardive. Non è una revoca push immediata.
+
+Prove UI già raccolte su iPhone: 80 controlli video/viewer e 28 controlli di
+media fuori schermo. Nessun download/ricevuta prima del consenso, ricevuta unica,
+nessuna ricevuta fuori schermo e pulizia del file verificati con fixture .invalid.
+Diagnostica conclusiva: 50 controlli riusciti dopo la correzione dell'export.
+Il test iniziale troppo ampio cercava un contenitore senza alcun metadato;
+la prova finale verifica che titolo/posizione/codificatore originali sintetici
+non siano inoltrati. Campi generati dal codificatore non vengono dichiarati assenti.
+Clip audio verificata e build installata con Verifying 100%. Regressioni foto
+concluse: 28 controlli in scuro, 28 in chiaro e 56 del composer, anche con testo
+massimo. Controlli OCR a testo limitati alla fixture video; foto e app normale
+conservano le icone. App normale e preferenze ripristinate. Richiesto al
+proprietario il collaudo manuale; telefono lasciato libero per la prova.
+
+**Gate manuale ancora aperto:** audio/pausa e ritorno dal background specifici,
+VoiceOver del player aggiornato. Il flusso video corretto è confermato sopra. Per viewer
+multi-account cloud servono due account di prova autorizzati; i test embedded
+non equivalgono a tale verifica. M2 non dichiarata integralmente collaudata.
+Quota residua del servizio non osservabile.
+
+
+## M2.2 — 21 novembre 2026
+
+Pubblicazione storie foto implementata e installata via USB, Verifying 100%.
+Accesso Apple ripristinato dal proprietario con xtool 1.24.0; primo provisioning
+409 superato al secondo tentativo. 32 controlli interni iPhone e 56 controlli
+finali del composer chiaro/scuro superati; testo massimo applicato e ripristinato.
+Corretto il composer che si chiudeva al cambio Dynamic Type: presentazione nel
+contenitore stabile del Feed. Tema e avvio normale ripristinati.
+
+**Conferma del proprietario:** dopo aver ripristinato Supabase, sospeso per
+inattività, ha pubblicato la storia ed è riuscito a vederla. M2.2 è funzionante
+sul percorso principale e chiusa per il prossimo incremento di sviluppo.
+Il 503 auth_unavailable era stato riprodotto anche con un refresh sintetico;
+sospensione e ripristino cloud sono riferiti dal proprietario, non operazioni
+dell'agente. La conferma non attesta un nuovo ascolto VoiceOver o tutti i casi
+reali di errore/visibilità. Prossimo incremento: **M2.3 — video**.
+
+- Composer condiviso con M1: foto obbligatoria, descrizione 128 unità UTF-16,
+  avviso 160, testo alternativo 300, conferma scarto, preparazione JPEG e
+  revisioni di selezione esistenti. Upload conservato dopo rifiuto di validazione.
+- `POST /api/native/story`: bearer obbligatorio senza fallback cookie,
+  identità/MFA/RLS esistenti; JPEG di proprietà verificato su media_assets.
+  Una sola foto, nessun carousel, sondaggio o canale. Validazione e mutazione
+  condivise; scadenza 24 ore e quote restano nel dominio/database esistente.
+- Ricevuta JSON verificata; risposta persa/non valida blocca il nuovo invio
+  nel composer e chiede di controllare le storie. Nessun retry della scrittura.
+  Le letture iniziate prima della pubblicazione non sovrascrivono il refresh.
+- 75 XCTest Linux e 206 test server/regole riusciti; lint e typecheck riusciti.
+  Build Next.js riuscita alla ripetizione dopo interruzione per avviso sicurezza
+  della versione installata. Nessun aggiornamento dipendenze eseguito.
+- Build Darwin su Swift 6.4.2, SDK iPhoneOS 27.0. SDK locale nuovamente registrato;
+  header Clang riallineati al compilatore Swift LLVM 21 dopo che xtool aveva
+  copiato quelli del Clang di sistema 23. Cache di build precedente spostata
+  in /tmp. Flag cross-import-overlays esplicito nel target SwiftPM per PhotosUI.
+- Wi-Fi autorizzato dal proprietario: backend locale attivo e base URL/ATS
+  aggiornati a `192.168.1.14:3000`. Endpoint native/stories senza bearer: 401.
+  La build finale installata usa il nuovo indirizzo.
+
+Runner eseguiti: diagnostica interna e `scripts/check-ios-m2-composer.py`.
+Fixture HTTP .invalid, foto sintetica; scarto senza invio, un solo upload/invio,
+refresh dopo pubblicazione, chiaro/scuro e massimo Dynamic Type con ripristino.
+Le prime prove OCR sono fallite; il runner finale riconosce i controlli di
+sistema con ritagli/canali verificati dopo il marcatore della fixture.
+Nessuna galleria personale o scrittura cloud nelle prove automatiche.
+Pubblicazione e visione reali confermate dal proprietario sull’account già aperto.
+Nessuna modifica schema/cloud, pubblicazione automatica, deploy o nuovo test crypto
+eseguiti dall’agente. Video e ricevute restano da implementare.
+Quota residua del servizio non osservabile.
+Evidenza: [rapporto M2.2](evidence/ios-m2-composer-2026-11-21.json).
+
+
 Nota strumenti del **14 novembre 2026**: nessun nuovo incremento o test iOS
 eseguito. Stato applicativo sotto invariato, prossimo incremento **M2.2**.
 OpenCode e memoria aggiornati: [OPENCODE.md](OPENCODE.md),

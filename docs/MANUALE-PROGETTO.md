@@ -1,5 +1,98 @@
 # SN — manuale operativo del progetto
 
+## Conferma del proprietario e checkpoint — 21 novembre 2026
+
+Dopo la correzione dell'importazione video il proprietario conferma «ok funziona».
+La conferma chiude il problema segnalato di preparazione/caricamento del video
+reale. Foto già pubblicata e vista con conferma precedente. M2.3 funzionale per
+proseguire; M2.4 viewer privati implementata, senza nuova attestazione multi-account.
+Non attribuire a questa frase prove specifiche di audio, pausa/background,
+VoiceOver, scadenza reale o tutti i ruoli cloud.
+
+Build finale installata via USB, Verifying 100%, avvio normale ripristinato.
+52 controlli interni iPhone superati (incluse importazione MP4 e MOV HEVC/HDR);
+80 UI video, 28 fuori schermo, 28 foto per tema e 56 composer nei run datati.
+82 XCTest Linux e 213 test server nella verifica M2 iniziale; 106 test mirati
+per il limite video, typecheck/lint e build Darwin riusciti successivamente.
+I risultati delle esecuzioni finali sono in TEST-RESULTS.md e nel report di accettazione.
+
+Limiti correnti: video 20.000.000 byte / 20 secondi, sorgente iOS 64 MiB;
+foto 3 MiB. Quote aggregate 40 MiB per utente e 800 MiB totali invariate.
+Migrazione `20261121183220_video_file_limit.sql` autorizzata, applicata a `sndb`
+e verificata; nessuna nuova operazione cloud richiesta per la ripresa.
+
+Prossimo passo: chiudere i controlli manuali rimasti della matrice M2 con il
+proprietario, poi scegliere il prossimo incremento del piano nativo. Non
+reimplementare M2.2/M2.3 né ripetere crypto M0.5. Evidenza di accettazione:
+`docs/evidence/ios-m2-owner-acceptance-2026-11-21.md`. La quota residua del
+servizio non è osservabile. I checkpoint sottostanti descrivono gli stati precedenti.
+
+
+## Correzione importazione video — 21 novembre 2026
+
+Riprodotto l'errore di preparazione: il picker copiava ogni video in un file
+con estensione `.source`, non riconosciuta da AVURLAsset. I precedenti test
+usavano direttamente `.mp4` e non coprivano quel passaggio. Entrambe le nuove
+prove con `.source` sono fallite su iPhone (MP4 e MOV HEVC/HDR sintetici).
+
+Il percorso condiviso `StoryMovie.importFile` conserva ora soltanto estensioni
+video ammesse (mov/mp4/m4v, fallback mov), sempre con nome casuale. Protezione,
+pulizia, limite sorgente 64 MiB, durata 20 s e risultato 20 MB invariati.
+Aggiunto messaggio con fase e codice numerico per errori prima generici, senza
+nomi/percorso/metadati personali. Nessuna modifica cloud aggiuntiva.
+
+Build Darwin riuscita; 52 controlli interni iPhone superati, incluse importazione
+e conversione di MP4 e MOV HEVC Main10 HLG sintetici attraverso il nuovo metodo.
+Installazione finale verificata al 100% e avvio normale ripristinato.
+Il picker reale della libreria e la pubblicazione
+restano da confermare dal proprietario. Evidenza: `ios-video-import-fix-2026-11-21.json`
+in `docs/evidence/`. Quota residua del servizio non osservabile.
+
+
+## Limite video portato a 20 MB — 21 novembre 2026
+
+Su richiesta del proprietario, video MP4/WebM fino a 20.000.000 byte nell'upload
+server e nel database; exporter iOS MP4 allineato a 20 MB. Foto e altri allegati
+restano a 3 MiB, sorgente iOS entro 64 MiB e durata massima 20 s. Quote aggregate
+invariate (40 MiB per utente, 800 MiB totali). Non è un aumento della durata.
+Migrazione autorizzata e applicata a `sndb`, versione `20261121183220`, con
+vincolo per MIME e bucket `media` verificati dopo l'applicazione.
+Build Darwin e installazione USB Verifying 100% riuscite; 106 test mirati,
+typecheck/lint e 50 controlli interni iPhone superati. App normale ripristinata.
+Il proprietario deve riprovare il video reale: il successo dell'upload personale
+non è ancora attestato. Evidenza: `docs/evidence/ios-video-20mb-2026-11-21.json`.
+Le sezioni precedenti sotto conservano la cronologia e i relativi limiti.
+
+
+## Completamento implementazione storie M2 — 21 novembre 2026
+
+Aggiunti video MP4 privati e visualizzazioni riservate all'autore, preservando
+M1 e pubblicazione foto M2.2. 82 test Swift Linux, 213 server/regole e build
+Darwin/web riusciti; su iPhone 50 controlli interni, 80 UI video, 28 fuori
+schermo, 28 foto per tema e 56 composer. Installazione verificata, app normale
+e preferenze ripristinate.
+Build conclusiva e gate manuali in [STATO-IOS.md](STATO-IOS.md); matrice e limiti
+in [IOS-M2-VERIFICA.md](IOS-M2-VERIFICA.md). Nessuna nuova migrazione, deploy,
+modifica cloud o protocollo E2EE. Non dichiarare M2 integralmente collaudata
+prima delle prove manuali rimaste.
+
+
+## Aggiornamento iOS — 21 novembre 2026
+
+M2.2 pubblicazione storie foto implementata e compilata. 75 XCTest Linux,
+206 test web/server, lint/typecheck e build Next riusciti; Next ha segnalato
+un avviso sicurezza della versione installata prima della ripetizione della build.
+Accesso Apple ripristinato con xtool 1.24.0 e installazione USB verificata.
+32 controlli interni e 56 controlli finali del composer su iPhone superati;
+corretta la chiusura al cambio Dynamic Type. Avvio normale ripristinato.
+Il proprietario ha ripristinato Supabase, sospeso per inattività, e conferma
+pubblicazione della storia foto e visione nel player. M2.2 chiusa per lo sviluppo;
+prossimo incremento M2.3 video, senza nuova attestazione VoiceOver.
+Backend Wi-Fi autorizzato `192.168.1.14:3000`; nessuna modifica schema/cloud,
+pubblicazione automatica o crypto eseguita dall’agente.
+Dettagli e prossimo passo in [STATO-IOS.md](STATO-IOS.md) e [README iOS](../ios/README.md).
+
+
 ## Strumenti e percorso di rilascio — 14 novembre 2026
 
 OpenCode 2.2.5, skill browser/desktop Vercel e workflow generale integrati;
@@ -15,11 +108,11 @@ firme e configurazioni provider/auth. Prevale sulle procedure storiche sotto;
 non eseguire comandi che stampino ambiente o configurazioni risolte.
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 27 ottobre 2026:** M1 chiusa per lo sviluppo; M2.1 lettura e
-> player foto installati e accettati come funzionanti dal proprietario. Prossimo
-> incremento: M2.2 pubblicazione foto, da iniziare alla ripresa.
+> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
+> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
+> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
 > [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> I verbali sotto restano storici; l’accettazione non aggiunge prove automatiche o ascolti VoiceOver.
+> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
 <!-- sn-ios-context:end -->
 
 ## Accettazione del proprietario — 27 ottobre 2026, fine sessione

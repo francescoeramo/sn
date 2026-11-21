@@ -1,11 +1,11 @@
 # Sviluppo iOS di SN
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 27 ottobre 2026:** M1 chiusa per lo sviluppo; M2.1 lettura e
-> player foto installati e accettati come funzionanti dal proprietario. Prossimo
-> incremento: M2.2 pubblicazione foto, da iniziare alla ripresa.
+> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
+> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
+> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
 > [Stato](../STATO-IOS.md) · [Piano M2](../PIANO-IOS-M2.md) · [Ripresa](../PROSSIMA-SESSIONE.md)
-> I verbali sotto restano storici; l’accettazione non aggiunge prove automatiche o ascolti VoiceOver.
+> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
 <!-- sn-ios-context:end -->
 
 Lavora in italiano. Usa il modello configurato nella sessione e completa l'incarico con modifiche piccole e verificabili.
@@ -15,14 +15,11 @@ Leggi AGENTS.md e il manuale come richiesto dal repository. Per iOS carica la sk
 ## Stato e incremento successivo
 
 Leggi [STATO-IOS.md](../STATO-IOS.md) e [PROSSIMA-SESSIONE.md](../PROSSIMA-SESSIONE.md).
-M0 funzionante, M0.5 completata, M1 chiusa per lo sviluppo. M2.1 lettura/player
-foto implementati, installati e accettati dal proprietario il 27 ottobre 2026.
-Il prossimo incremento è **M2.2 pubblicazione storie foto**: contratto mirato,
-test e composer secondo il [piano M2](../PIANO-IOS-M2.md). La lettura
-GET /api/native/stories esiste; pubblicazione/view/viewers restano proposte
-finché non implementate. Non ripetere M0.5/M1/M2.1 senza una regressione.
-L'ascolto VoiceOver del player non è attestato: non trasformare l'accettazione
-del proprietario in una prova tecnica mai eseguita.
+M0/M0.5 concluse, M1 chiusa per lo sviluppo. M2 foto e video implementati e
+confermati funzionanti dal proprietario il 21 novembre; viewer privati implementati.
+La prima attività è verificare i gate manuali rimasti nella matrice M2, non rifare
+pubblicazione foto/video. La conferma non attesta VoiceOver o i ruoli cloud.
+Per Gemini è disponibile anche [GEMINI.md](../../GEMINI.md).
 
 Per il percorso completo leggi [PERCORSO-APP-STORE.md](../PERCORSO-APP-STORE.md).
 Carica app-development quando disponibile. Non leggere, analizzare, modificare

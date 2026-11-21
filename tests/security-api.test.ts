@@ -132,3 +132,30 @@ it('never invokes privileged Storage when the quota reservation fails', async ()
   expect(fixture.calls).toEqual(['reserve']);
   expect(fixture.uploaded).toEqual([]);
 });
+
+async function sizedUpload(size: number, type: string) {
+  const bytes = new Uint8Array(size);
+  if (type === 'video/mp4') bytes.set(new TextEncoder().encode('ftyp'), 4);
+  else bytes.set([255, 216]);
+  const form = new FormData();
+  form.set('file', new File([bytes], 'synthetic', { type }));
+  return POST(new NextRequest('https://dummy.invalid/api/upload', {
+    method: 'POST', headers: { origin: 'https://dummy.invalid' }, body: form,
+  }), { params: Promise.resolve({ path: ['upload'] }) });
+}
+
+it('accepts a measured 20 MB MP4 and reserves its complete size', async () => {
+  expect((await sizedUpload(20_000_000, 'video/mp4')).status).toBe(200);
+  expect(fixture.reservations[0].bytes).toBe(20_000_000);
+  expect(fixture.uploaded[0].bytes).toBe(20_000_000);
+});
+
+it('rejects an MP4 one byte above 20 MB before reservation or Storage', async () => {
+  expect((await sizedUpload(20_000_001, 'video/mp4')).status).toBe(400);
+  expect(fixture.calls).toEqual([]);
+});
+
+it('preserves the 3 MiB image limit', async () => {
+  expect((await sizedUpload(3 * 1024 * 1024 + 1, 'image/jpeg')).status).toBe(400);
+  expect(fixture.calls).toEqual([]);
+});

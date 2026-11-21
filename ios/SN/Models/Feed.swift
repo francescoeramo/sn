@@ -66,7 +66,7 @@ struct NewPost: Encodable, Sendable {
     var media_path: String?
     var alt: String
     var content_warning: String = ""
-    let kind = "post"
+    var kind = "post"
 
     enum CodingKeys: String, CodingKey { case body, media_path, alt, content_warning, kind }
     func encode(to encoder: Encoder) throws {

@@ -5,8 +5,8 @@ description: Riprendi SN dallo stato corrente senza ripetere le tappe concluse
 Carica app-development e sn-ios-xtool. Leggi AGENTS.md, tutto
 docs/MANUALE-PROGETTO.md, docs/PROSSIMA-SESSIONE.md e docs/STATO-IOS.md.
 Per la visione fino al rilascio usa docs/PERCORSO-APP-STORE.md.
-M0/M0.5 conclusi, M1 chiusa per lo sviluppo, M2.1 accettata il 27 ottobre:
-il prossimo incremento è M2.2 pubblicazione storie foto, salvo stato successivo.
+M0/M0.5 conclusi, M1 chiusa; foto e video M2 confermati dal proprietario il
+21 novembre 2026, viewer privati implementati. Riprendere dai gate M2 rimasti.
 Le vecchie istruzioni M1 nei prompt storici non prevalgono sulla memoria corrente.
 Implementa un solo incremento coerente con la richiesta, con test mirati e build
 xtool se cambia Swift. Preserva bearer/MFA/RLS, Origin web e no-store.

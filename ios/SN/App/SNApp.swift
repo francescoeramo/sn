@@ -5,6 +5,7 @@ struct SNApp: App {
     @StateObject private var coordinator: AuthCoordinator
 
     init() {
+        PrivateStoryFile.removeAbandonedFiles()
         #if DEBUG
         if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
             _coordinator = StateObject(wrappedValue: M1HTTPFixture.coordinator(screen: ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]))

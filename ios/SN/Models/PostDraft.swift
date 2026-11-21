@@ -2,11 +2,15 @@ import Foundation
 
 /// Composer state stays in memory. Only the latest photo selection may complete.
 struct PostDraft {
+    var isStory = false
+    var bodyLimit: Int { isStory ? 128 : 2200 }
     var body = ""
     var alt = ""
     var warningEnabled = false
     var contentWarning = ""
     private(set) var jpeg: Data?
+    private(set) var video: Data?
+    var attachment: Data? { video ?? jpeg }
     var uploadedPath: String?
     private(set) var preparing = false
     private var photoRevision = 0
@@ -16,12 +20,13 @@ struct PostDraft {
     }
 
     var hasChanges: Bool {
-        !body.isEmpty || jpeg != nil || preparing || !contentWarning.isEmpty
+        !body.isEmpty || attachment != nil || preparing || !contentWarning.isEmpty
     }
 
     var canPublish: Bool {
-        !preparing && body.utf16.count <= 2200 && alt.utf16.count <= 300
-            && (!body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || jpeg != nil)
+        !preparing && body.trimmingCharacters(in: .whitespacesAndNewlines).utf16.count <= bodyLimit && alt.utf16.count <= 300
+            && (!isStory || attachment != nil)
+            && (!body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || attachment != nil)
             && (!warningEnabled || (!warning.isEmpty && warning.utf16.count <= 160))
     }
 
@@ -30,6 +35,7 @@ struct PostDraft {
     mutating func selectPhoto(present: Bool) -> Int {
         photoRevision += 1
         jpeg = nil
+        video = nil
         uploadedPath = nil
         alt = ""
         preparing = present
@@ -44,4 +50,13 @@ struct PostDraft {
         preparing = false
         return true
     }
+    @discardableResult
+    mutating func finishVideo(_ data: Data?, revision: Int) -> Bool {
+        guard photoRevision == revision else { return false }
+        video = data
+        jpeg = nil
+        preparing = false
+        return true
+    }
+
 }

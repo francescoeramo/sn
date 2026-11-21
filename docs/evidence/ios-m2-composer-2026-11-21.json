@@ -1,0 +1,484 @@
+{
+  "date": "2026-11-21",
+  "base_revision": "68ab3f9",
+  "scope": "M2.2 photo story publication",
+  "status": "functional_owner_confirmed_ready_for_M2_3",
+  "local_checks": [
+    {
+      "command": "bash scripts/check-ios-session.sh",
+      "status": "passed",
+      "tests": 75,
+      "platform": "Linux Combine shim, not SwiftUI"
+    },
+    {
+      "command": "npx vitest run tests/native-social.test.ts tests/native-stories.test.ts",
+      "status": "passed",
+      "tests": 34
+    },
+    {
+      "command": "npm run check",
+      "status": "failed_at_security_nudge",
+      "lint": "passed",
+      "typecheck": "passed",
+      "tests": 206,
+      "test_status": "passed"
+    },
+    {
+      "command": "npm run build",
+      "status": "passed_on_retry",
+      "security_notice": "Next.js version reported vulnerable; dependencies unchanged"
+    },
+    {
+      "command": "xtool dev build",
+      "status": "passed",
+      "swift": "6.4.2",
+      "sdk": "iPhoneOS27.0",
+      "target": "iOS17"
+    },
+    {
+      "command": "python -m py_compile scripts/check-ios-m2-composer.py",
+      "status": "passed"
+    },
+    {
+      "command": "graphify update .",
+      "status": "completed_with_parser_warnings",
+      "notes": "Existing AuthCoordinatorTests.swift partial AST extraction; 2383 nodes, 5444 edges. No LLM labeling run."
+    }
+  ],
+  "installation": {
+    "command": "/tmp/sn-xtool124/squashfs-root/AppRun install --usb ios/xtool/SN.app",
+    "status": "passed",
+    "verified": true,
+    "notes": [
+      "First signing attempt 409, retry succeeded",
+      "Final build with stable composer presentation installed and Verifying 100% confirmed"
+    ]
+  },
+  "runtime": {
+    "new_build_tested": true,
+    "ui_runner_executed": true,
+    "real_publication": true,
+    "normal_launch_restored": true,
+    "settings_restored": true,
+    "real_publication_evidence": "Owner report, not automated observation"
+  },
+  "network": {
+    "owner_authorized": "current Wi-Fi",
+    "host": "192.168.1.14:3000",
+    "backend": "active",
+    "unauthenticated_native_stories_http": 401,
+    "phone_reachability_verified": false,
+    "owner_safari_probe": "JSON error returned from native/stories on iPhone; backend reachable",
+    "firewall": "UFW inactive; inspected without changing rules",
+    "app_feed_status": "Recovered after owner restored paused Supabase project",
+    "local_network_permission": "Enabled, owner confirmed",
+    "synthetic_refresh_before_restore": {
+      "http_status": 503,
+      "code": "auth_unavailable",
+      "real_tokens_used": false
+    }
+  },
+  "toolchain_repair": [
+    "registered existing local Darwin SDK",
+    "replaced copied system Clang23 headers with matching Swift LLVM21 headers; backup retained",
+    "explicit cross-import-overlays SwiftPM target flag; stale build output moved to /tmp"
+  ],
+  "privacy": {
+    "secret_files_read": false,
+    "cloud_modified": false,
+    "gallery_automated": false,
+    "cloud_modified_scope": "No agent changes; owner restored service and published photo"
+  },
+  "pending": [
+    "M2.3 video implementation as a separate increment",
+    "Specific VoiceOver listening and broader real error/visibility checks remain distinct from functional owner acceptance"
+  ],
+  "quota_remaining": "not_observable",
+  "authentication_recovery": {
+    "status": "login_completed_by_owner",
+    "separate_xtool_version": "1.24.0",
+    "path": "/tmp/sn-xtool124/squashfs-root/AppRun",
+    "source": "https://github.com/xtool-org/xtool/releases/tag/1.24.0",
+    "sha256_verified": "dbfd9d7216f077c84c171b688c4173c37c23ca76bf7fd185d1a9ae8a53dab59f",
+    "owner_report": "Login now succeeds"
+  },
+  "device_checks": {
+    "internal_probe": {
+      "status": "passed",
+      "scope": "SN internal synthetic diagnostics only",
+      "checks": [
+        {
+          "name": "feed_first_40",
+          "passed": true
+        },
+        {
+          "name": "feed_second_80_same_timestamp",
+          "passed": true
+        },
+        {
+          "name": "feed_third_85_unique",
+          "passed": true
+        },
+        {
+          "name": "feed_terminal_no_more_requests",
+          "passed": true
+        },
+        {
+          "name": "profile_first_40_independent",
+          "passed": true
+        },
+        {
+          "name": "profile_second_80_same_timestamp",
+          "passed": true
+        },
+        {
+          "name": "profile_third_85_terminal",
+          "passed": true
+        },
+        {
+          "name": "offline_keeps_session_and_posts",
+          "passed": true
+        },
+        {
+          "name": "foreground_automatic_recovery",
+          "passed": true
+        },
+        {
+          "name": "http_bearer_no_cookies_no_cache",
+          "passed": true
+        },
+        {
+          "name": "late_photo_does_not_unlock_publish",
+          "passed": true
+        },
+        {
+          "name": "remove_photo_clears_media_upload_alt",
+          "passed": true
+        },
+        {
+          "name": "warning_160_utf16_allowed",
+          "passed": true
+        },
+        {
+          "name": "warning_over_160_utf16_rejected",
+          "passed": true
+        },
+        {
+          "name": "story_requires_photo",
+          "passed": true
+        },
+        {
+          "name": "story_128_utf16_allowed_with_photo",
+          "passed": true
+        },
+        {
+          "name": "story_over_128_utf16_rejected",
+          "passed": true
+        },
+        {
+          "name": "story_synthetic_upload_publish_refresh",
+          "passed": true
+        },
+        {
+          "name": "photo_resized_1600_and_under_3MiB",
+          "passed": true
+        },
+        {
+          "name": "cancelled_photo_preparation_has_no_result",
+          "passed": true
+        },
+        {
+          "name": "invalid_photo_bytes_rejected",
+          "passed": true
+        },
+        {
+          "name": "isolated_keychain_roundtrip",
+          "passed": true
+        },
+        {
+          "name": "isolated_keychain_update_preserves_mfa",
+          "passed": true
+        },
+        {
+          "name": "isolated_keychain_rotation_clears_pending_mfa",
+          "passed": true
+        },
+        {
+          "name": "isolated_keychain_clear",
+          "passed": true
+        },
+        {
+          "name": "logout_clears_feed_profile",
+          "passed": true
+        },
+        {
+          "name": "restored_mfa_keeps_feed_closed",
+          "passed": true
+        },
+        {
+          "name": "pasted_mfa_code_opens_fixture_feed",
+          "passed": true
+        },
+        {
+          "name": "mfa_logout_returns_to_login",
+          "passed": true
+        },
+        {
+          "name": "storage_failure_keeps_memory_session",
+          "passed": true
+        },
+        {
+          "name": "storage_retry_never_sends_auth_requests",
+          "passed": true
+        },
+        {
+          "name": "logout_clears_storage_warning",
+          "passed": true
+        }
+      ],
+      "normal_launch_restored": true
+    },
+    "composer": {
+      "scope": "Synthetic M2 photo composer only; guarded OCR/HID; no gallery or cloud writes",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuova_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_nuova",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_story_composer",
+          "passed": true
+        },
+        {
+          "name": "dark_seeded_description",
+          "passed": true
+        },
+        {
+          "name": "dark_warning",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_text_restored",
+          "passed": true
+        },
+        {
+          "name": "dark_before-annulla_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_annulla",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_confirmation",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scarta_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_scarta",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_never_publishes",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuova_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_nuova",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_one_upload",
+          "passed": true
+        },
+        {
+          "name": "dark_one_publication",
+          "passed": true
+        },
+        {
+          "name": "dark_refresh_after_publication",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuova_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_nuova",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_story_composer",
+          "passed": true
+        },
+        {
+          "name": "light_seeded_description",
+          "passed": true
+        },
+        {
+          "name": "light_warning",
+          "passed": true
+        },
+        {
+          "name": "light_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_text_restored",
+          "passed": true
+        },
+        {
+          "name": "light_before-annulla_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_annulla",
+          "passed": true
+        },
+        {
+          "name": "light_discard_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_discard_confirmation",
+          "passed": true
+        },
+        {
+          "name": "light_before-scarta_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_scarta",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_discard_never_publishes",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuova_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_nuova",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_one_upload",
+          "passed": true
+        },
+        {
+          "name": "light_one_publication",
+          "passed": true
+        },
+        {
+          "name": "light_refresh_after_publication",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "passed"
+    }
+  },
+  "runtime_fix": "Composer sheet moved from List section to stable Feed container after Dynamic Type maximum dismissed it; 56 final device checks pass",
+  "owner_acceptance": {
+    "date": "2026-11-21",
+    "quote": "l'ho ripristinato. Ho pubblicato la storia e sono riuscito a vederla",
+    "supabase_restore": "Owner performed and reported; inactivity suspension",
+    "photo_publication_and_playback": "confirmed by owner",
+    "voiceover": "not newly attested",
+    "full_real_visibility_error_matrix": "not attested"
+  },
+  "next_increment": "M2.3 video"
+}

@@ -1,5 +1,44 @@
 # M2 — Storie native iOS
 
+## Stato al 21 novembre 2026
+
+Foto e video M2 implementati, installati e confermati funzionanti dal proprietario.
+Viewer privati implementati. Restano i gate specifici VoiceOver, background e
+matrice cloud multi-account: [stato](STATO-IOS.md), [verifica](IOS-M2-VERIFICA.md).
+Il caricamento video è stato confermato dopo la correzione dell'estensione `.source`.
+Limite video corrente 20 MB / 20 s, sorgente iOS 64 MiB; migrazione del limite già
+applicata a `sndb` con autorizzazione. I contratti di seguito vanno letti con
+questo aggiornamento; le sezioni datate precedenti restano verbali storici.
+
+
+## Sezioni 5–6 implementate — 21 novembre 2026
+
+M2.3 video e M2.4 ricevute/viewer sono implementati; prove e gate manuali
+nella [matrice aggiornata](IOS-M2-VERIFICA.md) e nello [stato](STATO-IOS.md).
+POST native/story accetta ora JPEG e MP4 di proprietà. Nuove route:
+GET native/story?story_id (rivalutazione visibilità), POST native/story/view
+(ricevuta senza retry automatico), GET native/story/viewers (autore, pagina
+40+1 e cursore viewed_at/viewer_id, parametri before/viewer_id).
+Tutte richiedono bearer/MFA/RLS e risposte private/no-store; nessun bypass Origin
+per il web. Durata e codec video convalidati dal client, non da nuova pipeline server.
+La richiesta di implementazione fino al punto 6 non attesta i gate manuali.
+
+
+## Contratto pubblicazione foto finalizzato — 21 novembre 2026
+
+M2.2 implementata e installata; 32 controlli interni e 56 controlli finali
+del composer su iPhone superati. Dopo il ripristino di Supabase da parte del
+proprietario, pubblicazione foto e visione nel player confermate. M2.2 chiusa
+per lo sviluppo successivo; prossimo incremento M2.3 video. VoiceOver specifico
+non attestato. Stato corrente in [STATO-IOS.md](STATO-IOS.md).
+`POST /api/native/story` riceve body, kind=story, media_path non nullo, alt e
+content_warning. Descrizione trim entro 128 unità UTF-16, avviso trim entro 160,
+alt entro 300 secondo postInput. Solo JPEG di proprietà, una foto; media multipli,
+canali e sondaggi respinti. Nessuna scadenza client: il trigger esistente imposta
+24 ore. Risposta minima `{ok:true}`, privata/no-store. Bearer/MFA/RLS e
+Origin web preservati; upload M1 riusato. Le route view/viewers restano proposte.
+
+
 ## Accettazione del proprietario — 27 ottobre 2026, fine sessione
 
 Il proprietario ha chiesto: «consideralo funzionante, aggiorna i file .md, i push e fermati».
@@ -134,7 +173,7 @@ ambiente di prova concordato; non pubblicare contenuti su account reali come fix
 ### M2.3 — Video
 
 - Definire un insieme minimo di MIME/contenitori compatibile con l'upload attuale;
-  verificare durata (massimo 20 s), codec e dimensione finale entro 3 MiB nel client.
+  verificare durata (massimo 20 s), codec e dimensione finale entro 20 MB nel client.
 - Preparazione/cancellazione fuori dall'interfaccia, pulizia file temporanei privati,
   limiti sorgente espliciti e rifiuto comprensibile se la conversione non è possibile.
 - Riprodurre dati ottenuti via bearer: niente URL pubblici, token nella query,
@@ -212,7 +251,8 @@ Aggiornare `STATO-IOS.md` e `ios/README.md` dopo ogni incremento.
 
 ## 8. Primo passo per la prossima sessione
 
-Leggere [PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md), controllare il diff e i gate M1.
-M1 chiusa e M2.1 accettata dal proprietario. Alla ripresa iniziare M2.2
-(pubblicazione foto), riusando i contratti e la preparazione media M1.
-Non iniziare video, chat o nuovi domini nello stesso incremento.
+Leggere [PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md) e i gate nella matrice M2.
+Foto e video sono confermati dal proprietario; viewer privati implementati.
+Chiudere le prove specifiche mancanti (VoiceOver, background e ruoli cloud)
+prima di attestare la matrice completa o scegliere il successivo incremento.
+Non ricominciare M2.2/M2.3 né avviare altri domini senza incarico.

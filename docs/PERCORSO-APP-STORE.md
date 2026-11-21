@@ -1,9 +1,20 @@
 # SN — percorso dal checkpoint all'App Store e alla manutenzione
 
+## Stato al 21 novembre 2026
+
+Foto e video M2 implementati, installati e confermati funzionanti dal proprietario.
+Viewer privati implementati. Restano i gate specifici VoiceOver, background e
+matrice cloud multi-account: [stato](STATO-IOS.md), [verifica](IOS-M2-VERIFICA.md).
+Il caricamento video è stato confermato dopo la correzione dell'estensione `.source`.
+Limite video corrente 20 MB / 20 s, sorgente iOS 64 MiB; migrazione del limite già
+applicata a `sndb` con autorizzazione. I contratti di seguito vanno letti con
+questo aggiornamento; le sezioni datate precedenti restano verbali storici.
+
+
 Piano operativo del **14 novembre 2026**. Documento di lavoro per Codex e
 OpenCode; non è una dichiarazione di completamento, una scadenza o una
 pubblicazione autorizzata. Stato autorevole del client: [STATO-IOS.md](STATO-IOS.md).
-Primo incarico alla ripresa: **M2.2, pubblicazione storie foto**.
+Primo incarico alla ripresa: **gate manuali residui M2**, secondo lo stato corrente.
 
 ## 1. Punto raggiunto e prove disponibili
 
@@ -13,7 +24,7 @@ Primo incarico alla ripresa: **M2.2, pubblicazione storie foto**.
 | M0.5, interoperabilità crypto | Completata | CryptoKit iPhone e verifica web; non rigenerare vettori senza regressione |
 | M1, feed/profilo/post foto | Chiusa per lo sviluppo | Bootstrap nativo ristretto, archivio proprio, composer, concorrenza, avvisi, Keychain |
 | M2.1, storie foto in lettura | Implementata, installata, accettata il 27 ottobre | 68 XCTest Linux e 56 controlli sintetici iPhone nel rapporto storico; ascolto VoiceOver del player non attestato |
-| M2.2 / M2.3 / M2.4 | Da implementare | Composer foto, video e ricevute/viewer restano incrementi distinti |
+| M2.2 / M2.3 / M2.4 | Implementate e installate | Foto/video confermati dal proprietario; viewer cloud multi-account e accessibilità specifica da verificare |
 | Web | Ottimizzazioni successive a M2.1 | Bootstrap Home ridotto, risposte rapide ai salvati e runtime Node 26 nei commit fino a 526958e |
 | Backend cloud | Progetto dedicato già usato, controlli parziali documentati | Nessuna nuova verifica cloud in questa sessione; non ricreare progetto o migrazioni già applicate |
 | Distribuzione | Nessuna evidenza di TestFlight o App Store nei documenti esaminati | Firma di sviluppo e installazione xtool non sono distribuzione App Store |
@@ -47,7 +58,7 @@ non implementa M2.2 e non esegue nuovi test applicativi SN.
    Proseguire autonomamente nel lavoro autorizzato, senza usare il piano come
    consenso a spese, deploy, inviti, operazioni cloud o pubblicazione.
 
-## 3. M2.2 — prossimo incremento: pubblicazione foto
+## 3. M2.2 — contratto implementato, storico del percorso
 
 **Ingresso:** leggere [piano M2](PIANO-IOS-M2.md), stato, runner e contratto M1.
 Usare Graphify per localizzare solo route, validazioni, upload, composer e test
@@ -80,12 +91,12 @@ necessari; non rigenerare il grafo a partire da file privati.
 preservate e memoria aggiornata. Se manca il runtime, registrare precisamente
 il gate aperto senza dichiarare chiuso l'intero incremento.
 
-## 4. M2.3 e M2.4 — completare le storie
+## 4. M2.3 e M2.4 — implementate, completare i gate
 
 ### M2.3 — video
 
 Definire MIME/contenitore/codec accettati e una prova del trasporto privato verso
-AVPlayer sul target corrente. Massimo 20 secondi e 3 MiB nel client; documentare
+AVPlayer sul target corrente. Massimo 20 secondi e 20 MB nel client; documentare
 che il controllo byte del backend non certifica da solo la durata del video.
 Preparazione e conversione cancellabili fuori UI, limiti sorgente, errori
 comprensibili e cancellazione dei temporanei privati. Nessun URL pubblico o

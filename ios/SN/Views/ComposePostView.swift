@@ -1,10 +1,31 @@
 import SwiftUI
 import PhotosUI
+import UniformTypeIdentifiers
 
 struct ComposePostView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     @Environment(\.dismiss) private var dismiss
     @State private var draft = PostDraft()
+    init(isStory: Bool = false) {
+        var initial = PostDraft(isStory: isStory)
+        #if DEBUG
+        if isStory, ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1",
+           ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "story-compose" {
+            initial.body = "Una foto di collaudo"
+            initial.warningEnabled = true
+            initial.contentWarning = "Avviso di collaudo"
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 640, height: 480)).image { context in
+                UIColor.systemBlue.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 640, height: 480))
+            }
+            let revision = initial.selectPhoto(present: true)
+            initial.finishPhoto(image.jpegData(compressionQuality: 0.8), revision: revision)
+            initial.alt = "Rettangolo blu sintetico"
+        }
+        #endif
+        _draft = State(initialValue: initial)
+    }
+
     @State private var selection: PhotosPickerItem?
     @State private var photoTask: Task<Void, Never>?
     @State private var sending = false
@@ -16,9 +37,9 @@ struct ComposePostView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Cosa vuoi condividere?", text: $draft.body, axis: .vertical)
+                    TextField(draft.isStory ? "Descrizione della storia" : "Cosa vuoi condividere?", text: $draft.body, axis: .vertical)
                         .lineLimit(5...12)
-                    Text("\(draft.body.utf16.count)/2200").font(.caption).foregroundStyle(.primary)
+                    Text("\(draft.body.trimmingCharacters(in: .whitespacesAndNewlines).utf16.count)/\(draft.bodyLimit)").font(.caption).foregroundStyle(.primary)
                 }
                 Section {
                     Toggle("Aggiungi un avviso sui contenuti", isOn: $draft.warningEnabled)
@@ -36,16 +57,27 @@ struct ComposePostView: View {
                     }
                 } footer: {
                     if draft.warningEnabled {
-                        Text("Nel feed testo e foto resteranno nascosti finché chi legge sceglierà Mostra contenuto.")
+                        Text("Testo e foto resteranno nascosti finché chi legge sceglierà Mostra contenuto.")
                     }
                 }
-                Section("Foto") {
-                    PhotosPicker(selection: $selection, matching: .images) {
-                        Label("Scegli una foto", systemImage: "photo")
+                Section(draft.isStory ? "Foto o video" : "Foto") {
+                    if draft.isStory && draft.attachment == nil && !draft.preparing {
+                        Text("Scegli una foto o un video entro 20 secondi per pubblicare la storia.").font(.footnote)
+                    }
+                    let pickerLabel = draft.isStory ? "Scegli foto o video" : "Scegli una foto"
+                    PhotosPicker(selection: $selection, matching: draft.isStory ? .any(of: [.images, .videos]) : .images) {
+                        Label(pickerLabel, systemImage: "photo")
                     }
                     if draft.preparing { ProgressView("Preparazione della foto…") }
-                    if selection != nil && draft.jpeg == nil {
+                    if selection != nil && draft.attachment == nil {
                         Button("Rimuovi foto", role: .destructive) { selection = nil }
+                    }
+                    if draft.video != nil {
+                        Label("Video MP4 pronto · massimo 20 s e 20 MB", systemImage: "video")
+                        Button("Rimuovi video", role: .destructive) {
+                            selection = nil
+                            draft.selectPhoto(present: false)
+                        }
                     }
                     if let jpeg = draft.jpeg, let image = UIImage(data: jpeg) {
                         Image(uiImage: image).resizable().scaledToFit().accessibilityLabel("Foto selezionata")
@@ -57,20 +89,31 @@ struct ComposePostView: View {
                         }
                         Button("Rimuovi foto", role: .destructive) {
                             selection = nil
+                            draft.selectPhoto(present: false)
                         }
                     }
                 }
                 Section {
-                    Text("Il post seguirà la visibilità del tuo profilo.").font(.footnote).foregroundStyle(.primary)
+                    Text(draft.isStory ? "La storia scade dopo 24 ore e segue la visibilità del tuo profilo." : "Il post seguirà la visibilità del tuo profilo.").font(.footnote).foregroundStyle(.primary)
                     if let error { Text(error).foregroundStyle(.red) }
                     if sending { ProgressView("Pubblicazione…") }
                     if uncertain {
-                        Text("L’esito dell’invio non è confermato. Chiudi e aggiorna il feed prima di pubblicare di nuovo, per evitare duplicati.")
+                        Text(draft.isStory
+                            ? "L’esito dell’invio non è confermato. Chiudi e aggiorna le storie prima di pubblicare di nuovo, per evitare duplicati."
+                            : "L’esito dell’invio non è confermato. Chiudi e aggiorna il feed prima di pubblicare di nuovo, per evitare duplicati.")
                     }
                 }
             }
             .disabled(sending || uncertain)
-            .navigationTitle("Nuovo post")
+            #if DEBUG
+            .safeAreaInset(edge: .top) {
+                if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
+                    Text("Collaudo M2 · dati locali").font(.caption2).padding(4)
+                        .dynamicTypeSize(.large).accessibilityHidden(true)
+                }
+            }
+            #endif
+            .navigationTitle(draft.isStory ? "Nuova storia" : "Nuovo post")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -85,8 +128,8 @@ struct ComposePostView: View {
                 }
             }
             .interactiveDismissDisabled(sending || draft.hasChanges)
-            .confirmationDialog("Scartare questo post?", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Scarta post", role: .destructive) { dismiss() }
+            .confirmationDialog(draft.isStory ? "Scartare questa storia?" : "Scartare questo post?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(draft.isStory ? "Scarta storia" : "Scarta post", role: .destructive) { dismiss() }
             }
             .onChange(of: selection) { _, selected in
                 photoTask?.cancel()
@@ -100,7 +143,16 @@ struct ComposePostView: View {
     }
 
     private func preparePhoto(_ selected: PhotosPickerItem, revision: Int) async {
+        var preparationStage = "lettura dalla libreria"
         do {
+            if draft.isStory && selected.supportedContentTypes.contains(where: { $0.conforms(to: .movie) }) {
+                guard let movie = try await selected.loadTransferable(type: StoryMovie.self) else { throw StoryVideoPreparation.Failure.conversion }
+                preparationStage = "conversione del video"
+                let data = try await StoryVideoPreparation.prepare(movie.file)
+                try Task.checkCancellation()
+                draft.finishVideo(data, revision: revision)
+                return
+            }
             guard let data = try await selected.loadTransferable(type: Data.self) else {
                 throw PhotoPreparation.PreparationError.invalidImage
             }
@@ -110,7 +162,12 @@ struct ComposePostView: View {
         } catch {
             guard !Task.isCancelled else { return }
             if draft.finishPhoto(nil, revision: revision) {
-                self.error = "Non riesco a preparare questa foto entro 3 MB. Scegline un’altra."
+                if let message = (error as? LocalizedError)?.errorDescription {
+                    self.error = message
+                } else {
+                    let code = (error as NSError).code
+                    self.error = "Preparazione non riuscita: \(preparationStage) (codice \(code)). Riprova scegliendo l’allegato."
+                }
             }
         }
     }
@@ -121,18 +178,28 @@ struct ComposePostView: View {
         error = nil
         defer { sending = false }
         do {
-            draft.uploadedPath = try await coordinator.uploadPhoto(jpeg: draft.jpeg, uploaded: draft.uploadedPath)
+            if let video = draft.video {
+                draft.uploadedPath = try await coordinator.uploadStoryVideo(data: video, uploaded: draft.uploadedPath)
+            } else {
+                draft.uploadedPath = try await coordinator.uploadPhoto(jpeg: draft.jpeg, uploaded: draft.uploadedPath)
+            }
         } catch {
-            self.error = "Foto non caricata. Verifica la connessione e riprova."
+            self.error = "Allegato non caricato. Verifica la connessione e riprova."
             return
         }
         do {
-            try await coordinator.sendPost(
-                body: draft.body, alt: draft.alt, path: draft.uploadedPath,
-                contentWarning: draft.warning
-            )
+            if draft.isStory {
+                guard let path = draft.uploadedPath else { return }
+                try await coordinator.sendStory(body: draft.body, alt: draft.alt, path: path,
+                                                contentWarning: draft.warning)
+            } else {
+                try await coordinator.sendPost(
+                    body: draft.body, alt: draft.alt, path: draft.uploadedPath,
+                    contentWarning: draft.warning
+                )
+            }
             dismiss()
-            await coordinator.probe()
+            if !draft.isStory { await coordinator.probe() }
         } catch let error as APIError {
             self.error = ErrorMessages.message(for: error)
             uncertain = error.mayHaveCommitted

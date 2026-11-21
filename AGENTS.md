@@ -34,9 +34,10 @@ Per la migrazione SwiftUI usa `ios/README.md` (ambiente e stato verificato) e
 con iPhone USB per il runtime. Le istruzioni Mac/Xcode nei documenti precedenti sono
 superate. `primaDiContinuare.md` rimanda ora al README operativo.
 Compila da `ios/` con `xtool dev build`; non confondere build riuscita e verifica su device.
-Stato al 27 ottobre 2026: M0 funzionante, M0.5 completata con CryptoKit,
-M1 chiusa per lo sviluppo; M2.1 lettura/player foto installati e accettati come
-funzionanti dal proprietario. Prossimo incremento M2.2 pubblicazione foto.
+Stato al 21 novembre 2026: M0/M0.5 concluse, M1 chiusa per lo sviluppo.
+M2 foto e video implementati, installati e confermati funzionanti dal proprietario;
+viewer privati implementati. Restano i gate specifici della matrice M2 in
+`docs/STATO-IOS.md`; il prossimo passo non è reimplementare M2.2.
 Le API bearer M1 e la lettura storie M2 sono già adattate:
 leggere `docs/STATO-IOS.md`, `docs/PIANO-IOS-M2.md` e `docs/PROSSIMA-SESSIONE.md`.
 I test sessione/HTTP sono eseguiti su Linux con shim Combine; non sono il runner
@@ -45,12 +46,12 @@ Per OpenCode leggi `docs/OPENCODE.md`; la skill locale è `sn-ios-xtool`.
 
 ## Documentazione e passaggio di consegne
 
-### Ripresa e strumenti — 14 novembre 2026
+### Ripresa e strumenti — 21 novembre 2026
 
 Per OpenCode usare `/sn-resume`, `/app-dev`, `/app-verify` e `/app-handoff`.
 Il workflow globale è `app-development`; il percorso dettagliato fino ad App
-Store e manutenzione è `docs/PERCORSO-APP-STORE.md`. M2.2 pubblicazione foto
-rimane il prossimo incremento; questa revisione degli strumenti non lo implementa.
+Store e manutenzione è `docs/PERCORSO-APP-STORE.md`. Per Gemini usare anche
+`GEMINI.md`; la memoria autorevole resta `docs/STATO-IOS.md`.
 I vecchi prompt M1/M2.1 non prevalgono su `docs/STATO-IOS.md`.
 
 Per l'attività corrente e le riprese correlate non leggere, cercare contenuti,

@@ -1,6 +1,6 @@
 # Indice e manutenzione della documentazione
 
-Revisione del 27 ottobre 2026. Tutti i Markdown mantenuti del progetto sono stati
+Revisione del 21 novembre 2026. Tutti i Markdown mantenuti del progetto sono stati
 allineati al punto di riferimento iOS; i verbali storici non vengono trasformati
 in nuove prove. I report generati `graphify-out/**/GRAPH_REPORT.md`, le dipendenze
 e gli output di build non sono documenti operativi da riscrivere manualmente.
@@ -8,7 +8,10 @@ e gli output di build non sono documenti operativi da riscrivere manualmente.
 ## Punti di ingresso
 
 - [Percorso fino all'App Store](PERCORSO-APP-STORE.md): piano del 14 novembre 2026,
-  dal prossimo incremento M2.2 a distribuzione, manutenzione e aggiornamenti.
+  dai gate residui M2 a distribuzione, manutenzione e aggiornamenti.
+- [Gemini](../GEMINI.md): ingresso aggiornato, con rimandi alla memoria autorevole.
+- [Verifica M2](IOS-M2-VERIFICA.md): matrice e limiti delle prove.
+- [Accettazione foto/video](evidence/ios-m2-owner-acceptance-2026-11-21.md): conferme del proprietario.
 - [OpenCode](OPENCODE.md): skill integrate, workflow e comandi di ripresa verificati.
 
 - [Manuale del progetto](MANUALE-PROGETTO.md): contesto completo obbligatorio.
@@ -23,6 +26,7 @@ e gli output di build non sono documenti operativi da riscrivere manualmente.
 - [.agents/skills/sn-ios-xtool/SKILL.md](../.agents/skills/sn-ios-xtool/SKILL.md)
 - [AGENTS.md](../AGENTS.md)
 - [CLAUDE.md](../CLAUDE.md)
+- [GEMINI.md](../GEMINI.md)
 - [PRODUCT.md](../PRODUCT.md)
 - [README.md](../README.md)
 - [SN-prompt-progetto.md](../SN-prompt-progetto.md)

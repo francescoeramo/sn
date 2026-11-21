@@ -4,8 +4,8 @@ import XCTest
 @MainActor
 final class StoriesTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
-    private func story(_ id: String = "story", expiry: Date? = nil, warning: String? = nil) -> NativeStory {
-        NativeStory(id: id, author_id: "me", body: "Foto", media_path: "fixture/photo.png", media_type: "image/png",
+    private func story(_ id: String = "story", expiry: Date? = nil, warning: String? = nil, author: String = "me") -> NativeStory {
+        NativeStory(id: id, author_id: author, body: "Foto", media_path: "fixture/photo.png", media_type: "image/png",
             alt: nil, content_warning: warning, created_at: "2026-10-27T10:00:00Z",
             expires_at: ISO8601DateFormatter().string(from: expiry ?? now.addingTimeInterval(60)),
             author: nil, media: nil, viewed: false)
@@ -19,6 +19,171 @@ final class StoriesTests: XCTestCase {
         await subject.restore()
         return subject
     }
+    func testPublicationDiscardsAnOlderReadAndRefreshesStoriesOnly() async throws {
+        for failure in [false, true] {
+            let api = MockAPI()
+            let subject = await coordinator(api)
+            if failure { await api.setStoriesResult(.failure(.transport)) }
+            await api.suspendStories()
+            let reading = Task { await subject.loadStories() }
+            await api.waitForStories()
+            let fresh = story("new", expiry: Date().addingTimeInterval(3600))
+            await api.setStoriesResult(.success(NativeStoriesPage(stories: [fresh], nextCursor: nil)))
+            try await subject.sendStory(body: "Foto", alt: "", path: "owned/photo")
+            await api.releaseStories()
+            await reading.value
+            for _ in 0..<1000 where subject.stories.isEmpty { await Task.yield() }
+            XCTAssertEqual(subject.stories.map(\.id), ["new"])
+            XCTAssertNil(subject.storiesError)
+            let posts = await api.publishedPosts
+            XCTAssertEqual(posts.count, 1)
+            XCTAssertEqual(posts.first?.kind, "story")
+            XCTAssertTrue(subject.profilePosts.isEmpty)
+        }
+    }
+
+    func testStoryWriteFailureIsNeverRetriedAndDefinitiveAuthClearsState() async throws {
+        for error in [APIError.transport, .unauthorized(code: "session_invalid")] {
+            let api = MockAPI()
+            let subject = await coordinator(api)
+            await api.setPublishResult(.failure(error))
+            do {
+                try await subject.sendStory(body: "", alt: "", path: "owned/photo")
+                XCTFail("Expected write failure")
+            } catch {}
+            let posts = await api.publishedPosts
+            let reads = await api.storyCursors
+            XCTAssertEqual(posts.count, 1)
+            XCTAssertTrue(reads.isEmpty)
+            if error.isDefinitiveSessionFailure { XCTAssertEqual(subject.state, .signedOut) }
+            else { XCTAssertNotEqual(subject.state, .signedOut) }
+        }
+    }
+
+    func testValidationFailureKeepsUploadedPhotoForAnExplicitResend() async throws {
+        let api = MockAPI()
+        let subject = await coordinator(api)
+        await api.setUploadResult(.success(UploadedMedia(path: "owned/photo", mime: "image/jpeg")))
+        let path = try await subject.uploadPhoto(jpeg: Data([1]), uploaded: nil)
+        await api.setPublishResult(.failure(.server(status: 400, message: "Descrizione", code: nil)))
+        do { try await subject.sendStory(body: "invalid", alt: "", path: path!); XCTFail("Expected validation error") }
+        catch {}
+        let retained = try await subject.uploadPhoto(jpeg: Data([1]), uploaded: path)
+        XCTAssertEqual(retained, path)
+        let uploads = await api.uploadCount
+        XCTAssertEqual(uploads, 1)
+        await api.setPublishResult(.success(()))
+        try await subject.sendStory(body: "corretto", alt: "", path: retained!)
+        let posts = await api.publishedPosts
+        XCTAssertEqual(posts.count, 2)
+        XCTAssertEqual(posts.last?.media_path, path)
+    }
+
+    func testLateDefinitiveStoryReadFailureStillLogsOutAfterPublication() async throws {
+        let api = MockAPI()
+        let subject = await coordinator(api)
+        await api.setStoriesResult(.failure(.server(status: 403, message: "Sessione terminata", code: "session_invalid")))
+        await api.suspendStories()
+        let reading = Task { await subject.loadStories() }
+        await api.waitForStories()
+        try await subject.sendStory(body: "", alt: "", path: "owned/photo")
+        await api.releaseStories()
+        await reading.value
+        XCTAssertEqual(subject.state, .signedOut)
+        XCTAssertTrue(subject.stories.isEmpty)
+    }
+
+    func testStoryPublicationAfterLogoutCannotRestoreOrRefreshStories() async {
+        let api = MockAPI()
+        let subject = await coordinator(api)
+        await api.suspendPublish()
+        let sending = Task { try await subject.sendStory(body: "", alt: "", path: "owned/photo") }
+        await api.waitForPublish()
+        await subject.logout()
+        await api.releasePublish()
+        do { try await sending.value; XCTFail("Expected cancellation") }
+        catch {}
+        XCTAssertEqual(subject.state, .signedOut)
+        let reads = await api.storyCursors
+        XCTAssertTrue(reads.isEmpty)
+    }
+
+    func testReceiptPolicyRequiresVisibilityConsentAndForeground() {
+        let item = story(warning: "Avviso")
+        XCTAssertFalse(item.mayRecordView(at: now, ready: false, revealed: true, active: true))
+        XCTAssertFalse(item.mayRecordView(at: now, ready: true, revealed: false, active: true))
+        XCTAssertFalse(item.mayRecordView(at: now, ready: true, revealed: true, active: false))
+        XCTAssertTrue(item.mayRecordView(at: now, ready: true, revealed: true, active: true))
+        XCTAssertFalse(story(expiry: now).mayRecordView(at: now, ready: true, revealed: true, active: true))
+    }
+    func testReceiptIsSentOnceAndReordersOnlyWhenPlayerCloses() async {
+        let api = MockAPI()
+        let subject = await coordinator(api)
+        let item = story("watched", expiry: Date().addingTimeInterval(3600), author: "friend")
+        await api.setStoriesResult(.success(NativeStoriesPage(stories: [item, story("unseen", expiry: Date().addingTimeInterval(3600))], nextCursor: nil)))
+        await subject.loadStories()
+        let error = await subject.recordStoryView(item)
+        XCTAssertNil(error)
+        _ = await subject.recordStoryView(item)
+        XCTAssertFalse(subject.stories[0].viewed)
+        subject.finishStoryPlayback()
+        XCTAssertEqual(subject.stories.map(\.id), ["unseen", "watched"])
+        XCTAssertTrue(subject.stories.last!.viewed)
+        let views = await api.recordedViews
+        XCTAssertEqual(views, ["watched"])
+        await subject.logout()
+        XCTAssertTrue(subject.stories.isEmpty)
+    }
+    func testAmbiguousReceiptIsNotRetriedOrMarkedViewed() async {
+        let api = MockAPI()
+        let subject = await coordinator(api)
+        let item = story(expiry: Date().addingTimeInterval(3600), author: "friend")
+        await api.setViewResult(.failure(.transport))
+        let error = await subject.recordStoryView(item)
+        XCTAssertNotNil(error)
+        _ = await subject.recordStoryView(item)
+        let views = await api.recordedViews
+        XCTAssertEqual(views.count, 1)
+    }
+
+    func testStoryHTTPPagination85WithIdenticalTimestamps() async {
+        #if DEBUG
+        let subject = M1HTTPFixture.coordinator()
+        await subject.restore()
+        M1HTTPFixture.control.setStoryPages(true)
+        await subject.loadStories()
+        XCTAssertEqual(subject.stories.count, 40)
+        await subject.loadStories()
+        XCTAssertEqual(subject.stories.count, 80)
+        await subject.loadStories()
+        XCTAssertEqual(subject.stories.count, 85)
+        XCTAssertEqual(Set(subject.stories.map(\.id)).count, 85)
+        XCTAssertNil(subject.storiesCursor)
+        let requests = M1HTTPFixture.control.requests.count
+        await subject.loadStories()
+        XCTAssertEqual(M1HTTPFixture.control.requests.count, requests)
+        #endif
+    }
+
+    func testInvalidatedStoryCannotBeRecachedByALateMediaResponse() async throws {
+        let api = MockAPI()
+        let subject = await coordinator(api)
+        let item = story(expiry: Date().addingTimeInterval(3600))
+        await api.setMediaResult(.success(Data([1])))
+        await api.suspendMedia()
+        let fetching = Task { try await subject.image(path: "fixture/photo.png") }
+        await api.waitForMedia()
+        subject.invalidateStory(item)
+        await api.releaseMedia()
+        do { _ = try await fetching.value; XCTFail("Invalidated media must be discarded") }
+        catch is CancellationError {} catch { XCTFail("Expected cancellation") }
+        await api.setMediaResult(.success(Data([2])))
+        let fresh = try await subject.image(path: "fixture/photo.png")
+        XCTAssertEqual(fresh, Data([2]))
+        let count = await api.mediaCount
+        XCTAssertEqual(count, 2)
+    }
+
     func testClockWaitsForMediaConsentForegroundAndReader() {
         let item = story(warning: "Avviso")
         var clock = StoryPlayback()

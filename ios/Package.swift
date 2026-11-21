@@ -21,7 +21,10 @@ let package = Package(
             dependencies: [.product(name: "SNChatCrypto", package: "ChatCrypto")],
             path: "SN",
             // Info.plist non è un sorgente: viene usato da xtool tramite `infoPath`.
-            exclude: ["Info.plist"]
+            exclude: ["Info.plist"],
+            // SwiftBuild must enable the PhotosUI/SwiftUI overlay explicitly.
+            // xtool's classic toolset carries this flag, its SwiftBuild toolset does not.
+            swiftSettings: [.unsafeFlags(["-Xfrontend", "-enable-cross-import-overlays"])]
         ),
         .testTarget(
             name: "SNTests",

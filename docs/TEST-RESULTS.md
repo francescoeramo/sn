@@ -1,12 +1,24 @@
 # Risultati delle verifiche
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 27 ottobre 2026:** M1 chiusa per lo sviluppo; M2.1 lettura e
-> player foto installati e accettati come funzionanti dal proprietario. Prossimo
-> incremento: M2.2 pubblicazione foto, da iniziare alla ripresa.
+> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
+> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
+> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
 > [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> I verbali sotto restano storici; l’accettazione non aggiunge prove automatiche o ascolti VoiceOver.
+> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
 <!-- sn-ios-context:end -->
+
+## M2 finale e passaggio di consegne — 21 novembre 2026
+
+217 test server/regole (`npm test`, 15 file) e 82 XCTest Linux
+(`bash scripts/check-ios-session.sh`) superati nella verifica finale.
+Build Darwin e installazione USB Verifying 100%; 52 controlli interni iPhone
+superati dopo la correzione dell'importazione video, inclusi MP4 e MOV HEVC/HDR.
+Run UI datati: 80 video, 28 fuori schermo, 28 foto per tema, 56 composer.
+Foto e flusso video corretto confermati dal proprietario. VoiceOver, background
+specifico e viewer cloud multi-account restano gate distinti.
+[Verbale e limiti](evidence/ios-m2-owner-acceptance-2026-11-21.md).
+I risultati sotto sono storici e non descrivono lo stato corrente.
 
 ## Consolidamento iOS — 27 ottobre 2026
 
