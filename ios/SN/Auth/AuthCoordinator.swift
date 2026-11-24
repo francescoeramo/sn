@@ -546,6 +546,45 @@ final class AuthCoordinator: ObservableObject {
         return path
     }
 
+    func ownProfile() async throws -> FeedProfile {
+        let requestEpoch = epoch
+        let generation = feedGeneration
+        do {
+            let profile = try await read { [api] token in try await api.ownProfile(accessToken: token) }
+            guard generation == feedGeneration else { throw CancellationError() }
+            try applyOwnProfile(profile)
+            connectionRecovered()
+            return profile
+        } catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            if !(error is CancellationError) { handleFeedError(error) }
+            throw error
+        }
+    }
+
+    private var savingProfile = false
+    func updateProfile(_ text: ProfileText) async throws {
+        guard text.isValid, !savingProfile else { throw APIError.server(status: 400, message: "Controlla nome e biografia.", code: nil) }
+        let requestEpoch = epoch
+        savingProfile = true
+        defer { if requestEpoch == epoch { savingProfile = false } }
+        let updated = try await write { [api] token in try await api.updateProfile(accessToken: token, text: text.normalized) }
+        guard ProfileText(display_name: updated.display_name, bio: updated.bio).isValid else { throw APIError.invalidResponse }
+        try applyOwnProfile(updated)
+    }
+
+    private func applyOwnProfile(_ updated: FeedProfile) throws {
+        guard updated.id == currentUserId,
+              updated.display_name.utf16.count <= 60, updated.bio.utf16.count <= 300 else { throw APIError.invalidResponse }
+        // A bootstrap started before this write must not restore the old name/bio.
+        feedGeneration += 1
+        profiles.removeAll { $0.id == updated.id }
+        profiles.append(updated)
+        let me = Me(id: updated.id, username: updated.username, displayName: updated.display_name)
+        cachedMe = me
+        state = .signedIn(me: me)
+    }
+
     func sendPost(body: String, alt: String, path: String?, contentWarning: String = "") async throws {
         let post = NewPost(body: body, media_path: path, alt: alt, content_warning: contentWarning)
         try await write { [api] token in
@@ -636,6 +675,7 @@ final class AuthCoordinator: ObservableObject {
         circlePostIds = []
         followedIds = []
         currentUserId = nil
+        savingProfile = false
         profiles = []
         nextCursor = nil
         nextPostId = nil

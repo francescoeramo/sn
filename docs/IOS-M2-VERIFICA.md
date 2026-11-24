@@ -1,5 +1,14 @@
 # Verifica storie native M2 — 21 novembre 2026
 
+## Checkpoint corrente — 24 novembre 2026
+
+M2 audio/pausa/background/VoiceOver confermati dal proprietario; viewer cloud
+multi-account resta aperto. Modifica nome/biografia M3.1 implementata, installata
+e verificata con fixture iPhone. Restano prova reale/accessibilità del nuovo form.
+[Stato autorevole e prossimo passo](STATO-IOS.md) ·
+[Prove del profilo](evidence/ios-profile-edit-2026-11-24.md).
+Le sezioni datate precedenti conservano le evidenze storiche, non il prossimo incarico.
+
 Perimetro richiesto: sezione 5 del piano M2 fino alla matrice del punto 6.
 M2.1/M2.2 conservate; aggiunti video e visualizzazioni private. Questo rapporto
 separa implementazione, test locali, fixture iPhone e conferme del proprietario.

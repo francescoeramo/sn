@@ -64,6 +64,14 @@ struct APIClient: APIClientProtocol {
         try await request(path: query("/api/media", name: "path", value: path), method: "GET", token: accessToken, body: nil)
     }
 
+    func ownProfile(accessToken: String) async throws -> FeedProfile {
+        try decode(FeedProfile.self, from: await request(path: "/api/native/profile", method: "GET", token: accessToken, body: nil))
+    }
+
+    func updateProfile(accessToken: String, text: ProfileText) async throws -> FeedProfile {
+        try decode(FeedProfile.self, from: await request(path: "/api/native/profile", method: "POST", token: accessToken, body: encoder.encode(text.normalized)))
+    }
+
     func profilePosts(accessToken: String, before: PostCursor?) async throws -> ProfilePostsPage {
         var components = URLComponents()
         components.path = "/api/profile/posts"

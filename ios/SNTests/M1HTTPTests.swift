@@ -7,6 +7,26 @@ import FoundationNetworking
 
 @MainActor
 final class M1HTTPTests: XCTestCase {
+    func testProfileUsesBearerAndLostResponseIsNotRetried() async throws {
+        M1HTTPFixture.control.reset()
+        let client = M1HTTPFixture.client()
+        let profile = try await client.ownProfile(accessToken: "m1-fixture")
+        XCTAssertEqual(profile.id, M1HTTPFixture.userId)
+        let text = ProfileText(display_name: "Nuovo nome", bio: "Biografia sintetica")
+        let updated = try await client.updateProfile(accessToken: "m1-fixture", text: text)
+        XCTAssertEqual(updated.display_name, text.display_name)
+        XCTAssertEqual(updated.bio, text.bio)
+        XCTAssertEqual(M1HTTPFixture.control.requests, ["/api/native/profile", "/api/native/profile"])
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(text)) as! [String: Any]
+        XCTAssertEqual(Set(encoded.keys), Set(["display_name", "bio"]))
+        M1HTTPFixture.control.reset()
+        M1HTTPFixture.control.setMalformedResponse(true)
+        do { _ = try await client.updateProfile(accessToken: "m1-fixture", text: text); XCTFail("Expected invalid response") }
+        catch let error as APIError { XCTAssertTrue(error.mayHaveCommitted) }
+        XCTAssertEqual(M1HTTPFixture.control.requests.count, 1)
+    }
+
     func testStoryHTTPWritesOnceWithBearerAndRejectsAmbiguousReceipts() async throws {
         M1HTTPFixture.control.reset()
         let post = NewPost(body: "Foto", media_path: "fixture-photo", alt: "", kind: "story")

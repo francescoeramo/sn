@@ -1,11 +1,12 @@
 # SN — Piano app nativa iOS (SwiftUI)
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
+> **Stato iOS al 24 novembre 2026:** M0/M0.5 concluse, M1 chiusa; M2 foto/video
+> funzionanti, audio/pausa/background/VoiceOver confermati. Viewer cloud multi-account aperti.
+> Modifica nome/biografia M3.1 implementata, installata e verificata con fixture su iPhone.
 > [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> Restano prova reale e accessibilità del nuovo form; prossimo dominio M3.1 profili/relazioni.
+> I verbali datati sotto sono storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
 > Contratto generale e verbali storici. Stato corrente: [STATO-IOS.md](STATO-IOS.md).

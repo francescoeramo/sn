@@ -1,5 +1,32 @@
 # SN — manuale operativo del progetto
 
+## Ripresa e modifica del profilo — 24 novembre 2026
+
+Il proprietario conferma audio, pausa/ripresa, ritorno dal background e VoiceOver
+nel player delle storie: gate manuali del player M2 chiusi per proseguire.
+La matrice cloud viewer multi-account resta non attestata e distinta.
+
+Primo incremento M3.1: modifica del proprio nome e biografia implementata.
+`GET/POST /api/native/profile` richiedono bearer/MFA e RLS del chiamante;
+POST accetta soltanto `display_name` (1–60) e `bio` (0–300), normalizzati,
+con limiti UTF-16 condivisi con il sito. Nessun cambio di username, privacy,
+relazioni o schema. Editor nativo con caricamento, errori, conferma scarto,
+blocco invii concorrenti e rilettura esplicita dopo esito ambiguo.
+Logout scarta risposte tardive; un bootstrap precedente non ripristina il vecchio
+profilo. Nessun retry automatico della scrittura.
+
+Backend Wi-Fi autorizzato ripristinato su `192.168.1.251:3000`, servizio utente
+`sn-ios-dev`; endpoint/ATS aggiornati nella build. Indirizzo locale da riverificare.
+Build Darwin e installazione finale riuscite, Verifying 100%, con xtool 1.24.0
+separato dopo l’accesso Apple effettuato dal proprietario. Prova sintetica USB:
+nome aggiornato, rilettura, limite 60, conferma scarto e chiaro/scuro verificati;
+app normale e tema iniziale ripristinati. 89 XCTest Linux e 220 test server passati,
+lint/typecheck riusciti. Build web fermata dall’avviso sicurezza delle dipendenze.
+Resta la prova manuale sul proprio account e VoiceOver/Dynamic Type del nuovo form.
+Prossimo incremento dopo conferma: proseguire M3.1 con profili altrui/relazioni.
+Verifiche e prossimo passo: [incremento profilo](evidence/ios-profile-edit-2026-11-24.md).
+Quota residua del servizio non osservabile. Nessun deploy o cambiamento cloud.
+
 ## Conferma del proprietario e checkpoint — 21 novembre 2026
 
 Dopo la correzione dell'importazione video il proprietario conferma «ok funziona».
@@ -108,11 +135,12 @@ firme e configurazioni provider/auth. Prevale sulle procedure storiche sotto;
 non eseguire comandi che stampino ambiente o configurazioni risolte.
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
+> **Stato iOS al 24 novembre 2026:** M0/M0.5 concluse, M1 chiusa; M2 foto/video
+> funzionanti, audio/pausa/background/VoiceOver confermati. Viewer cloud multi-account aperti.
+> Modifica nome/biografia M3.1 implementata, installata e verificata con fixture su iPhone.
 > [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> Restano prova reale e accessibilità del nuovo form; prossimo dominio M3.1 profili/relazioni.
+> I verbali datati sotto sono storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
 ## Accettazione del proprietario — 27 ottobre 2026, fine sessione

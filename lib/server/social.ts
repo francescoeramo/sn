@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import {
   LIMITS,
+  profileTextInput,
   moderateAccountInput,
   postInput,
   userId,
@@ -950,10 +951,8 @@ export async function mutate(
       break;
     }
     case 'profile': {
-      const v = z
-        .object({
-          display_name: z.string().trim().min(1).max(60),
-          bio: z.string().trim().max(300),
+      const v = profileTextInput
+        .extend({
           is_private: z.boolean(),
           connections_visibility: z.enum(['everyone', 'nobody', 'preview']).default('everyone'),
         })

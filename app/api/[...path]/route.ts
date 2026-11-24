@@ -29,6 +29,7 @@ import {
   nativeRefreshInput,
   nativeMfaInput,
   postInput,
+  profileTextInput,
   storyViewInput,
 } from '@/lib/core/rules';
 import {
@@ -152,6 +153,19 @@ export async function GET(request: NextRequest, { params }: Context) {
     if (route === 'auth/sessions') {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
+    }
+    if (route === 'native/profile') {
+      requireBearer(request);
+      const { db, user } = await identityFrom(request);
+      return json(
+        checked(
+          await db
+            .from('profiles')
+            .select('id,username,display_name,bio')
+            .eq('id', user.id)
+            .single(),
+        ),
+      );
     }
     if (route === 'native/story') {
       requireBearer(request);
@@ -376,10 +390,24 @@ export async function POST(request: NextRequest, { params }: Context) {
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
     const nativeWrite =
-      route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
+      route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/profile') {
+      const value = profileTextInput.strict().parse(await body(request));
+      const { db, user } = nativeIdentity!;
+      return json(
+        checked(
+          await db
+            .from('profiles')
+            .update(value)
+            .eq('id', user.id)
+            .select('id,username,display_name,bio')
+            .single(),
+        ),
+      );
+    }
     if (route === 'native/story/view') {
       const value = storyViewInput.parse(await body(request));
       const story = await nativeStoryFor(nativeIdentity!, value.story_id);

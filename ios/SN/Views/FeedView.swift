@@ -10,6 +10,7 @@ private enum ComposerPresentation: String, Identifiable {
 struct FeedView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     let me: Me?
+    @State private var editingProfile = false
     @State private var composing: ComposerPresentation?
     @State private var storySelection: StorySelection?
 
@@ -119,6 +120,12 @@ struct FeedView: View {
                     await coordinator.loadProfile(refresh: true)
                 }
                 .navigationTitle("Profilo")
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Modifica profilo", systemImage: "pencil") { editingProfile = true }
+                    }
+                }
+                .sheet(isPresented: $editingProfile) { EditProfileView() }
             }
             .tabItem { Label("Profilo", systemImage: "person.crop.circle") }
         }

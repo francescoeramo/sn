@@ -1,0 +1,24 @@
+{
+  "scope": "Synthetic .invalid profile editor on USB iPhone; no real account writes",
+  "checks": {
+    "saved_name_visible": true,
+    "over_limit_validation_visible": true,
+    "discard_confirmation_visible": true,
+    "discard_preserves_saved_name": true,
+    "reopen_reads_saved_name": true,
+    "light_editor_visible": true,
+    "normal_launch_restored": true,
+    "appearance_restored": true
+  },
+  "install_verified": true,
+  "limits": [
+    "No manual real-account save attested",
+    "No new form VoiceOver or maximum Dynamic Type attested",
+    "Error/retry cases tested in Swift/HTTP, not in this UI run"
+  ],
+  "source": "/tmp/sn-profile-ui.py; guarded screenshots and HID; OCR assertions replayed from selected captures",
+  "visual_checks": [
+    "Light editor manually inspected: title, name, bio, counters and buttons readable",
+    "Dark over-limit/discard screen manually inspected: wrapping and full confirmation actions readable"
+  ]
+}

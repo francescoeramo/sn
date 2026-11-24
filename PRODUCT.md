@@ -1,11 +1,12 @@
 # SN — Product
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
+> **Stato iOS al 24 novembre 2026:** M0/M0.5 concluse, M1 chiusa; M2 foto/video
+> funzionanti, audio/pausa/background/VoiceOver confermati. Viewer cloud multi-account aperti.
+> Modifica nome/biografia M3.1 implementata, installata e verificata con fixture su iPhone.
 > [Stato](docs/STATO-IOS.md) · [Piano M2](docs/PIANO-IOS-M2.md) · [Ripresa](docs/PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> Restano prova reale e accessibilità del nuovo form; prossimo dominio M3.1 profili/relazioni.
+> I verbali datati sotto sono storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
 <!-- impeccable:product-schema 1 -->
@@ -131,7 +132,7 @@ Definire chi può cambiare la modalità condivisa della conversazione e la durat
 - I backup manuali devono uscire dal repository già cifrati per una chiave GPG dedicata. Database e oggetti Storage richiedono copie separate; le chiavi private E2EE restano sui dispositivi degli utenti.
 
 
-## Stato verificato iOS e cloud — 15 ottobre 2026
+## Stato storico iOS e cloud — 15 ottobre 2026 (superato da STATO-IOS.md)
 
 Il proprietario ha richiesto lo sviluppo del client SwiftUI nativo, senza autorizzare
 implicitamente una distribuzione pubblica. M0 funzionale è confermata dall'utente;

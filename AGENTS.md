@@ -34,10 +34,12 @@ Per la migrazione SwiftUI usa `ios/README.md` (ambiente e stato verificato) e
 con iPhone USB per il runtime. Le istruzioni Mac/Xcode nei documenti precedenti sono
 superate. `primaDiContinuare.md` rimanda ora al README operativo.
 Compila da `ios/` con `xtool dev build`; non confondere build riuscita e verifica su device.
-Stato al 21 novembre 2026: M0/M0.5 concluse, M1 chiusa per lo sviluppo.
-M2 foto e video implementati, installati e confermati funzionanti dal proprietario;
-viewer privati implementati. Restano i gate specifici della matrice M2 in
-`docs/STATO-IOS.md`; il prossimo passo non è reimplementare M2.2.
+Stato al 24 novembre 2026: M0/M0.5 concluse, M1 chiusa per lo sviluppo.
+M2 foto/video, audio/pausa/background/VoiceOver confermati dal proprietario;
+viewer cloud multi-account ancora da verificare. Modifica nome/biografia M3.1
+implementata, installata e verificata con fixture iPhone. Prossimo passo e gate
+reali/accessibilità del nuovo form in `docs/STATO-IOS.md`.
+Per Antigravity leggere anche `GEMINI.md` e `docs/ANTIGRAVITY.md`.
 Le API bearer M1 e la lettura storie M2 sono già adattate:
 leggere `docs/STATO-IOS.md`, `docs/PIANO-IOS-M2.md` e `docs/PROSSIMA-SESSIONE.md`.
 I test sessione/HTTP sono eseguiti su Linux con shim Combine; non sono il runner

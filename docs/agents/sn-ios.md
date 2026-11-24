@@ -1,11 +1,12 @@
 # Sviluppo iOS di SN
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
+> **Stato iOS al 24 novembre 2026:** M0/M0.5 concluse, M1 chiusa; M2 foto/video
+> funzionanti, audio/pausa/background/VoiceOver confermati. Viewer cloud multi-account aperti.
+> Modifica nome/biografia M3.1 implementata, installata e verificata con fixture su iPhone.
 > [Stato](../STATO-IOS.md) · [Piano M2](../PIANO-IOS-M2.md) · [Ripresa](../PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> Restano prova reale e accessibilità del nuovo form; prossimo dominio M3.1 profili/relazioni.
+> I verbali datati sotto sono storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
 Lavora in italiano. Usa il modello configurato nella sessione e completa l'incarico con modifiche piccole e verificabili.
@@ -15,10 +16,11 @@ Leggi AGENTS.md e il manuale come richiesto dal repository. Per iOS carica la sk
 ## Stato e incremento successivo
 
 Leggi [STATO-IOS.md](../STATO-IOS.md) e [PROSSIMA-SESSIONE.md](../PROSSIMA-SESSIONE.md).
-M0/M0.5 concluse, M1 chiusa per lo sviluppo. M2 foto e video implementati e
-confermati funzionanti dal proprietario il 21 novembre; viewer privati implementati.
-La prima attività è verificare i gate manuali rimasti nella matrice M2, non rifare
-pubblicazione foto/video. La conferma non attesta VoiceOver o i ruoli cloud.
+Checkpoint 24 novembre 2026: M0/M0.5 concluse, M1 chiusa; M2 foto/video e
+player audio/pausa/background/VoiceOver confermati. Viewer cloud multi-account
+ancora aperti. Modifica nome/biografia M3.1 installata e verificata su fixture iPhone;
+restano prova reale e accessibilità del nuovo form, poi profili altrui/relazioni.
+Il dettaglio autorevole resta nello stato, senza ripetere le tappe concluse.
 Per Gemini è disponibile anche [GEMINI.md](../../GEMINI.md).
 
 Per il percorso completo leggi [PERCORSO-APP-STORE.md](../PERCORSO-APP-STORE.md).

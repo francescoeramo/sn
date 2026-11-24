@@ -8,7 +8,7 @@ e gli output di build non sono documenti operativi da riscrivere manualmente.
 ## Punti di ingresso
 
 - [Percorso fino all'App Store](PERCORSO-APP-STORE.md): piano del 14 novembre 2026,
-  dai gate residui M2 a distribuzione, manutenzione e aggiornamenti.
+  dal checkpoint M3.1 a distribuzione, manutenzione e aggiornamenti.
 - [Gemini](../GEMINI.md): ingresso aggiornato, con rimandi alla memoria autorevole.
 - [Verifica M2](IOS-M2-VERIFICA.md): matrice e limiti delle prove.
 - [Accettazione foto/video](evidence/ios-m2-owner-acceptance-2026-11-21.md): conferme del proprietario.
@@ -61,3 +61,6 @@ e gli output di build non sono documenti operativi da riscrivere manualmente.
 Le copie nel vault locale mantengono i collegamenti documentali e il filtro
 `tag:#sn/mappa`. Il grafo Graphify per simboli è stato rimosso dal vault per scelta
 dell’utente e non va riesportato. Il grafo nel repository resta separato.
+
+- [Antigravity](ANTIGRAVITY.md): ingresso Gemini, skill condivise e ripresa corrente.
+- [Prova modifica profilo iOS](evidence/ios-profile-edit-2026-11-24.md): installazione, fixture e limiti.

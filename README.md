@@ -1,11 +1,12 @@
 # SN
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
+> **Stato iOS al 24 novembre 2026:** M0/M0.5 concluse, M1 chiusa; M2 foto/video
+> funzionanti, audio/pausa/background/VoiceOver confermati. Viewer cloud multi-account aperti.
+> Modifica nome/biografia M3.1 implementata, installata e verificata con fixture su iPhone.
 > [Stato](docs/STATO-IOS.md) · [Piano M2](docs/PIANO-IOS-M2.md) · [Ripresa](docs/PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> Restano prova reale e accessibilità del nuovo form; prossimo dominio M3.1 profili/relazioni.
+> I verbali datati sotto sono storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
 SN è un social per un piccolo gruppo di amici, con interfaccia in italiano e inglese. Ha un feed finito, profili privati per impostazione predefinita, nuovi messaggi cifrati e nessuna pubblicità.
@@ -35,10 +36,12 @@ npm run test:e2e
 
 Il client SwiftUI usa SwiftPM e xtool su Linux. I flussi M0 sono confermati dall'utente;
 M0.5 (cifratura web ↔ iPhone con allegati) è verificata sul telefono con CryptoKit.
-M1 è implementata e installata: feed cronologico, archivio proprio paginato e post
-con una foto, inclusi avvisi e recupero della sessione. Restano picker manuale e
-verifica accessibilità/VoiceOver. **M2 storie è pianificata**, non implementata;
-leggi [il piano](docs/PIANO-IOS-M2.md) e [le istruzioni di ripresa](docs/PROSSIMA-SESSIONE.md).
+M1 è chiusa per lo sviluppo. M2 foto/video è funzionante, con audio, pausa,
+background e VoiceOver confermati; viewer privati implementati, matrice cloud
+multi-account ancora aperta. Modifica del proprio nome e biografia M3.1 installata
+e verificata con fixture iPhone. Restano prova sul proprio account e accessibilità
+del nuovo form; [stato e prossimo passo](docs/STATO-IOS.md).
+Per Gemini/Antigravity leggere [GEMINI.md](GEMINI.md) e [la guida](docs/ANTIGRAVITY.md).
 Comandi, evidenze e limiti sono in [ios/README.md](ios/README.md) e nella
 [prova di interoperabilità](docs/IOS-CRYPTO-INTEROP.md).
 Per lavorare con DeepSeek Flash leggi [docs/OPENCODE.md](docs/OPENCODE.md).

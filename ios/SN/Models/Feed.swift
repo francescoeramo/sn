@@ -88,3 +88,16 @@ struct FeedFollow: Decodable, Sendable {
     let following_id: String
     let accepted: Bool
 }
+
+struct ProfileText: Codable, Equatable, Sendable {
+    var display_name: String
+    var bio: String
+    var normalized: ProfileText {
+        ProfileText(display_name: display_name.trimmingCharacters(in: .whitespacesAndNewlines),
+                    bio: bio.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+    var isValid: Bool {
+        let value = normalized
+        return !value.display_name.isEmpty && value.display_name.utf16.count <= 60 && value.bio.utf16.count <= 300
+    }
+}

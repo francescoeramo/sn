@@ -55,9 +55,16 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         private var pagedStories = false
         private var offscreenVideo = false
         private var paths: [String] = []
+        private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
+        func profileText(updating value: ProfileText? = nil) -> ProfileText {
+            lock.withLock {
+                if let value { profile = value }
+                return profile
+            }
+        }
         private var contractValid = true
 
-        func reset() { lock.withLock { disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; contractValid = true } }
+        func reset() { lock.withLock { disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -138,6 +145,24 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     payload["mfa_required"] = true
                     payload["factor_id"] = "fixture-factor"
                 }
+            } else if url.path == "/api/native/profile" {
+                var bytes = request.httpBody
+                if bytes == nil, let stream = request.httpBodyStream {
+                    stream.open()
+                    defer { stream.close() }
+                    var data = Data(), buffer = [UInt8](repeating: 0, count: 1024)
+                    while stream.hasBytesAvailable {
+                        let count = stream.read(&buffer, maxLength: buffer.count)
+                        guard count >= 0, data.count + count <= 24_000 else { throw URLError(.badServerResponse) }
+                        if count == 0 { break }
+                        data.append(contentsOf: buffer.prefix(count))
+                    }
+                    bytes = data
+                }
+                let input = request.httpMethod == "POST" ? try bytes.map { try JSONDecoder().decode(ProfileText.self, from: $0) } : nil
+                if request.httpMethod == "POST", input == nil { throw URLError(.badServerResponse) }
+                let value = Self.control.profileText(updating: input)
+                payload = ["id": Self.userId, "username": "collaudo", "display_name": value.display_name, "bio": value.bio]
             } else if url.path == "/api/native/bootstrap" {
                 payload = ["user_id": Self.userId,
                     "me": ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1"],

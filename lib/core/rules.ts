@@ -7,6 +7,10 @@ export const LIMITS = {
   members: 20,
   videoSeconds: 20,
 };
+export const profileTextInput = z.object({
+  display_name: z.string().trim().min(1).max(60),
+  bio: z.string().trim().max(300),
+});
 export const userId = z.string().uuid();
 export const banDuration = z.enum(['3_days', '1_month', '6_months', '1_year', 'permanent']);
 export const moderateAccountInput = z.object({

@@ -1,21 +1,24 @@
-# SN — ingresso per Gemini
+# SN — ingresso per Gemini e Antigravity
 
-Leggi [AGENTS.md](AGENTS.md) e tutto [il manuale](docs/MANUALE-PROGETTO.md), poi
-[stato iOS](docs/STATO-IOS.md) e [ripresa](docs/PROSSIMA-SESSIONE.md) prima di agire.
-Questi documenti prevalgono sui prompt storici e sui vecchi checkpoint locali.
+Prima di riprendere SN leggi [AGENTS.md](AGENTS.md), tutto
+[il manuale](docs/MANUALE-PROGETTO.md), poi [stato](docs/STATO-IOS.md) e
+[ripresa](docs/PROSSIMA-SESSIONE.md). Queste fonti prevalgono sui vecchi prompt.
+Per Antigravity: [guida e percorsi condivisi](docs/ANTIGRAVITY.md).
 
-Al 21 novembre 2026 foto e video M2 sono implementati, installati e confermati
-funzionanti dal proprietario; viewer privati implementati. Il bug di preparazione
-video era l'estensione temporanea `.source`: ora importazione condivisa con
-estensione mov/mp4/m4v e nome casuale. Video 20 MB / 20 s; limite sorgente 64 MiB.
-La migrazione `20261121183220_video_file_limit.sql` è già applicata a `sndb` con
-consenso: non riapplicarla. Restano prove manuali VoiceOver, background e ruoli
-viewer cloud multi-account, elencate nella [matrice](docs/IOS-M2-VERIFICA.md).
+Checkpoint 24 novembre 2026: M0/M0.5 concluse, M1 chiusa. M2 foto/video
+funzionanti; audio, pausa, background e VoiceOver confermati dal proprietario.
+Viewer cloud multi-account ancora aperti. Modifica nome/biografia M3.1 installata
+con Verifying 100% e verificata su fixture iPhone; 89 XCTest Linux e 220 test server,
+lint/typecheck e build Darwin passati. Build web fermata dall’avviso sicurezza Next.
+Prova sul proprio account e accessibilità del nuovo form ancora da confermare;
+poi proseguire M3.1 profili altrui/relazioni, un incremento alla volta.
 
-SwiftPM + xtool su Linux, iPhone USB; comandi e limiti in [ios/README.md](ios/README.md).
-Non ripetere tappe concluse senza regressione. Usa Graphify secondo AGENTS.md.
-Non leggere o inviare .env, credenziali, chiavi/token privati, firme o configurazioni
-provider/auth. Preserva i file locali esclusi dal commit. Nessun nuovo deploy,
-costo o intervento cloud è autorizzato da questo documento. Quota residua non osservabile.
+Usa la skill locale `.agents/skills/sn-ios-xtool/SKILL.md` per SwiftPM/xtool Linux.
+Build con xtool esistente; accesso/installazione con copia ufficiale 1.24.0 separata,
+come in [ios/README.md](ios/README.md). Non confondere build, installazione e runtime.
+Il backend Wi-Fi è `192.168.1.251:3000`: ricontrolla rete e servizio prima di cambiarli.
 
-Prove e conferma: [verbale](docs/evidence/ios-m2-owner-acceptance-2026-11-21.md).
+Preserva lavoro locale e protocolli esistenti. Escludi da letture, ricerche, diff,
+staging e invii .env, credenziali, chiavi/token privati, firme e config provider/auth.
+Sviluppo e ripresa non autorizzano deploy, spesa o interventi cloud. Quota residua
+non osservabile: nessuna percentuale inventata.

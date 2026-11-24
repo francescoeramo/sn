@@ -1,5 +1,19 @@
 # Architettura e lavoro ancora necessario
 
+## Checkpoint corrente — 24 novembre 2026
+
+M2 audio/pausa/background/VoiceOver confermati dal proprietario; viewer cloud
+multi-account resta aperto. Modifica nome/biografia M3.1 implementata, installata
+e verificata con fixture iPhone. Restano prova reale/accessibilità del nuovo form.
+[Stato autorevole e prossimo passo](STATO-IOS.md) ·
+[Prove del profilo](evidence/ios-profile-edit-2026-11-24.md).
+`GET/POST /api/native/profile` leggono e aggiornano esclusivamente nome e bio
+del chiamante: bearer obbligatorio prima dell’identità, MFA/RLS, colonne minime,
+no-store; POST rifiuta campi aggiuntivi e riusa `profileTextInput` del sito.
+Il client gestisce singolo invio, epoch logout, bootstrap concorrente ed esito
+ambiguo con rilettura esplicita; nessuna nuova migrazione o operazione cloud.
+Le sezioni datate precedenti conservano le evidenze storiche, non il prossimo incarico.
+
 <!-- sn-ios-context:start -->
 > **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
 > implementati e confermati funzionanti dal proprietario. Viewer privati implementati.

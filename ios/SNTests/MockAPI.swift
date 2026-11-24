@@ -2,6 +2,15 @@ import Foundation
 @testable import SN
 
 actor MockAPI: APIClientProtocol {
+    var updatedProfileText: ProfileText?
+    func ownProfile(accessToken: String) async throws -> FeedProfile {
+        FeedProfile(id: "me", username: "fixture", display_name: "Fixture", bio: "")
+    }
+    func updateProfile(accessToken: String, text: ProfileText) async throws -> FeedProfile {
+        updatedProfileText = text
+        try await publish(accessToken: accessToken, post: NewPost(body: "", alt: ""))
+        return FeedProfile(id: "me", username: "fixture", display_name: text.display_name, bio: text.bio)
+    }
     var loginResult: Result<LoginResponse, APIError> = .failure(.transport)
     var refreshResult: Result<TokenPair, APIError> = .failure(.transport)
     var mfaResult: Result<TokenPair, APIError> = .failure(.transport)

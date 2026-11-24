@@ -11,12 +11,12 @@ cd /home/fra/Projects/sn
 opencode
 ```
 
-Usa `/sn-resume` per i gate residui M2: foto/video sono implementati e confermati
-dal proprietario al 21 novembre, viewer privati implementati. M0/M0.5 conclusi
-e M1 chiusa per lo sviluppo. Leggi [PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md),
-[STATO-IOS.md](STATO-IOS.md) e il manuale richiesto da AGENTS.md.
-Non ricominciare M1 o M2.1 da vecchi prompt; l'accettazione non inventa un
-ascolto VoiceOver del player mai attestato.
+Usa `/sn-resume` dal checkpoint del 24 novembre 2026: modifica nome/biografia
+M3.1 installata e verificata con fixture iPhone; prova reale/accessibilità del form
+ancora aperte, poi profili altrui/relazioni. M2 player audio/pausa/background e
+VoiceOver confermati; viewer cloud multi-account non attestati. Leggi
+[PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md), [STATO-IOS.md](STATO-IOS.md)
+e il manuale richiesto da AGENTS.md. Per Antigravity: [guida](ANTIGRAVITY.md).
 
 Il percorso completo fino a rilascio, manutenzione e aggiornamenti è
 [PERCORSO-APP-STORE.md](PERCORSO-APP-STORE.md). `/sn-release-plan` controlla

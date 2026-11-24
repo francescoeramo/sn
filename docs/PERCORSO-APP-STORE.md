@@ -1,5 +1,14 @@
 # SN — percorso dal checkpoint all'App Store e alla manutenzione
 
+## Checkpoint corrente — 24 novembre 2026
+
+M2 audio/pausa/background/VoiceOver confermati dal proprietario; viewer cloud
+multi-account resta aperto. Modifica nome/biografia M3.1 implementata, installata
+e verificata con fixture iPhone. Restano prova reale/accessibilità del nuovo form.
+[Stato autorevole e prossimo passo](STATO-IOS.md) ·
+[Prove del profilo](evidence/ios-profile-edit-2026-11-24.md).
+Le sezioni datate precedenti conservano le evidenze storiche, non il prossimo incarico.
+
 ## Stato al 21 novembre 2026
 
 Foto e video M2 implementati, installati e confermati funzionanti dal proprietario.

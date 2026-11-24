@@ -1,5 +1,17 @@
 # Risultati delle verifiche
 
+## 24 novembre 2026 — modifica nome e biografia iOS
+
+220 test server/regole, 89 XCTest Linux con shim Combine, typecheck e lint passati.
+Build finale Darwin riuscita; build web fermata dal controllo di sicurezza delle
+dipendenze Next (exit 1). Installazione finale USB Verifying 100% con xtool 1.24.0.
+Prova sintetica su iPhone: aggiornamento nome, rilettura, limite 60, conferma
+scarto e chiaro/scuro; app normale e tema ripristinati. Backend Wi-Fi attivo a
+`192.168.1.251:3000`; build installata allineata. Prova account reale e nuova
+accessibilità manuale del form non attestate.
+Il proprietario conferma audio/pausa/background/VoiceOver del player M2 esistente.
+[Contratto, prove e ripresa](evidence/ios-profile-edit-2026-11-24.md).
+
 <!-- sn-ios-context:start -->
 > **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
 > implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
