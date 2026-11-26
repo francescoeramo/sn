@@ -102,3 +102,10 @@ M3.1 relazioni: follow/richieste/annullamento, con operazioni esplicite e lettur
 dello stato dopo esito ambiguo. Conservare le API e il profilo proprio esistenti;
 nessun reinvio cieco delle scritture. Il backend locale deve restare raggiungibile
 all’host della build; verificare l’indirizzo prima della prossima installazione.
+
+## Conferma successiva del proprietario
+
+Dopo la consegna il proprietario dichiara «il voiceover funziona». Conferma
+manuale ricevuta per proseguire; nessuna nuova esecuzione di test o certificazione
+di accessibilità implicita. Le prove multi-account sul backend reale restano
+aperte: i test PGlite non attestano il flusso completo cloud.

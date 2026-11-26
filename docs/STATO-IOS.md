@@ -1,5 +1,12 @@
 # Stato iOS — punto di riferimento per le sessioni
 
+## Conferma VoiceOver del proprietario — 26 novembre 2026
+
+Il proprietario conferma «il voiceover funziona» dopo la consegna M3.1.
+VoiceOver confermato per proseguire lo sviluppo; non è un nuovo audit automatico
+o una verifica esaustiva di ogni stato. Le prove multi-account sul backend reale
+restano aperte, distinte dai test locali già passati.
+
 ## Profili degli autori e ripristino rete — 26 novembre 2026
 
 Risolto «Connessione assente»: servizio locale inattivo e indirizzo della build
@@ -30,7 +37,7 @@ dipendenze, senza aggiornamenti automatici. Prove iPhone e limiti nel
 
 Prossimo singolo incremento: M3.1 relazioni/follow con richieste e annullamento,
 prima definendo operazioni esplicite senza retry delle scritture ambigue.
-Restano distinti VoiceOver manuale del nuovo flusso e viewer M2 multi-account cloud.
+VoiceOver confermato dal proprietario sopra; viewer M2 multi-account cloud ancora aperti.
 Quota residua del servizio non osservabile. Nessun deploy pubblico o push implicito.
 
 ## Ripresa e modifica del profilo — 24 novembre 2026
