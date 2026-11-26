@@ -1,0 +1,209 @@
+{
+  "date": "2026-11-26",
+  "base_revision": "4b495a2",
+  "scope": "M3.1 visited author profiles; synthetic device UI and local server checks",
+  "status": "passed",
+  "swift_linux_tests": 95,
+  "server_tests": 224,
+  "typecheck": "passed",
+  "lint": "passed",
+  "web_build": "passed on second attempt; first stopped on dependency security notice",
+  "darwin_build": "passed",
+  "usb_install": "Verifying 100%, exit 0",
+  "device_ui": {
+    "status": "passed",
+    "scope": "Synthetic visited-profile UI only; no gallery, AX tree or cloud writes",
+    "checks": [
+      {
+        "name": "dark-person_target_collaudo",
+        "passed": true
+      },
+      {
+        "name": "dark-person_metadata",
+        "passed": true
+      },
+      {
+        "name": "dark-person_private_label",
+        "passed": true
+      },
+      {
+        "name": "dark-person_first_page",
+        "passed": true
+      },
+      {
+        "name": "dark-person_target_carica",
+        "passed": true
+      },
+      {
+        "name": "dark-person_next_page",
+        "passed": true
+      },
+      {
+        "name": "dark-person_maximum_text_applied",
+        "passed": true
+      },
+      {
+        "name": "dark-person_text_restored",
+        "passed": true
+      },
+      {
+        "name": "dark-person_target_sn",
+        "passed": true
+      },
+      {
+        "name": "dark-person_back_to_feed",
+        "passed": true
+      },
+      {
+        "name": "dark-person_current_run",
+        "passed": true
+      },
+      {
+        "name": "dark-person_visited_api_used",
+        "passed": true
+      },
+      {
+        "name": "dark-person_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-person_target_collaudo",
+        "passed": true
+      },
+      {
+        "name": "light-person_metadata",
+        "passed": true
+      },
+      {
+        "name": "light-person_private_label",
+        "passed": true
+      },
+      {
+        "name": "light-person_first_page",
+        "passed": true
+      },
+      {
+        "name": "light-person_target_carica",
+        "passed": true
+      },
+      {
+        "name": "light-person_next_page",
+        "passed": true
+      },
+      {
+        "name": "light-person_maximum_text_applied",
+        "passed": true
+      },
+      {
+        "name": "light-person_text_restored",
+        "passed": true
+      },
+      {
+        "name": "light-person_target_sn",
+        "passed": true
+      },
+      {
+        "name": "light-person_back_to_feed",
+        "passed": true
+      },
+      {
+        "name": "light-person_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-person_visited_api_used",
+        "passed": true
+      },
+      {
+        "name": "light-person_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_target_collaudo",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_metadata",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_private_label",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_empty_state",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_target_sn",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_back_to_feed",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_visited_api_used",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_target_collaudo",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_error_recovery",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_no_old_posts",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_target_riprova",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_retry_remains_safe",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_target_sn",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_back_to_feed",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_visited_api_used",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_no_content_writes",
+        "passed": true
+      }
+    ],
+    "settings_restored": true,
+    "normal_launch_restored": true
+  },
+  "limits": [
+    "No manual VoiceOver proof",
+    "No real multi-account cloud proof",
+    "No push revocation",
+    "No follow writes or cloud changes"
+  ],
+  "next_increment": "Explicit follow/request/cancel operations and reconciliation after ambiguous results",
+  "visual_review": "ship; six iPhone captures and supplied native extension only"
+}

@@ -7,6 +7,8 @@ protocol APIClientProtocol: Sendable {
     func logout(accessToken: String) async throws
     func bootstrap(accessToken: String) async throws -> Bootstrap
     func posts(accessToken: String, before: String, postId: String?) async throws -> FeedPage
+    func person(accessToken: String, id: String) async throws -> PersonProfile
+    func personPosts(accessToken: String, id: String, before: PostCursor?) async throws -> ProfilePostsPage
     func ownProfile(accessToken: String) async throws -> FeedProfile
     func updateProfile(accessToken: String, text: ProfileText) async throws -> FeedProfile
     func profilePosts(accessToken: String, before: PostCursor?) async throws -> ProfilePostsPage

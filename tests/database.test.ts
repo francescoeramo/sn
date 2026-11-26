@@ -2605,4 +2605,61 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
       ),
     ).rejects.toThrow('Registrazioni chiuse');
   });
+  it('visited profile metadata and post archive enforce private, approved, revoked and blocked access', async () => {
+    await db.exec('update private.settings set max_members=20');
+    const author = '00000000-0000-4000-8000-000000000011';
+    const reader = '00000000-0000-4000-8000-000000000012';
+    for (const [id, name] of [
+      [author, 'personauthor'],
+      [reader, 'personreader'],
+    ]) {
+      const email = `${name}@example.test`;
+      const token = `invite-person-${name}`;
+      await invite(email, token);
+      await signup(id, email, name, token);
+    }
+    await asUser(
+      author,
+      "insert into public.posts(author_id,body,kind) values($1,'Archivio sintetico','post')",
+      [author],
+    );
+    const metadata = () =>
+      asUser(
+        reader,
+        'select id,username,display_name,bio,is_private from public.profiles where id=$1',
+        [author],
+      );
+    const archive = () =>
+      asUser(
+        reader,
+        "select id from public.posts where author_id=$1 and kind='post' order by created_at desc,id desc limit 41",
+        [author],
+      );
+    expect(await metadata()).toHaveLength(1);
+    expect(await archive()).toHaveLength(0);
+    await asUser(reader, 'insert into public.follows(follower_id,following_id) values($1,$2)', [
+      reader,
+      author,
+    ]);
+    expect(await archive()).toHaveLength(0);
+    await asUser(
+      author,
+      'update public.follows set accepted=true where follower_id=$1 and following_id=$2',
+      [reader, author],
+    );
+    expect(await archive()).toHaveLength(1);
+    await asUser(reader, 'delete from public.follows where follower_id=$1 and following_id=$2', [
+      reader,
+      author,
+    ]);
+    expect(await archive()).toHaveLength(0);
+    await asUser(author, 'update public.profiles set is_private=false where id=$1', [author]);
+    expect(await archive()).toHaveLength(1);
+    await asUser(author, 'insert into public.blocks(blocker_id,blocked_id) values($1,$2)', [
+      author,
+      reader,
+    ]);
+    expect(await metadata()).toHaveLength(0);
+    expect(await archive()).toHaveLength(0);
+  });
 });

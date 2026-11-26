@@ -135,7 +135,7 @@ struct FeedView: View {
     }
 }
 
-private struct PostRow: View {
+struct PostRow: View {
     let post: FeedPost
     let author: FeedProfile?
     @State private var revealed = false
@@ -143,10 +143,18 @@ private struct PostRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let author {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(author.display_name.isEmpty ? author.username : author.display_name).font(.headline)
-                    Text("@\(author.username)").font(.subheadline).foregroundStyle(.primary)
+                NavigationLink {
+                    PersonProfileView(id: author.id)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(author.display_name.isEmpty ? author.username : author.display_name).font(.headline)
+                        Text("@\(author.username)").font(.subheadline)
+                    }
+                    .foregroundStyle(.primary)
+                    .frame(minHeight: 44, alignment: .leading)
                 }
+                .buttonStyle(.borderless)
+                .accessibilityHint("Apre il profilo dell’autore.")
             }
             if let date = post.date {
                 Text(date, format: .dateTime.day().month(.abbreviated).hour().minute())

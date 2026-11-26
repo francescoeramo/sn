@@ -101,3 +101,11 @@ struct ProfileText: Codable, Equatable, Sendable {
         return !value.display_name.isEmpty && value.display_name.utf16.count <= 60 && value.bio.utf16.count <= 300
     }
 }
+
+struct PersonProfile: Decodable, Sendable {
+    let id: String
+    let username: String
+    let display_name: String
+    let bio: String
+    let is_private: Bool
+}

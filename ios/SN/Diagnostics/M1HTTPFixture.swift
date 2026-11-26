@@ -13,6 +13,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
     @MainActor
     static func coordinator(screen: String? = nil) -> AuthCoordinator {
         control.reset()
+        control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
         control.setStoriesFixture(screen == "stories" || screen == "story-compose" || (screen?.hasPrefix("video") ?? false))
         control.setVideoFixture((screen?.hasPrefix("video") ?? false))
@@ -47,6 +48,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
 
     final class Control: @unchecked Sendable {
         private let lock = NSLock()
+        private var personModeValue = ""
+        func setPersonMode(_ value: String) { lock.withLock { personModeValue = value } }
+        var personMode: String { lock.withLock { personModeValue } }
         private var disconnected = false
         private var malformed = false
         private var showWarning = false
@@ -64,7 +68,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -83,7 +87,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         func receive(_ request: URLRequest) throws {
             try lock.withLock {
                 paths.append(request.url!.path + (request.url!.query.map { "?" + $0 } ?? ""))
-                if showStories, ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1",
+                if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1",
                    let runId = ProcessInfo.processInfo.environment["SN_M2_UI_RUN_ID"],
                    let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
                     let report: [String: Any] = ["run_id": runId, "requests": paths]
@@ -136,6 +140,15 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
             var rows = Self.posts()
             if let id = params["post_id"] { rows = rows.filter { ($0["id"] as! String) < id } }
             else if params["before"] != nil { rows = [] } // Legacy timestamp-only cursor skips ties.
+            if Self.control.personMode == "person-denied", url.path.hasPrefix("/api/native/person") {
+                let data = Data("{\"error\":\"Profilo non disponibile.\"}".utf8)
+                let response = HTTPURLResponse(url: url, statusCode: 404, httpVersion: nil,
+                    headerFields: ["Content-Type": "application/json", "Cache-Control": "private, no-store"])!
+                client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+                client?.urlProtocol(self, didLoad: data)
+                client?.urlProtocolDidFinishLoading(self)
+                return
+            }
             let page = Array(rows.prefix(40))
             var payload: [String: Any]
             if ["/api/native/auth/login", "/api/native/auth/mfa", "/api/native/auth/refresh"].contains(url.path) {
@@ -145,6 +158,19 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     payload["mfa_required"] = true
                     payload["factor_id"] = "fixture-factor"
                 }
+            } else if url.path == "/api/native/person" {
+                payload = ["id": params["id"] ?? Self.userId, "username": "persona", "display_name": "Persona sintetica", "bio": "Biografia sintetica locale", "is_private": true]
+            } else if url.path == "/api/native/person/posts" {
+                let personRows = Self.control.personMode.isEmpty ? rows : rows.filter { ($0["id"] as! String) <= "00000000-0000-4000-8000-000000000003" }
+                let count = Self.control.personMode.isEmpty ? 40 : 2
+                let selected = Self.control.personMode == "person-empty" ? [] : Array(personRows.prefix(count))
+                let items = selected.map { row in
+                    var copy = row
+                    copy["author_id"] = params["id"] ?? Self.userId
+                    return copy
+                }
+                payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
+                    ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
             } else if url.path == "/api/native/profile" {
                 var bytes = request.httpBody
                 if bytes == nil, let stream = request.httpBodyStream {

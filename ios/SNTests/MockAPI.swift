@@ -2,6 +2,12 @@ import Foundation
 @testable import SN
 
 actor MockAPI: APIClientProtocol {
+    func person(accessToken: String, id: String) async throws -> PersonProfile {
+        PersonProfile(id: id, username: "fixture", display_name: "Fixture", bio: "", is_private: true)
+    }
+    func personPosts(accessToken: String, id: String, before: PostCursor?) async throws -> ProfilePostsPage {
+        try await profilePosts(accessToken: accessToken, before: before)
+    }
     var updatedProfileText: ProfileText?
     func ownProfile(accessToken: String) async throws -> FeedProfile {
         FeedProfile(id: "me", username: "fixture", display_name: "Fixture", bio: "")

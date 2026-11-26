@@ -1,5 +1,38 @@
 # SN — manuale operativo del progetto
 
+## Profili degli autori e ripristino rete — 26 novembre 2026
+
+Risolto «Connessione assente»: servizio locale inattivo e indirizzo della build
+precedente non più assegnato. Backend Wi-Fi autorizzato riavviato su
+`192.168.1.11:3000`, endpoint/ATS riallineati; build Darwin e installazione USB
+Verifying 100%. Il proprietario conferma che ora il form carica e funziona.
+Questa conferma non attesta una nuova prova VoiceOver o il salvataggio completo.
+
+Seconda fetta M3.1: dal nome dell’autore nel feed si apre il suo profilo con
+nome, username, biografia, indicazione privato e archivio dei post visibili.
+Pagine 40+1, ordine data/UUID, esclusione storie/scaduti/cerchie come archivio
+esistente; API `GET /api/native/person?id=UUID` e `native/person/posts` con
+bearer obbligatorio, MFA/RLS e no-store. Il vecchio archivio proprio conserva
+il vincolo al chiamante. Nessuna scrittura follow o modifica cloud/schema.
+
+Stato visitato separato dal profilo proprio, duplicati scartati, cancellazione
+alle uscite/background e rilettura al foreground; errore/accesso perso rimuove
+le pagine precedenti. Risposte ed errori tardivi dopo logout sono ignorati.
+Non è una revoca push: mentre la schermata resta aperta vale la successiva
+lettura/refresh. Le immagini riusano il percorso privato RAM esistente.
+
+95 XCTest Linux e 224 test server/regole passati, inclusi test RLS PGlite per
+privato, richiesta pendente, approvazione, revoca e blocco. Lint/typecheck e build
+web/Darwin riusciti; 45 controlli UI iPhone passati con tema/testo/avvio normale
+ripristinati. Il primo tentativo web si era fermato sull’avviso sicurezza
+dipendenze, senza aggiornamenti automatici. Prove iPhone e limiti nel
+[verbale M3.1](evidence/ios-person-profile-2026-11-26.md).
+
+Prossimo singolo incremento: M3.1 relazioni/follow con richieste e annullamento,
+prima definendo operazioni esplicite senza retry delle scritture ambigue.
+Restano distinti VoiceOver manuale del nuovo flusso e viewer M2 multi-account cloud.
+Quota residua del servizio non osservabile. Nessun deploy pubblico o push implicito.
+
 ## Ripresa e modifica del profilo — 24 novembre 2026
 
 Il proprietario conferma audio, pausa/ripresa, ritorno dal background e VoiceOver

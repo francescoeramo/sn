@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server';
 
 const fixture = vi.hoisted(() => ({
   mfa: false,
+  personAvailable: true,
   queryTable: '',
   story: { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' } as {
     id: string;
@@ -27,7 +28,20 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
       error: null,
     }),
     maybeSingle: async () => ({
-      data: fixture.queryTable === 'posts' ? fixture.story : fixture.asset,
+      data:
+        fixture.queryTable === 'profiles'
+          ? fixture.personAvailable
+            ? {
+                id: '00000000-0000-4000-8000-000000000020',
+                username: 'fixture',
+                display_name: 'Nome',
+                bio: '',
+                is_private: true,
+              }
+            : null
+          : fixture.queryTable === 'posts'
+            ? fixture.story
+            : fixture.asset,
       error: null,
     }),
     lt: (key: string, value: string) => {
@@ -127,6 +141,7 @@ function get(route: string, token: string) {
 }
 beforeEach(() => {
   fixture.mfa = false;
+  fixture.personAvailable = true;
   fixture.story = { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' };
   fixture.asset = { path: 'native-user/photo', mime: 'image/jpeg' };
   fixture.calls.length = 0;
@@ -352,6 +367,7 @@ it('native stories requires bearer/MFA even with cookies and rejects incomplete 
   fixture.mfa = true;
   expect((await get('native/stories', 'Bearer valid')).status).toBe(403);
   fixture.mfa = false;
+  fixture.personAvailable = true;
   for (const query of [
     'before=bad',
     'post_id=00000000-0000-4000-8000-000000000001',
@@ -447,6 +463,7 @@ it('viewer list is owner gated, private, finite and validates the complete curso
   fixture.mfa = true;
   expect((await get(route, 'Bearer valid')).status).toBe(403);
   fixture.mfa = false;
+  fixture.personAvailable = true;
   for (const query of ['&before=bad', '&viewer_id=bad', '&before=2026-11-21T00:00:00Z']) {
     expect((await get(route + query, 'Bearer valid')).status).toBe(400);
   }
@@ -505,4 +522,49 @@ it('native profile rejects invalid text and extra privilege or privacy fields', 
   ])
     expect((await post('native/profile', 'Bearer valid', input)).status).toBe(400);
   expect(fixture.queryCalls).toEqual([]);
+});
+
+const personId = '00000000-0000-4000-8000-000000000020';
+it('visited profile routes require bearer, MFA, valid target and no-store', async () => {
+  for (const path of ['native/person', 'native/person/posts']) {
+    expect((await get(`${path}?id=${personId}`, '')).status).toBe(401);
+    expect((await get(`${path}?id=${personId}`, 'Bearer invalid')).status).toBe(401);
+    expect((await get(`${path}?id=invalid`, 'Bearer valid')).status).toBe(400);
+    fixture.mfa = true;
+    expect((await get(`${path}?id=${personId}`, 'Bearer valid')).status).toBe(403);
+    fixture.mfa = false;
+    const response = await get(`${path}?id=${personId}`, 'Bearer valid');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toContain('no-store');
+  }
+});
+it('unavailable profiles stop the visited timeline before posts are queried', async () => {
+  fixture.personAvailable = false;
+  for (const path of ['native/person', 'native/person/posts']) {
+    expect((await get(`${path}?id=${personId}`, 'Bearer valid')).status).toBe(404);
+    expect(fixture.queryTable).toBe('profiles');
+  }
+});
+it('visited timeline scopes author, excludes stories/circles and preserves tied-date pagination', async () => {
+  fixture.rows = Array.from({ length: 41 }, (_, index) => ({
+    id: `00000000-0000-4000-8000-${String(100 - index).padStart(12, '0')}`,
+    created_at: '2026-11-26T12:00:00.000Z',
+  }));
+  const page = await (await get(`native/person/posts?id=${personId}`, 'Bearer valid')).json();
+  expect(page.posts).toHaveLength(40);
+  expect(page.nextCursor.post_id).toBe(fixture.rows[39].id);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'author_id', personId]);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'kind', 'post']);
+  expect(fixture.queryCalls).toContainEqual(['is', 'circle_links', null]);
+  expect(fixture.queryCalls).toContainEqual(['limit', 41]);
+  const query = new URLSearchParams({
+    id: personId,
+    before: page.nextCursor.created_at,
+    post_id: page.nextCursor.post_id,
+  });
+  await get(`native/person/posts?${query}`, 'Bearer valid');
+  expect(fixture.queryCalls).toContainEqual([
+    'or',
+    `created_at.lt.${page.nextCursor.created_at},and(created_at.eq.${page.nextCursor.created_at},id.lt.${page.nextCursor.post_id})`,
+  ]);
 });

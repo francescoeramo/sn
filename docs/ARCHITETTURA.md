@@ -130,3 +130,15 @@ Le sezioni 6–9 (digest, collaborazioni, espressività e scoperta) sono impleme
 La prima schermata carica 40 post, 300 commenti recenti, 100 messaggi recenti e 50 notifiche. Sono disponibili API per paginare post e conversazioni; ricerca interroga anche il database. I contatori commenti/like della schermata attuale derivano dai record caricati: prima di una beta con attività intensa vanno sostituiti da aggregazioni RLS sul DB e va completata la navigazione delle conversazioni più vecchie. L’esportazione scorre tutte le pagine, non solo il feed caricato.
 
 La pagina privacy è una bozza operativa. La scelta della regione UE riguarda residenza dei dati, non nazionalità o indipendenza dei fornitori: Vercel e Supabase non rendono l’infrastruttura interamente europea. Nessuna dichiarazione di conformità GDPR/DSA è stata certificata. Contatti, titolare, basi giuridiche, conservazione effettiva, modalità di ricorso e documentazione dei fornitori vanno completati prima di aprire a utenti reali.
+
+## Profili visitati nativi — 26 novembre 2026
+
+`GET /api/native/person?id=UUID` restituisce soltanto id, username, nome,
+biografia e flag privato. `GET /api/native/person/posts` usa l’archivio paginato
+esistente, con target validato, nuova verifica del profilo a ogni pagina e RLS
+sui post/media; il percorso proprio `profile/posts` resta legato al chiamante.
+Entrambe le nuove letture richiedono bearer/MFA e no-store, senza fallback cookie.
+Nessun ampliamento del bootstrap o nuova migrazione. Sul client PersonTimeline
+isola pagina/cursore dal proprio archivio, scarta risposte superate e pulisce
+stato su uscita/background o errore. Foreground e refresh rileggono l’accesso;
+nessuna invalidazione push o scrittura follow è introdotta.

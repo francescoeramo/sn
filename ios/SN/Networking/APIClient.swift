@@ -64,6 +64,22 @@ struct APIClient: APIClientProtocol {
         try await request(path: query("/api/media", name: "path", value: path), method: "GET", token: accessToken, body: nil)
     }
 
+    func person(accessToken: String, id: String) async throws -> PersonProfile {
+        try decode(PersonProfile.self, from: await request(path: query("/api/native/person", name: "id", value: id), method: "GET", token: accessToken, body: nil))
+    }
+
+    func personPosts(accessToken: String, id: String, before: PostCursor?) async throws -> ProfilePostsPage {
+        var components = URLComponents()
+        components.path = "/api/native/person/posts"
+        components.queryItems = [URLQueryItem(name: "id", value: id)]
+        if let before {
+            components.queryItems! += [URLQueryItem(name: "before", value: before.created_at),
+                                       URLQueryItem(name: "post_id", value: before.post_id)]
+        }
+        let path = components.string!.replacingOccurrences(of: "+", with: "%2B")
+        return try decode(ProfilePostsPage.self, from: await request(path: path, method: "GET", token: accessToken, body: nil))
+    }
+
     func ownProfile(accessToken: String) async throws -> FeedProfile {
         try decode(FeedProfile.self, from: await request(path: "/api/native/profile", method: "GET", token: accessToken, body: nil))
     }

@@ -1,5 +1,18 @@
 # Risultati delle verifiche
 
+## 26 novembre 2026 — profili degli autori iOS e ripristino rete
+
+95 XCTest Linux e 224 test server/regole (15 file), lint e typecheck passati.
+PGlite verifica privato, follow pendente/approvato/revocato e blocco per profilo
+e archivio. Regressione errore tardivo dopo logout riprodotta e corretta.
+Build Darwin e installazione USB finale Verifying 100%; build web riuscita al
+secondo tentativo dopo avviso sicurezza dipendenze, senza aggiornamenti.
+45 controlli UI sintetici iPhone passati, tema/testo/avvio normale ripristinati.
+Backend Wi-Fi riavviato su 192.168.1.11; il proprietario conferma il ritorno al
+funzionamento del form. Le prove sintetiche e i limiti sono nel
+[verbale M3.1](evidence/ios-person-profile-2026-11-26.md).
+Nessuna nuova prova VoiceOver, account multipli cloud, pubblicazione o deploy.
+
 ## 24 novembre 2026 — modifica nome e biografia iOS
 
 220 test server/regole, 89 XCTest Linux con shim Combine, typecheck e lint passati.

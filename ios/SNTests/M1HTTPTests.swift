@@ -7,6 +7,23 @@ import FoundationNetworking
 
 @MainActor
 final class M1HTTPTests: XCTestCase {
+    func testVisitedProfileAndTimelineUseBearerAndCompositeCursor() async throws {
+        M1HTTPFixture.control.reset()
+        let client = M1HTTPFixture.client()
+        let id = "00000000-0000-4000-8000-000000000002"
+        let person = try await client.person(accessToken: "m1-fixture", id: id)
+        XCTAssertEqual(person.id, id)
+        XCTAssertTrue(person.is_private)
+        let page = try await client.personPosts(accessToken: "m1-fixture", id: id, before: nil)
+        XCTAssertEqual(page.posts.count, 40)
+        XCTAssertTrue(page.posts.allSatisfy { $0.author_id == id })
+        let cursor = PostCursor(created_at: "2026-11-26T12:00:00+02:00", post_id: page.posts.last!.id)
+        let next = try await client.personPosts(accessToken: "m1-fixture", id: id, before: cursor)
+        XCTAssertEqual(next.posts.count, 40)
+        XCTAssertTrue(M1HTTPFixture.control.requests.last!.contains("%2B02:00"))
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testProfileUsesBearerAndLostResponseIsNotRetried() async throws {
         M1HTTPFixture.control.reset()
         let client = M1HTTPFixture.client()

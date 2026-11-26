@@ -546,6 +546,34 @@ final class AuthCoordinator: ObservableObject {
         return path
     }
 
+    func person(id: String) async throws -> PersonProfile {
+        let requestEpoch = epoch
+        do {
+            let profile = try await read { [api] token in try await api.person(accessToken: token, id: id) }
+            guard profile.id == id else { throw APIError.invalidResponse }
+            connectionRecovered()
+            return profile
+        } catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            if !(error is CancellationError) { handleFeedError(error) }
+            throw error
+        }
+    }
+
+    func personPosts(id: String, before: PostCursor?) async throws -> ProfilePostsPage {
+        let requestEpoch = epoch
+        do {
+            let page = try await read { [api] token in try await api.personPosts(accessToken: token, id: id, before: before) }
+            guard page.posts.allSatisfy({ $0.author_id == id && $0.kind == "post" }) else { throw APIError.invalidResponse }
+            connectionRecovered()
+            return page
+        } catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            if !(error is CancellationError) { handleFeedError(error) }
+            throw error
+        }
+    }
+
     func ownProfile() async throws -> FeedProfile {
         let requestEpoch = epoch
         let generation = feedGeneration

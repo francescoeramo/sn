@@ -154,6 +154,20 @@ export async function GET(request: NextRequest, { params }: Context) {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
     }
+    if (route === 'native/person') {
+      requireBearer(request);
+      const { db } = await identityFrom(request);
+      const target = userId.parse(request.nextUrl.searchParams.get('id'));
+      const profile = checked(
+        await db
+          .from('profiles')
+          .select('id,username,display_name,bio,is_private')
+          .eq('id', target)
+          .maybeSingle(),
+      );
+      if (!profile) throw new ApiError('Profilo non disponibile.', 404);
+      return json(profile);
+    }
     if (route === 'native/profile') {
       requireBearer(request);
       const { db, user } = await identityFrom(request);
@@ -207,8 +221,18 @@ export async function GET(request: NextRequest, { params }: Context) {
           request.nextUrl.searchParams.get('home') === '1',
         ),
       );
-    if (route === 'profile/posts') {
+    if (route === 'profile/posts' || route === 'native/person/posts') {
+      const visiting = route === 'native/person/posts';
+      if (visiting) requireBearer(request);
       const { db, user } = await identityFrom(request);
+      const target = visiting ? userId.parse(request.nextUrl.searchParams.get('id')) : user.id;
+      // Check the profile on every page; blocked/deactivated profiles share a 404.
+      if (visiting) {
+        const profile = checked(
+          await db.from('profiles').select('id').eq('id', target).maybeSingle(),
+        );
+        if (!profile) throw new ApiError('Profilo non disponibile.', 404);
+      }
       const before = request.nextUrl.searchParams.get('before');
       const postId = request.nextUrl.searchParams.get('post_id');
       const cursor =
@@ -218,7 +242,7 @@ export async function GET(request: NextRequest, { params }: Context) {
       let query = db
         .from('posts')
         .select('*, media:post_media(*), circle_links:circle_posts(post_id)')
-        .eq('author_id', user.id)
+        .eq('author_id', target)
         .eq('kind', 'post')
         .is('circle_links', null)
         .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
