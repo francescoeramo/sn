@@ -1,5 +1,17 @@
 # Risultati delle verifiche
 
+## 26 novembre 2026 — relazioni native
+
+237 test server/regole in 16 file, lint/typecheck e build web passati. Prima build
+web fermata dall’avviso sicurezza delle dipendenze, ripetizione riuscita senza
+aggiornamenti. 103 XCTest Linux passati; nuove regressioni per scritture
+concorrenti, esiti persi, logout e ripristino di contenuti dopo revoca.
+Build Darwin riuscita; 62 controlli UI relazioni e 45 di regressione profili
+passati. Impostazioni e app normale ripristinate; nove catture con revisione
+ship. Installer finale senza callback Verifying: non attestato come verificato,
+nuovo codice osservato al runtime. Dettagli, esito dispositivo e limiti nel
+[verbale relazioni](evidence/ios-relationships-2026-11-26.md).
+
 ## 26 novembre 2026 — profili degli autori iOS e ripristino rete
 
 95 XCTest Linux e 224 test server/regole (15 file), lint e typecheck passati.

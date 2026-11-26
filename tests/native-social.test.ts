@@ -568,3 +568,23 @@ it('visited timeline scopes author, excludes stories/circles and preserves tied-
     `created_at.lt.${page.nextCursor.created_at},and(created_at.eq.${page.nextCursor.created_at},id.lt.${page.nextCursor.post_id})`,
   ]);
 });
+
+it('native relationships restrict bearer/MFA, target UUID and action body without cookie/Origin fallback', async () => {
+  for (const path of ['native/relationship', 'native/requests']) {
+    for (const token of ['', 'Bearer invalid']) expect((await get(`${path}?id=${personId}`, token)).status).toBe(401);
+    fixture.mfa = true;
+    expect((await get(`${path}?id=${personId}`, 'Bearer valid')).status).toBe(403);
+    fixture.mfa = false;
+  }
+  expect((await get('native/relationship?id=invalid', 'Bearer valid')).status).toBe(400);
+  expect((await get('native/requests?before=invalid', 'Bearer valid')).status).toBe(400);
+  for (const token of [undefined, 'Bearer invalid']) expect((await post('native/relationship', token, { target_id: personId, action: 'follow' })).status).toBe(401);
+  fixture.mfa = true;
+  expect((await post('native/relationship', 'Bearer valid', { target_id: personId, action: 'follow' })).status).toBe(403);
+  fixture.mfa = false;
+  for (const action of ['profile', 'message', 'toggle']) expect((await post('native/relationship', 'Bearer valid', { target_id: personId, action })).status).toBe(400);
+  expect((await post('native/relationship', 'Bearer valid', { target_id: personId, action: 'follow', follower_id: 'other' })).status).toBe(400);
+  const response = await get(`native/relationship?id=${personId}`, 'Bearer valid');
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+});

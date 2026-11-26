@@ -1,0 +1,484 @@
+{
+  "date": "2026-11-26",
+  "base_revision": "2085ae7",
+  "scope": "Native explicit relationship actions and incoming requests; global block list excluded",
+  "swift_linux_tests": 103,
+  "server_tests": 237,
+  "server_test_files": 16,
+  "typecheck": "passed",
+  "lint": "passed",
+  "darwin_build": "passed",
+  "web_build": "passed on retry after dependency security notice",
+  "installer_verification": "Final transfer100%; no Verifying callback; interrupted with SIGINT, exit0 not treated as verification",
+  "runtime": "New typed navigation and public fixture metadata observed on USB iPhone",
+  "device_ui": {
+    "status": "passed",
+    "scope": "Synthetic visited-profile UI only; no gallery, AX tree or cloud writes",
+    "checks": [
+      {
+        "name": "dark-relationships-private_target_richieste",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_incoming_list",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_target_persona",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_incoming_pending",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_target_accetta",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_accepted",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_target_segui",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_private_pending",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_target_annulla",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_outgoing_removed",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_target_blocca",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_target_blocca",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_blocked",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_maximum_text_control",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_text_restored",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_target_sblocca",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_unblocked_without_restoring_follows",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_current_run",
+        "passed": true
+      },
+      {
+        "name": "dark-relationships-private_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_richieste",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_incoming_list",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_persona",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_incoming_pending",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_accetta",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_accepted",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_segui",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_following_public",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_smetti",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_conferma",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_outgoing_removed",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_blocca",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_blocca",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_blocked",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_maximum_text_control",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_text_restored",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_target_sblocca",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_unblocked_without_restoring_follows",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-public_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_target_richieste",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_incoming_list",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_target_persona",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_incoming_pending",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_target_segui",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_uncertain_blocks_write",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_only_one_write",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_target_rileggi",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_reconciled",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_target_annulla",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_cancelled",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-lost_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_target_richieste",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_incoming_list",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_target_persona",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_incoming_pending",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_target_rifiuta",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_rejected",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_target_back",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_no_phantom_request",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-relationships-reject_no_content_writes",
+        "passed": true
+      }
+    ],
+    "settings_restored": true,
+    "normal_launch_restored": true,
+    "cases": [
+      "relationships-private",
+      "relationships-public",
+      "relationships-lost",
+      "relationships-reject"
+    ]
+  },
+  "manual_limits": [
+    "No real multi-account cloud proof",
+    "No new manual VoiceOver on these controls",
+    "Global blocked-account management pending"
+  ],
+  "cloud_changes": false,
+  "real_relationship_writes_by_agent": false,
+  "profile_ui_regression": {
+    "status": "passed",
+    "scope": "Synthetic visited-profile UI only; no gallery, AX tree or cloud writes",
+    "checks": [
+      {
+        "name": "dark-person_target_collaudo",
+        "passed": true
+      },
+      {
+        "name": "dark-person_metadata",
+        "passed": true
+      },
+      {
+        "name": "dark-person_private_label",
+        "passed": true
+      },
+      {
+        "name": "dark-person_first_page",
+        "passed": true
+      },
+      {
+        "name": "dark-person_target_carica",
+        "passed": true
+      },
+      {
+        "name": "dark-person_next_page",
+        "passed": true
+      },
+      {
+        "name": "dark-person_maximum_text_applied",
+        "passed": true
+      },
+      {
+        "name": "dark-person_text_restored",
+        "passed": true
+      },
+      {
+        "name": "dark-person_target_sn",
+        "passed": true
+      },
+      {
+        "name": "dark-person_back_to_feed",
+        "passed": true
+      },
+      {
+        "name": "dark-person_current_run",
+        "passed": true
+      },
+      {
+        "name": "dark-person_visited_api_used",
+        "passed": true
+      },
+      {
+        "name": "dark-person_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-person_target_collaudo",
+        "passed": true
+      },
+      {
+        "name": "light-person_metadata",
+        "passed": true
+      },
+      {
+        "name": "light-person_private_label",
+        "passed": true
+      },
+      {
+        "name": "light-person_first_page",
+        "passed": true
+      },
+      {
+        "name": "light-person_target_carica",
+        "passed": true
+      },
+      {
+        "name": "light-person_next_page",
+        "passed": true
+      },
+      {
+        "name": "light-person_maximum_text_applied",
+        "passed": true
+      },
+      {
+        "name": "light-person_text_restored",
+        "passed": true
+      },
+      {
+        "name": "light-person_target_sn",
+        "passed": true
+      },
+      {
+        "name": "light-person_back_to_feed",
+        "passed": true
+      },
+      {
+        "name": "light-person_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-person_visited_api_used",
+        "passed": true
+      },
+      {
+        "name": "light-person_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_target_collaudo",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_metadata",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_private_label",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_empty_state",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_target_sn",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_back_to_feed",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_visited_api_used",
+        "passed": true
+      },
+      {
+        "name": "light-person-empty_no_content_writes",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_target_collaudo",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_error_recovery",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_no_old_posts",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_target_riprova",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_retry_remains_safe",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_target_sn",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_back_to_feed",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_visited_api_used",
+        "passed": true
+      },
+      {
+        "name": "light-person-denied_no_content_writes",
+        "passed": true
+      }
+    ],
+    "settings_restored": true,
+    "normal_launch_restored": true,
+    "cases": [
+      "person",
+      "person",
+      "person-empty",
+      "person-denied"
+    ]
+  },
+  "visual_review": {
+    "disposition": "ship",
+    "scope": "Nine current iPhone captures and native extension source",
+    "material_fixes": 0,
+    "note": "Initial attempt hit service usage limit; retry completed successfully"
+  },
+  "design_comparison": "Incumbent semantic native system preserved; no new DESIGN.md or sidecar"
+}

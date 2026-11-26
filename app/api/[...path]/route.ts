@@ -1,3 +1,4 @@
+import { nativeRelationship, changeNativeRelationship, nativeFollowRequests, relationshipInput } from '@/lib/server/native-relationships';
 import { nativeStoriesPage, nativeStoryFor, nativeStoryViewers } from '@/lib/server/native-stories';
 import { nativeFeedSnapshot } from '@/lib/server/native-feed';
 import { syncChat } from '@/lib/server/chat';
@@ -153,6 +154,19 @@ export async function GET(request: NextRequest, { params }: Context) {
     if (route === 'auth/sessions') {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
+    }
+    if (route === 'native/relationship') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const target = userId.parse(request.nextUrl.searchParams.get('id'));
+      return json(await nativeRelationship(subject, target));
+    }
+    if (route === 'native/requests') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const raw = request.nextUrl.searchParams.get('before');
+      const before = raw === null ? undefined : userId.parse(raw);
+      return json(await nativeFollowRequests(subject, before));
     }
     if (route === 'native/person') {
       requireBearer(request);
@@ -414,10 +428,14 @@ export async function POST(request: NextRequest, { params }: Context) {
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
     const nativeWrite =
-      route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
+      route === 'native/relationship' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/relationship') {
+      const value = relationshipInput.parse(await body(request));
+      return json(await changeNativeRelationship(nativeIdentity!, value));
+    }
     if (route === 'native/profile') {
       const value = profileTextInput.strict().parse(await body(request));
       const { db, user } = nativeIdentity!;

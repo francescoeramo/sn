@@ -2,6 +2,13 @@ import Foundation
 @testable import SN
 
 actor MockAPI: APIClientProtocol {
+    var relationshipResult: Result<Relationship, APIError> = .success(Relationship(target_id: "friend", is_self: false, blocked: false, outgoing: .none, incoming: .none))
+    func setRelationshipResult(_ result: Result<Relationship, APIError>) { relationshipResult = result }
+    func relationship(accessToken: String, id: String) async throws -> Relationship { try relationshipResult.get() }
+    func changeRelationship(accessToken: String, change: RelationshipChange) async throws {
+        try await publish(accessToken: accessToken, post: NewPost(body: change.action.rawValue, alt: ""))
+    }
+    func followRequests(accessToken: String, before: String?) async throws -> FollowRequestsPage { FollowRequestsPage(requests: [], nextCursor: nil) }
     func person(accessToken: String, id: String) async throws -> PersonProfile {
         PersonProfile(id: id, username: "fixture", display_name: "Fixture", bio: "", is_private: true)
     }

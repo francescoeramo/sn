@@ -7,12 +7,14 @@ import FoundationNetworking
 /// Opt-in test transport. Reserved .invalid host; no cloud, real tokens or real posts.
 final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
     static let userId = "00000000-0000-4000-8000-000000000001"
+    static let peerId = "00000000-0000-4000-8000-000000000002"
     static let timestamp = "2026-10-24T09:00:00.123456+00:00"
     static let control = Control()
 
     @MainActor
     static func coordinator(screen: String? = nil) -> AuthCoordinator {
         control.reset()
+        control.setRelationshipMode(screen?.hasPrefix("relationships") == true ? screen! : "")
         control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
         control.setStoriesFixture(screen == "stories" || screen == "story-compose" || (screen?.hasPrefix("video") ?? false))
@@ -48,6 +50,34 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
 
     final class Control: @unchecked Sendable {
         private let lock = NSLock()
+        private var relationshipModeValue = ""
+        private var outgoing = "none"
+        private var incoming = "pending"
+        private var blocked = false
+        private var lostConsumed = false
+        func setRelationshipMode(_ mode: String) { lock.withLock { relationshipModeValue = mode } }
+        var relationshipMode: String { lock.withLock { relationshipModeValue } }
+        func relationship(id: String) -> [String: Any] {
+            lock.withLock { ["target_id": id, "is_self": id == M1HTTPFixture.userId, "blocked": blocked,
+                             "outgoing": outgoing, "incoming": relationshipModeValue.isEmpty ? "none" : incoming] }
+        }
+        func applyRelationship(_ action: RelationshipAction) -> Bool {
+            lock.withLock {
+                switch action {
+                case .follow: outgoing = relationshipModeValue.contains("public") ? "accepted" : "pending"
+                case .unfollow: outgoing = "none"
+                case .accept: incoming = "accepted"
+                case .reject: incoming = "none"
+                case .block: blocked = true; outgoing = "none"; incoming = "none"
+                case .unblock: blocked = false
+                }
+                if relationshipModeValue == "relationships-lost" && action == .follow && !lostConsumed {
+                    lostConsumed = true
+                    return true
+                }
+                return false
+            }
+        }
         private var personModeValue = ""
         func setPersonMode(_ value: String) { lock.withLock { personModeValue = value } }
         var personMode: String { lock.withLock { personModeValue } }
@@ -68,7 +98,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -120,6 +150,21 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
     }
 
+    private static func requestBody(_ request: URLRequest) throws -> Data {
+        if let bytes = request.httpBody { return bytes }
+        guard let stream = request.httpBodyStream else { throw URLError(.badServerResponse) }
+        stream.open()
+        defer { stream.close() }
+        var data = Data(), buffer = [UInt8](repeating: 0, count: 1024)
+        while stream.hasBytesAvailable {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            guard count >= 0, data.count + count <= 24_000 else { throw URLError(.badServerResponse) }
+            if count == 0 { break }
+            data.append(contentsOf: buffer.prefix(count))
+        }
+        return data
+    }
+
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "sn-m1.invalid" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
@@ -158,12 +203,25 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     payload["mfa_required"] = true
                     payload["factor_id"] = "fixture-factor"
                 }
+            } else if url.path == "/api/native/relationship" {
+                if request.httpMethod == "POST" {
+                    let change = try JSONDecoder().decode(RelationshipChange.self, from: Self.requestBody(request))
+                    if Self.control.applyRelationship(change.action) { throw URLError(.networkConnectionLost) }
+                    payload = ["ok": true]
+                } else { payload = Self.control.relationship(id: params["id"] ?? Self.userId) }
+            } else if url.path == "/api/native/requests" {
+                let state = Self.control.relationship(id: Self.peerId)
+                let pending = !Self.control.relationshipMode.isEmpty && state["incoming"] as? String == "pending"
+                payload = ["requests": pending ? [["follower_id": Self.peerId,
+                    "profile": ["id": Self.peerId, "username": "persona", "display_name": "Persona sintetica", "bio": "Biografia sintetica locale"]]] : [], "nextCursor": NSNull()]
             } else if url.path == "/api/native/person" {
-                payload = ["id": params["id"] ?? Self.userId, "username": "persona", "display_name": "Persona sintetica", "bio": "Biografia sintetica locale", "is_private": true]
+                payload = ["id": params["id"] ?? Self.userId, "username": "persona", "display_name": "Persona sintetica", "bio": "Biografia sintetica locale", "is_private": !Self.control.relationshipMode.contains("public")]
             } else if url.path == "/api/native/person/posts" {
                 let personRows = Self.control.personMode.isEmpty ? rows : rows.filter { ($0["id"] as! String) <= "00000000-0000-4000-8000-000000000003" }
                 let count = Self.control.personMode.isEmpty ? 40 : 2
-                let selected = Self.control.personMode == "person-empty" ? [] : Array(personRows.prefix(count))
+                let relationship = Self.control.relationship(id: params["id"] ?? Self.userId)
+                let privateHidden = !Self.control.relationshipMode.isEmpty && relationship["outgoing"] as? String != "accepted"
+                let selected = Self.control.personMode == "person-empty" || privateHidden ? [] : Array(personRows.prefix(count))
                 let items = selected.map { row in
                     var copy = row
                     copy["author_id"] = params["id"] ?? Self.userId

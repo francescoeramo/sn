@@ -142,3 +142,18 @@ Nessun ampliamento del bootstrap o nuova migrazione. Sul client PersonTimeline
 isola pagina/cursore dal proprio archivio, scarta risposte superate e pulisce
 stato su uscita/background o errore. Foreground e refresh rileggono l’accesso;
 nessuna invalidazione push o scrittura follow è introdotta.
+
+## Relazioni native — 26 novembre 2026
+
+`GET/POST /api/native/relationship` e `GET /api/native/requests` usano
+native-relationships.ts, identità bearer/MFA e il database RLS del chiamante.
+Sei azioni esplicite (follow/unfollow/accept/reject/block/unblock), payload senza
+actor e senza toggle. Le richieste sono solo quelle pendenti dirette al chiamante,
+con profili visibili e finestra 40+1 per UUID. Il blocco proprio è rileggibile
+senza metadati del profilo nascosto. Nessuna migrazione o client amministrativo.
+
+Su iOS le scritture sono single-flight per target e non sono ritentate. Esito
+perso: controlli bloccati fino a una lettura riuscita. Revoca e blocco invalidano
+snapshot/media privati; diniego locale e generazioni proteggono dalle risposte
+concorrenziali precedenti. Il percorso tipizzato nel tab Profilo mantiene aperto
+il dettaglio anche se una mutazione rimuove la richiesta da cui è stato aperto.

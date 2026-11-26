@@ -45,14 +45,31 @@ async def run(args):
             async with ConfigurationService(rsd) as config, touch_session(rsd) as hid:
                 original_style = await config.get_user_interface_style()
                 try:
-                    for appearance, mode in [('dark', 'person'), ('light', 'person'),
-                                             ('light', 'person-empty'), ('light', 'person-denied')]:
+                    cases = ([('dark', 'relationships-private'), ('light', 'relationships-public'),
+                              ('light', 'relationships-lost'), ('light', 'relationships-reject')]
+                             if args.relationships else [('dark', 'person'), ('light', 'person'),
+                                                        ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.case:
+                        selected = set(args.case)
+                        if selected - {mode for _, mode in cases}:
+                            raise ValueError('Selected case does not belong to this suite.')
+                        cases = [(appearance, mode) for appearance, mode in cases if mode in selected]
+                    report['cases'] = [mode for _, mode in cases]
+                    for appearance, mode in cases:
                         prefix = appearance + '-' + mode
                         await config.set_user_interface_style(appearance)
                         run_id = str(uuid.uuid4())
-                        async with AppServiceService(rsd) as service:
-                            await service.launch_application(bundle, environment={
-                                'SN_M1_UI_FIXTURE': '1', 'SN_M1_FIXTURE_SCREEN': mode, 'SN_M2_UI_RUN_ID': run_id})
+                        environment = {'SN_M1_UI_FIXTURE': '1', 'SN_M1_FIXTURE_SCREEN': mode, 'SN_M2_UI_RUN_ID': run_id}
+                        for attempt in range(2):
+                            try:
+                                async with AppServiceService(rsd) as service:
+                                    await asyncio.wait_for(service.launch_application(bundle, environment=environment), 30)
+                                break
+                            except Exception as error:
+                                # Retry only a local launch race, never an HTTP mutation.
+                                if attempt or 'code 10002' not in str(error):
+                                    raise
+                                await asyncio.sleep(1)
 
                         async def snapshot(name):
                             for _ in range(10):
@@ -77,12 +94,13 @@ async def run(args):
                             report['marker_signals'] = {token: token in signal for token in ['collaudo', 'dati', 'locali', 'persona', '085']}
                             raise ValueError('Fixture portrait marker missing; screenshot discarded, no touches.')
 
-                        async def tap_word(word, below_banner=False):
+                        async def tap_word(word, below_banner=False, last=False):
                             _, words, width, height = await snapshot('before-' + word)
-                            matches = [w for w in words if w['text'].strip().lower() == word
+                            aliases = {'segui': {'segui', 'segqui'}}.get(word, {word})
+                            matches = [w for w in words if w['text'].strip().lower() in aliases
                                        and (not below_banner or int(w['top']) > height * .17)]
                             check(prefix + '_target_' + word, bool(matches))
-                            target = min(matches, key=lambda w: int(w['top']))
+                            target = (max if last else min)(matches, key=lambda w: int(w['top']))
                             x = round((int(target['left']) + int(target['width']) / 2) * 65535 / width)
                             y = round((int(target['top']) + int(target['height']) / 2) * 65535 / height)
                             await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
@@ -91,6 +109,77 @@ async def run(args):
                             await asyncio.sleep(.5)
 
                         await snapshot('feed')
+                        if args.relationships:
+                            await snapshot('before-profile-tab')
+                            # Right tab in the observed two-tab portrait fixture; no OCR of low-contrast system labels.
+                            await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, 49151, 61000)
+                            await asyncio.sleep(.05)
+                            await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, 49151, 61000)
+                            await asyncio.sleep(.5)
+                            await tap_word('richieste')
+                            text, _, _, _ = await snapshot('requests')
+                            check(prefix + '_incoming_list', 'persona sintetica' in text)
+                            await tap_word('persona')
+                            text, _, _, _ = await snapshot('opened')
+                            check(prefix + '_incoming_pending', 'ha chiesto di seguirti' in text)
+                            if mode == 'relationships-reject':
+                                await tap_word('rifiuta')
+                                text, _, _, _ = await snapshot('rejected')
+                                check(prefix + '_rejected', 'ha chiesto di seguirti' not in text)
+                                await tap_word('back')
+                                text, _, _, _ = await snapshot('requests-empty')
+                                check(prefix + '_no_phantom_request', 'non hai richieste' in text)
+                            elif mode == 'relationships-lost':
+                                await tap_word('segui')
+                                text, _, _, _ = await snapshot('uncertain')
+                                check(prefix + '_uncertain_blocks_write', 'rileggi relazione' in text and 'potrebbe essere riuscita' in text)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                check(prefix + '_only_one_write', network['requests'].count('/api/native/relationship') == 1)
+                                await tap_word('rileggi', last=True)
+                                text, _, _, _ = await snapshot('reconciled')
+                                check(prefix + '_reconciled', 'richiesta inviata' in text and 'potrebbe essere riuscita' not in text)
+                                await tap_word('annulla')
+                                text, _, _, _ = await snapshot('cancelled')
+                                check(prefix + '_cancelled', 'richiesta inviata' not in text)
+                            else:
+                                await tap_word('accetta')
+                                text, _, _, _ = await snapshot('accepted')
+                                check(prefix + '_accepted', re.search(r'\bti\s*segue\b', text) and 'ha chiesto di seguirti' not in text)
+                                await tap_word('segui')
+                                text, _, _, _ = await snapshot('following')
+                                if mode == 'relationships-public':
+                                    check(prefix + '_following_public', 'smetti di seguire' in text)
+                                    await tap_word('smetti')
+                                    await snapshot('unfollow-confirmation')
+                                    await tap_word('conferma')
+                                else:
+                                    check(prefix + '_private_pending', 'richiesta inviata' in text)
+                                    await tap_word('annulla')
+                                text, _, _, _ = await snapshot('unfollowed')
+                                check(prefix + '_outgoing_removed', 'richiesta inviata' not in text and 'smetti di seguire' not in text)
+                                await tap_word('blocca')
+                                await snapshot('block-confirmation')
+                                await tap_word('blocca', last=True)
+                                text, _, _, _ = await snapshot('blocked')
+                                check(prefix + '_blocked', 'hai bloccato questo profilo' in text and 'biografia sintetica' not in text)
+                                async with AccessibilityAudit(rsd) as ax:
+                                    original_size = next(s.value for s in await ax.settings() if s.key == 'DYNAMIC_TYPE')
+                                    try:
+                                        await set_dynamic_type(ax, 1.0)
+                                        text, _, _, _ = await snapshot('blocked-maximum-text')
+                                        check(prefix + '_maximum_text_control', 'sblocca' in text)
+                                    finally:
+                                        await set_dynamic_type(ax, original_size)
+                                        check(prefix + '_text_restored', True)
+                                await tap_word('sblocca')
+                                text, _, _, _ = await snapshot('unblocked')
+                                check(prefix + '_unblocked_without_restoring_follows', 'hai bloccato' not in text and not re.search(r'\bti\s*segue\b', text) and 'smetti di seguire' not in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_no_content_writes', not any(p.startswith('/api/native/post') or p.startswith('/api/native/upload') for p in network['requests']))
+                            continue
                         await tap_word('collaudo', below_banner=True)
                         text, _, _, _ = await snapshot('opened')
                         if mode == 'person-denied':
@@ -155,5 +244,7 @@ async def run(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
+    parser.add_argument('--relationships', action='store_true', help='Exercise synthetic follow/request/block flows instead of read-only profiles')
     parser.add_argument('--output', type=Path, default=Path('.impeccable/review/person-profile'))
     asyncio.run(run(parser.parse_args()))

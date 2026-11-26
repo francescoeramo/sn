@@ -108,12 +108,13 @@ final class AuthCoordinator: ObservableObject {
     private var mediaRevisions: [String: Int] = [:]
     private var imageTasks: [String: Task<Data, Error>] = [:]
     private var followedIds: Set<String> = []
+    private var relationshipDeniedIds: Set<String> = []
     private var currentUserId: String?
     private var circlePostIds: Set<String> = []
 
     var regularPosts: [FeedPost] { feed.filter { $0.kind == "post" && !circlePostIds.contains($0.id) && ($0.circle_links?.isEmpty ?? true) } }
 
-    var homePosts: [FeedPost] { regularPosts.filter { $0.author_id == currentUserId || followedIds.contains($0.author_id) } }
+    var homePosts: [FeedPost] { regularPosts.filter { !relationshipDeniedIds.contains($0.author_id) && ($0.author_id == currentUserId || followedIds.contains($0.author_id)) } }
 
     private let api: APIClientProtocol
     private let store: TokenStore
@@ -298,7 +299,7 @@ final class AuthCoordinator: ObservableObject {
             currentUserId = bootstrap.userId
             followedIds = Set(bootstrap.follows.filter { $0.follower_id == bootstrap.userId && $0.accepted }.map(\.following_id))
             circlePostIds = Set(bootstrap.circlePosts.map(\.post_id))
-            feed = bootstrap.posts
+            feed = bootstrap.posts.filter { !relationshipDeniedIds.contains($0.author_id) }
             profiles = bootstrap.profiles
             nextCursor = bootstrap.nextCursor
             nextPostId = bootstrap.nextPostId ?? bootstrap.posts.last?.id
@@ -349,7 +350,7 @@ final class AuthCoordinator: ObservableObject {
                 return
             }
             var known = Set(feed.map(\.id))
-            feed.append(contentsOf: page.posts.filter { known.insert($0.id).inserted })
+            feed.append(contentsOf: page.posts.filter { !relationshipDeniedIds.contains($0.author_id) && known.insert($0.id).inserted })
             nextCursor = page.nextCursor
             nextPostId = page.nextPostId ?? page.posts.last?.id
             connectionRecovered()
@@ -454,7 +455,7 @@ final class AuthCoordinator: ObservableObject {
             }
             var known = replacing ? Set<String>() : Set(stories.map(\.id))
             let now = Date()
-            let additions = page.stories.filter { $0.isActive(at: now) && known.insert($0.id).inserted }
+            let additions = page.stories.filter { !relationshipDeniedIds.contains($0.author_id) && $0.isActive(at: now) && known.insert($0.id).inserted }
             stories = replacing ? additions : stories.filter { $0.isActive(at: now) } + additions
             storiesCursor = page.nextCursor
             storiesHaveLoaded = true
@@ -546,10 +547,89 @@ final class AuthCoordinator: ObservableObject {
         return path
     }
 
-    func person(id: String) async throws -> PersonProfile {
+    func relationship(id: String) async throws -> Relationship {
         let requestEpoch = epoch
         do {
+            let result = try await read { [api] token in try await api.relationship(accessToken: token, id: id) }
+            guard result.target_id == id else { throw APIError.invalidResponse }
+            if !changingRelationships.contains(id), relationshipDeniedIds.remove(id) != nil {
+                invalidateRelationshipContent(id: id)
+                await probe()
+                guard requestEpoch == epoch else { throw CancellationError() }
+            }
+            connectionRecovered()
+            return result
+        } catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            if !(error is CancellationError) { handleFeedError(error) }
+            throw error
+        }
+    }
+
+    func followRequests(before: String?) async throws -> FollowRequestsPage {
+        let requestEpoch = epoch
+        do {
+            let page = try await read { [api] token in try await api.followRequests(accessToken: token, before: before) }
+            guard page.requests.allSatisfy({ $0.follower_id == $0.profile.id }) else { throw APIError.invalidResponse }
+            connectionRecovered()
+            return page
+        } catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            if !(error is CancellationError) { handleFeedError(error) }
+            throw error
+        }
+    }
+
+    private var changingRelationships: Set<String> = []
+    func changeRelationship(id: String, action: RelationshipAction) async throws {
+        guard id != currentUserId, !changingRelationships.contains(id) else {
+            throw APIError.server(status: 409, message: "Attendi il completamento della relazione.", code: nil)
+        }
+        let requestEpoch = epoch
+        changingRelationships.insert(id)
+        defer { if requestEpoch == epoch { changingRelationships.remove(id) } }
+        // Revoking access removes local snapshots before any network result can be ambiguous.
+        if action == .unfollow || action == .block {
+            relationshipDeniedIds.insert(id)
+            invalidateRelationshipContent(id: id)
+        }
+        do {
+            try await write { [api] token in
+                try await api.changeRelationship(accessToken: token, change: RelationshipChange(target_id: id, action: action))
+            }
+            relationshipDeniedIds.remove(id)
+            invalidateRelationshipContent(id: id)
+            if isProbing || isLoadingMore { feedRefreshPending = true }
+            else { await probe() }
+            guard requestEpoch == epoch else { throw CancellationError() }
+        } catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            invalidateRelationshipContent(id: id)
+            throw error
+        }
+    }
+
+    private func invalidateRelationshipContent(id: String) {
+        feedGeneration += 1
+        storiesGeneration += 1
+        followedIds.remove(id)
+        feed.removeAll { $0.author_id == id }
+        for story in stories.filter({ $0.author_id == id }) { invalidateStory(story) }
+        stories.removeAll { $0.author_id == id }
+        // Shared media are private RAM only; deny late in-flight cache writes too.
+        for path in Set(mediaRevisions.keys).union(imageTasks.keys) { mediaRevisions[path, default: 0] += 1 }
+        imageTasks.values.forEach { $0.cancel() }
+        imageTasks.removeAll()
+        imageCache.removeAllObjects()
+    }
+
+    func person(id: String) async throws -> PersonProfile {
+        let requestEpoch = epoch
+        let generation = feedGeneration
+        guard !relationshipDeniedIds.contains(id) else { throw CancellationError() }
+        do {
             let profile = try await read { [api] token in try await api.person(accessToken: token, id: id) }
+            guard generation == feedGeneration, !relationshipDeniedIds.contains(id) else { throw CancellationError() }
             guard profile.id == id else { throw APIError.invalidResponse }
             connectionRecovered()
             return profile
@@ -562,8 +642,11 @@ final class AuthCoordinator: ObservableObject {
 
     func personPosts(id: String, before: PostCursor?) async throws -> ProfilePostsPage {
         let requestEpoch = epoch
+        let generation = feedGeneration
+        guard !relationshipDeniedIds.contains(id) else { throw CancellationError() }
         do {
             let page = try await read { [api] token in try await api.personPosts(accessToken: token, id: id, before: before) }
+            guard generation == feedGeneration, !relationshipDeniedIds.contains(id) else { throw CancellationError() }
             guard page.posts.allSatisfy({ $0.author_id == id && $0.kind == "post" }) else { throw APIError.invalidResponse }
             connectionRecovered()
             return page
@@ -702,8 +785,10 @@ final class AuthCoordinator: ObservableObject {
         feed = []
         circlePostIds = []
         followedIds = []
+        relationshipDeniedIds = []
         currentUserId = nil
         savingProfile = false
+        changingRelationships = []
         profiles = []
         nextCursor = nil
         nextPostId = nil

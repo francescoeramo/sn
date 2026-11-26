@@ -1,5 +1,34 @@
 # Riprendere SN — istruzioni per sessioni e modelli futuri
 
+## Relazioni native — 26 novembre 2026
+
+Implementati comandi espliciti Segui, Annulla richiesta/Smetti di seguire,
+Accetta/Rifiuta e Blocca/Sblocca nel dettaglio del profilo. Richieste ricevute
+accessibili dal proprio Profilo, elenco finito a pagine 40+1 ordinate per UUID
+(la tabella esistente non ha timestamp). Lo sblocco nel dettaglio non ripristina
+le relazioni cancellate; la gestione globale dei profili bloccati resta successiva.
+
+API GET/POST native/relationship e GET native/requests: bearer/MFA/RLS,
+allowlist stretta e ID del chiamante derivato dalla sessione. Nessun toggle,
+nessun ampliamento di /api/action, nuova migrazione o operazione cloud.
+Scrittura una sola volta, lock per profilo, rilettura dopo esito perso.
+Rifiuto/annullamento agiscono solo sulla direzione e sullo stato appropriati.
+
+Contenuti locali e cache RAM eliminati alla revoca; refresh concorrenti e pagine
+precedenti al blocco non possono ripristinare i dati. Nuove regressioni riprodotte
+prima del fix e poi passate. 103 XCTest Linux e 237 test server/regole, lint,
+typecheck e build web/Darwin passati. 62 controlli UI sintetici iPhone passati,
+più 45 di regressione profili, con impostazioni e avvio normale ripristinati.
+Revisione nativa separata ship, nessuna correzione materiale. Verifica finale installer non
+attestata (trasferimento concluso, callback assente); nuovo codice osservato al runtime.
+UI/runtime e limiti nel
+[verbale relazioni](evidence/ios-relationships-2026-11-26.md).
+VoiceOver del precedente incremento confermato; nessun nuovo ascolto manuale
+sui controlli di relazione o test multi-account cloud attestato. Quota residua
+non osservabile. Nessun deploy pubblico o invio reale di follow dall’agente.
+Prossimo singolo incremento: contratto della gestione globale dei blocchi senza
+bypass RLS, poi M3.2 dettaglio post/commenti. Non dichiarare chiusa la parità iOS.
+
 ## Profili degli autori e ripristino rete — 26 novembre 2026
 
 Risolto «Connessione assente»: servizio locale inattivo e indirizzo della build

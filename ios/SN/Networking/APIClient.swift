@@ -64,6 +64,19 @@ struct APIClient: APIClientProtocol {
         try await request(path: query("/api/media", name: "path", value: path), method: "GET", token: accessToken, body: nil)
     }
 
+    func relationship(accessToken: String, id: String) async throws -> Relationship {
+        try decode(Relationship.self, from: await request(path: query("/api/native/relationship", name: "id", value: id), method: "GET", token: accessToken, body: nil))
+    }
+    func changeRelationship(accessToken: String, change: RelationshipChange) async throws {
+        let data = try await request(path: "/api/native/relationship", method: "POST", token: accessToken, body: encoder.encode(change))
+        struct Receipt: Decodable { let ok: Bool }
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+    func followRequests(accessToken: String, before: String?) async throws -> FollowRequestsPage {
+        let path = before.map { query("/api/native/requests", name: "before", value: $0) } ?? "/api/native/requests"
+        return try decode(FollowRequestsPage.self, from: await request(path: path, method: "GET", token: accessToken, body: nil))
+    }
+
     func person(accessToken: String, id: String) async throws -> PersonProfile {
         try decode(PersonProfile.self, from: await request(path: query("/api/native/person", name: "id", value: id), method: "GET", token: accessToken, body: nil))
     }

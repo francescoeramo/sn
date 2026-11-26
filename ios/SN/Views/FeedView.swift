@@ -7,16 +7,20 @@ private enum ComposerPresentation: String, Identifiable {
     var id: String { rawValue }
 }
 
+enum ProfileRoute: Hashable { case requests, person(String) }
+
 struct FeedView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     let me: Me?
+    @State private var feedPath: [String] = []
+    @State private var profilePath: [ProfileRoute] = []
     @State private var editingProfile = false
     @State private var composing: ComposerPresentation?
     @State private var storySelection: StorySelection?
 
     var body: some View {
         TabView {
-            NavigationStack {
+            NavigationStack(path: $feedPath) {
                 List {
                     if coordinator.sessionStorageNeedsRetry {
                         Section { SessionStorageNotice() }
@@ -59,6 +63,7 @@ struct FeedView: View {
                     await coordinator.probe()
                     await coordinator.loadStories(refresh: true)
                 }
+                .navigationDestination(for: String.self) { PersonProfileView(id: $0) }
                 .navigationTitle("SN")
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
@@ -68,7 +73,7 @@ struct FeedView: View {
                 .sheet(item: $composing) { ComposePostView(isStory: $0 == .story) }
             }
             .tabItem { Label("Feed", systemImage: "house") }
-            NavigationStack {
+            NavigationStack(path: $profilePath) {
                 List {
                     if coordinator.sessionStorageNeedsRetry {
                         Section { SessionStorageNotice() }
@@ -79,6 +84,9 @@ struct FeedView: View {
                         if let bio = coordinator.profiles.first(where: { $0.id == me?.id })?.bio, !bio.isEmpty {
                             Text(bio)
                         }
+                    }
+                    Section {
+                        NavigationLink("Richieste di follow", value: ProfileRoute.requests)
                     }
                     Section {
                         if let message = coordinator.profileError {
@@ -119,6 +127,12 @@ struct FeedView: View {
                 .task(id: "\(coordinator.profileGeneration)-\(coordinator.connectionGeneration)") {
                     await coordinator.loadProfile(refresh: true)
                 }
+                .navigationDestination(for: ProfileRoute.self) { route in
+                    switch route {
+                    case .requests: FollowRequestsView()
+                    case .person(let id): PersonProfileView(id: id)
+                    }
+                }
                 .navigationTitle("Profilo")
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
@@ -143,9 +157,7 @@ struct PostRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let author {
-                NavigationLink {
-                    PersonProfileView(id: author.id)
-                } label: {
+                NavigationLink(value: author.id) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(author.display_name.isEmpty ? author.username : author.display_name).font(.headline)
                         Text("@\(author.username)").font(.subheadline)

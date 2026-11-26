@@ -2662,4 +2662,41 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
     expect(await metadata()).toHaveLength(0);
     expect(await archive()).toHaveLength(0);
   });
+  it('explicit relationship writes preserve ownership, idempotency and immediate block revocation', async () => {
+    const owner = '00000000-0000-4000-8000-000000000013';
+    const reader = '00000000-0000-4000-8000-000000000014';
+    const outsider = '00000000-0000-4000-8000-000000000015';
+    for (const [id, name] of [[owner, 'relowner'], [reader, 'relreader'], [outsider, 'reloutsider']]) {
+      const email = `${name}@example.test`, token = `invite-relationship-${name}`;
+      await invite(email, token); await signup(id, email, name, token);
+    }
+    const follow = () => asUser(reader, 'insert into public.follows(follower_id,following_id) values($1,$2) on conflict(follower_id,following_id) do nothing', [reader, owner]);
+    await follow(); await follow();
+    const pair = () => asUser<{ accepted: boolean }>(reader, 'select accepted from public.follows where follower_id=$1 and following_id=$2', [reader, owner]);
+    expect(await pair()).toEqual([{ accepted: false }]);
+    expect(await asUser(outsider, 'select * from public.follows where following_id=$1', [owner])).toHaveLength(0);
+    await asUser(outsider, 'update public.follows set accepted=true where follower_id=$1 and following_id=$2', [reader, owner]);
+    expect(await pair()).toEqual([{ accepted: false }]);
+    await asUser(owner, 'update public.follows set accepted=true where follower_id=$1 and following_id=$2 and accepted=false', [reader, owner]);
+    await follow();
+    expect(await pair()).toEqual([{ accepted: true }]);
+    await asUser(owner, 'delete from public.follows where follower_id=$1 and following_id=$2 and accepted=false', [reader, owner]);
+    expect(await pair()).toEqual([{ accepted: true }]);
+    await asUser(owner, "insert into public.posts(author_id,body,kind) values($1,'Relazione privata','post')", [owner]);
+    expect(await asUser(reader, 'select id from public.posts where author_id=$1', [owner])).toHaveLength(1);
+    await asUser(owner, 'insert into public.follows(follower_id,following_id) values($1,$2)', [owner, reader]);
+    const block = () => asUser(reader, 'insert into public.blocks(blocker_id,blocked_id) values($1,$2) on conflict(blocker_id,blocked_id) do nothing', [reader, owner]);
+    await block(); await block();
+    expect(await pair()).toHaveLength(0);
+    expect(await asUser(owner, 'select * from public.follows where follower_id=$1', [owner])).toHaveLength(0);
+    expect(await asUser(reader, 'select id from public.posts where author_id=$1', [owner])).toHaveLength(0);
+    expect(await asUser(reader, 'select id from public.profiles where id=$1', [owner])).toHaveLength(0);
+    expect(await asUser(reader, 'select blocked_id from public.blocks where blocker_id=$1', [reader])).toHaveLength(1);
+    expect(await asUser(outsider, 'select * from public.blocks where blocker_id=$1', [reader])).toHaveLength(0);
+    await asUser(reader, 'delete from public.blocks where blocker_id=$1 and blocked_id=$2', [reader, owner]);
+    expect(await pair()).toHaveLength(0);
+    expect(await asUser(reader, 'select id from public.profiles where id=$1', [owner])).toHaveLength(1);
+    expect(await asUser(reader, 'select id from public.posts where author_id=$1', [owner])).toHaveLength(0);
+  });
+
 });
