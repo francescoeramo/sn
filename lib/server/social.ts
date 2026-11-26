@@ -755,26 +755,41 @@ export async function mutate(
             .select('id,activity_key')
             .single(),
         );
-        if (v.media?.length)
-          checked(
-            await db.from('post_media').insert(
-              v.media.map((item, position) => ({
-                post_id: post.id,
-                owner_id: user.id,
-                media_path: item.media_path,
-                media_type: item.media_type ?? null,
-                alt: item.alt,
-                caption: item.caption,
-                position,
-              })),
-            ),
+        try {
+          if (v.media?.length)
+            checked(
+              await db.from('post_media').insert(
+                v.media.map((item, position) => ({
+                  post_id: post.id,
+                  owner_id: user.id,
+                  media_path: item.media_path,
+                  media_type: item.media_type ?? null,
+                  alt: item.alt,
+                  caption: item.caption,
+                  position,
+                })),
+              ),
+            );
+          if (v.collaborators) {
+            checked(await db.rpc('open_collaboration', { target_post: post.id }));
+            for (const other of v.collaborators)
+              checked(await db.rpc('invite_collaborator', { target_post: post.id, other }));
+          }
+          const federated = await publicPostBy(post.activity_key);
+          if (federated && process.env.APP_ORIGIN)
+            await enqueueFederatedActivity(
+              user.id,
+              createDocument(process.env.APP_ORIGIN, federated),
+            );
+        } catch {
+          // The post exists: callers must reconcile instead of repeating the write.
+          throw new ApiError(
+            v.collaborators
+              ? 'Il post è stato creato; foto o inviti non confermati. Controlla la collaborazione dalla versione web prima di riprovare.'
+              : 'Il post è stato creato; allegati o pubblicazione non confermati completamente. Controlla il post prima di riprovare.',
+            500,
           );
-        const federated = await publicPostBy(post.activity_key);
-        if (federated && process.env.APP_ORIGIN)
-          await enqueueFederatedActivity(
-            user.id,
-            createDocument(process.env.APP_ORIGIN, federated),
-          );
+        }
       }
       break;
     }

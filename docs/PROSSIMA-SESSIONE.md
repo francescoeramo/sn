@@ -1,5 +1,32 @@
 # Riprendere SN — istruzioni per sessioni e modelli futuri
 
+<!-- sn-ios-context:start -->
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
+<!-- sn-ios-context:end -->
+
+## Ripresa dopo la pubblicazione avanzata — 26 novembre 2026
+
+Verifiche automatiche principali e build passate. Le evidenze UI residue a testo
+massimo sono aperte: non ripetere suite a ciclo senza una nuova richiesta del
+proprietario; dettagli nel verbale della pubblicazione avanzata.
+
+Carousel, sondaggi e apertura collaborazioni/inviti implementati. Prima di
+modificare il codice leggere il [verbale corrente](evidence/ios-advanced-publishing-2026-11-26.md),
+poi scegliere una fetta completa M3.2 dettaglio post/commenti/reazioni/salvati.
+Non ripartire dai vecchi gate del form profilo o dalle relazioni già implementate.
+Restano gestione globale dei blocchi, ciclo album/voto nativi e collaudi cloud
+multi-account. M2 player e VoiceOver precedenti restano confermati.
+
+Non ritentare la pubblicazione dopo esito incerto: post/media/inviti non sono
+un'unica transazione e il server segnala 500 dopo una scrittura parziale.
+Rileggere prima i contenuti; nessun retry automatico delle scritture.
+Per Antigravity usare GEMINI.md e docs/ANTIGRAVITY.md aggiornati.
+I verbali successivi in questo file sono storici e non assegnano il prossimo incarico.
+
 ## Relazioni native — 26 novembre 2026
 
 Implementati comandi espliciti Segui, Annulla richiesta/Smetti di seguire,
@@ -315,8 +342,8 @@ note personali. Il vault è una copia locale, non una sincronizzazione automatic
 ```text
 Riprendi SN iOS. Leggi AGENTS.md, docs/MANUALE-PROGETTO.md,
 docs/STATO-IOS.md, ios/README.md e docs/PROSSIMA-SESSIONE.md; controlla il diff.
-Checkpoint 24 novembre: modifica nome/biografia M3.1 installata e verificata
-con fixture; restano prova reale/accessibilità del form, poi profili altrui/relazioni.
+Profili/relazioni e pubblicazione avanzata implementati. Leggi anche
+docs/evidence/ios-advanced-publishing-2026-11-26.md per contratto e prove.
 M2 player confermato; viewer cloud multi-account aperti. Segui STATO-IOS.md,
 un incremento alla volta, preservando web/RLS/sessione.
 Distingui pianificato, implementato, testato, installato e verificato su iPhone.

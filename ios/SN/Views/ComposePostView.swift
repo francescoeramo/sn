@@ -22,10 +22,34 @@ struct ComposePostView: View {
             initial.finishPhoto(image.jpegData(compressionQuality: 0.8), revision: revision)
             initial.alt = "Rettangolo blu sintetico"
         }
+        if !isStory, ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1",
+           let screen = ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"], screen.hasPrefix("advanced-") {
+            initial.body = "Pubblicazione di collaudo"
+            if screen == "advanced-poll" {
+                initial.pollEnabled = true
+                initial.pollOptions = ["Prima scelta", "Seconda scelta", "Terza scelta"]
+                initial.pollDuration = 0
+            } else {
+                let image = UIGraphicsImageRenderer(size: CGSize(width: 320, height: 180)).image { context in
+                    UIColor.systemBlue.setFill()
+                    context.fill(CGRect(x: 0, y: 0, width: 320, height: 180))
+                }
+                let revision = initial.selectPhoto(present: true)
+                _ = initial.finishPhotos([image.jpegData(compressionQuality: 0.8)!, image.jpegData(compressionQuality: 0.8)!], revision: revision)
+                initial.photos[0].alt = "Prima foto sintetica"
+                initial.photos[0].caption = "Prima didascalia"
+                initial.photos[1].alt = "Seconda foto sintetica"
+                initial.photos[1].caption = "Seconda didascalia"
+                initial.collaborationEnabled = screen == "advanced-collaboration"
+                if initial.collaborationEnabled { initial.collaborators = [M1HTTPFixture.peerId] }
+            }
+        }
         #endif
         _draft = State(initialValue: initial)
     }
 
+    @State private var clearingPickerSelection = false
+    @State private var selections: [PhotosPickerItem] = []
     @State private var selection: PhotosPickerItem?
     @State private var photoTask: Task<Void, Never>?
     @State private var sending = false
@@ -60,13 +84,38 @@ struct ComposePostView: View {
                         Text("Testo e foto resteranno nascosti finché chi legge sceglierà Mostra contenuto.")
                     }
                 }
-                Section(draft.isStory ? "Foto o video" : "Foto") {
+                Section(draft.isStory ? "Foto o video" : "Foto · ordine di pubblicazione") {
                     if draft.isStory && draft.attachment == nil && !draft.preparing {
                         Text("Scegli una foto o un video entro 20 secondi per pubblicare la storia.").font(.footnote)
                     }
                     let pickerLabel = draft.isStory ? "Scegli foto o video" : "Scegli una foto"
-                    PhotosPicker(selection: $selection, matching: draft.isStory ? .any(of: [.images, .videos]) : .images) {
-                        Label(pickerLabel, systemImage: "photo")
+                    if draft.isStory {
+                        PhotosPicker(selection: $selection, matching: .any(of: [.images, .videos])) {
+                            Label(pickerLabel, systemImage: "photo")
+                        }
+                    } else {
+                        let carouselLabel = draft.photos.isEmpty ? "Scegli fino a 10 foto" : "Sostituisci le foto"
+                        PhotosPicker(selection: $selections, maxSelectionCount: 10, selectionBehavior: .ordered, matching: .images) {
+                            Label(carouselLabel, systemImage: "photo.on.rectangle")
+                        }.disabled(draft.pollEnabled)
+                        ForEach($draft.photos) { $photo in
+                            if let image = UIImage(data: photo.jpeg) {
+                                Image(uiImage: image).resizable().scaledToFit()
+                                    .accessibilityLabel(photo.alt.isEmpty ? "Foto selezionata" : photo.alt)
+                            }
+                            TextField("Descrizione VoiceOver", text: $photo.alt, axis: .vertical)
+                            TextField("Didascalia della foto", text: $photo.caption, axis: .vertical)
+                            Text("Descrizione \(photo.alt.utf16.count)/300 · Didascalia \(photo.caption.utf16.count)/2200")
+                                .font(.caption)
+                            HStack {
+                                Button { movePhoto(photo.id, offset: -1) } label: { Text("Sposta prima").frame(minHeight: 44) }
+                                    .disabled(draft.photos.first?.id == photo.id)
+                                Button { movePhoto(photo.id, offset: 1) } label: { Text("Sposta dopo").frame(minHeight: 44) }
+                                    .disabled(draft.photos.last?.id == photo.id)
+                            }.buttonStyle(.borderless)
+                                .frame(minHeight: 44)
+                            Button("Rimuovi foto", role: .destructive) { draft.photos.removeAll { $0.id == photo.id } }
+                        }
                     }
                     if draft.preparing { ProgressView("Preparazione della foto…") }
                     if selection != nil && draft.attachment == nil {
@@ -93,32 +142,107 @@ struct ComposePostView: View {
                         }
                     }
                 }
+                if !draft.isStory {
+                    Section("Sondaggio") {
+                        Toggle("Aggiungi un sondaggio", isOn: $draft.pollEnabled)
+                            .disabled(!draft.photos.isEmpty || draft.collaborationEnabled || draft.preparing)
+                        if draft.pollEnabled {
+                            Text("Scrivi la domanda nel testo del post. Da 2 a 4 risposte diverse, entro 100 caratteri ciascuna.")
+                                .font(.footnote)
+                            ForEach(draft.pollOptions.indices, id: \.self) { index in
+                                TextField("Risposta \(index + 1)", text: $draft.pollOptions[index], axis: .vertical)
+                                    .lineLimit(1...)
+                            }
+                            if draft.pollOptions.count < 4 {
+                                Button("Aggiungi risposta") { draft.pollOptions.append("") }
+                            }
+                            if draft.pollOptions.count > 2 {
+                                Button("Rimuovi ultima risposta", role: .destructive) { draft.pollOptions.removeLast() }
+                            }
+                            let selectedDuration = pollDurationLabel
+                            Menu {
+                                Picker("Durata", selection: $draft.pollDuration) {
+                                    Text("1 ora").tag(3600)
+                                    Text("24 ore").tag(86400)
+                                    Text("3 giorni").tag(259200)
+                                    Text("7 giorni").tag(604800)
+                                    Text("Senza scadenza").tag(0)
+                                }
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Durata").font(.subheadline)
+                                        Text(selectedDuration).lineLimit(nil)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }.foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "chevron.up.chevron.down")
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                            }
+                            .accessibilityLabel("Durata del sondaggio")
+                            .accessibilityValue(selectedDuration)
+
+                        }
+                    }
+                    Section("Collaborazione") {
+                        Toggle("Apri alle collaborazioni", isOn: $draft.collaborationEnabled)
+                            .disabled(draft.pollEnabled)
+                        if draft.collaborationEnabled {
+                            Text("Le persone invitate potranno aggiungere foto dopo aver accettato. Inviti e contributi si gestiscono nella versione web. La visibilità resta quella del post. Massimo 10 inviti.")
+                                .font(.footnote)
+                            let contacts = coordinator.profiles.filter { coordinator.mutualContactIds.contains($0.id) }
+                            if contacts.isEmpty { Text("Non ci sono contatti reciproci disponibili da invitare.").font(.footnote) }
+                            ForEach(contacts) { contact in
+                                Toggle(contact.display_name + " · @" + contact.username, isOn: Binding(
+                                    get: { draft.collaborators.contains(contact.id) },
+                                    set: { selected in
+                                        if selected { draft.collaborators.insert(contact.id) }
+                                        else { draft.collaborators.remove(contact.id) }
+                                    }))
+                                    .disabled(!draft.collaborators.contains(contact.id) && draft.collaborators.count >= 10)
+                            }
+                        }
+                    }
+                }
                 Section {
                     Text(draft.isStory ? "La storia scade dopo 24 ore e segue la visibilità del tuo profilo." : "Il post seguirà la visibilità del tuo profilo.").font(.footnote).foregroundStyle(.primary)
-                    if let error { Text(error).foregroundStyle(.red) }
-                    if sending { ProgressView("Pubblicazione…") }
-                    if uncertain {
-                        Text(draft.isStory
-                            ? "L’esito dell’invio non è confermato. Chiudi e aggiorna le storie prima di pubblicare di nuovo, per evitare duplicati."
-                            : "L’esito dell’invio non è confermato. Chiudi e aggiorna il feed prima di pubblicare di nuovo, per evitare duplicati.")
-                    }
+
                 }
             }
             .disabled(sending || uncertain)
-            #if DEBUG
             .safeAreaInset(edge: .top) {
-                if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
-                    Text("Collaudo M2 · dati locali").font(.caption2).padding(4)
-                        .dynamicTypeSize(.large).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 8) {
+                    #if DEBUG
+                    if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
+                        Text("Collaudo M2 · dati locali").font(.caption2).padding(4)
+                            .frame(maxWidth: .infinity)
+                            .dynamicTypeSize(.large).accessibilityHidden(true)
+                    }
+                    #endif
+                    if sending { ProgressView("Pubblicazione…") }
+                    if let error, !uncertain { Text(error).font(.footnote).foregroundStyle(.red) }
+                    if uncertain {
+                        Text(draft.isStory
+                            ? "Esito non confermato. Chiudi e aggiorna le storie prima di pubblicare di nuovo, per evitare duplicati."
+                            : draft.collaborationEnabled
+                                ? "Esito non confermato. Chiudi e controlla post e inviti nella versione web prima di pubblicare di nuovo, per evitare duplicati."
+                                : "Esito non confermato. Chiudi e aggiorna il feed prima di pubblicare di nuovo, per evitare duplicati.")
+                            .font(.footnote)
+                    }
                 }
+                .padding(.horizontal)
+                .padding(.vertical, sending || error != nil || uncertain ? 8 : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.background)
             }
-            #endif
             .navigationTitle(draft.isStory ? "Nuova storia" : "Nuovo post")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Annulla") {
-                        if !draft.hasChanges { dismiss() }
+                    Button(uncertain ? "Chiudi" : "Annulla") {
+                        if uncertain || !draft.hasChanges { dismiss() }
                         else { confirmDiscard = true }
                     }.disabled(sending)
                 }
@@ -138,8 +262,54 @@ struct ComposePostView: View {
                 guard let selected else { return }
                 photoTask = Task { await preparePhoto(selected, revision: revision) }
             }
+            .onChange(of: selections) { _, selected in
+                if clearingPickerSelection { clearingPickerSelection = false; return }
+                photoTask?.cancel()
+                let revision = draft.selectPhoto(present: !selected.isEmpty)
+                error = nil
+                guard !selected.isEmpty else { return }
+                photoTask = Task {
+                    do {
+                        var photos: [Data] = []
+                        for item in selected {
+                            guard let data = try await item.loadTransferable(type: Data.self) else {
+                                throw PhotoPreparation.PreparationError.invalidImage
+                            }
+                            photos.append(try await PhotoPreparation.prepareJPEG(data: data))
+                            try Task.checkCancellation()
+                        }
+                        if draft.finishPhotos(photos, revision: revision) {
+                            clearingPickerSelection = true
+                            selections = []
+                        }
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        if draft.finishPhotos([], revision: revision) {
+                            clearingPickerSelection = true
+                            selections = []
+                            self.error = "Foto non preparate. Scegli nuovamente le foto e riprova."
+                        }
+                    }
+                }
+            }
             .onDisappear { photoTask?.cancel() }
         }
+    }
+
+    private var pollDurationLabel: String {
+        switch draft.pollDuration {
+        case 3600: "1 ora"
+        case 86400: "24 ore"
+        case 259200: "3 giorni"
+        case 604800: "7 giorni"
+        default: "Senza scadenza"
+        }
+    }
+
+    private func movePhoto(_ id: UUID, offset: Int) {
+        guard let index = draft.photos.firstIndex(where: { $0.id == id }),
+              draft.photos.indices.contains(index + offset) else { return }
+        draft.photos.swapAt(index, index + offset)
     }
 
     private func preparePhoto(_ selected: PhotosPickerItem, revision: Int) async {
@@ -178,6 +348,10 @@ struct ComposePostView: View {
         error = nil
         defer { sending = false }
         do {
+            for index in draft.photos.indices {
+                draft.photos[index].uploadedPath = try await coordinator.uploadPhoto(
+                    jpeg: draft.photos[index].jpeg, uploaded: draft.photos[index].uploadedPath)
+            }
             if let video = draft.video {
                 draft.uploadedPath = try await coordinator.uploadStoryVideo(data: video, uploaded: draft.uploadedPath)
             } else {
@@ -195,7 +369,11 @@ struct ComposePostView: View {
             } else {
                 try await coordinator.sendPost(
                     body: draft.body, alt: draft.alt, path: draft.uploadedPath,
-                    contentWarning: draft.warning
+                    contentWarning: draft.warning,
+                    media: draft.photos.isEmpty ? nil : draft.photos.map {
+                        PostMediaInput(media_path: $0.uploadedPath!, alt: $0.alt, caption: $0.caption)
+                    }, poll: draft.poll,
+                    collaborators: draft.collaborationEnabled ? draft.collaborators.sorted() : nil
                 )
             }
             dismiss()

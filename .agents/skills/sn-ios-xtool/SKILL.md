@@ -7,13 +7,13 @@ description: Sviluppa e verifica il client iOS SwiftUI di SN con SwiftPM e xtool
 
 Leggi `docs/STATO-IOS.md` per stato/gate e `ios/README.md` per ambiente, comandi ed
 evidenze. Per una ripresa leggi `docs/PROSSIMA-SESSIONE.md`; il contratto è in
-`docs/PIANO-APP-NATIVA.md`; per la fetta M3.1 corrente usare
-`docs/evidence/ios-profile-edit-2026-11-24.md`, per lo storico storie `docs/PIANO-IOS-M2.md`.
+`docs/PIANO-APP-NATIVA.md`; per il compositore corrente usare
+`docs/evidence/ios-advanced-publishing-2026-11-26.md`, per lo storico storie `docs/PIANO-IOS-M2.md`.
 
-Checkpoint 24 novembre 2026: M2 player confermato anche per audio/pausa,
-background e VoiceOver; viewer cloud multi-account aperti. Modifica nome/biografia
-M3.1 installata e verificata con fixture. Prova reale/accessibilità del nuovo form
-e prossimo incremento in STATO-IOS.md; i vecchi prompt M2 non prevalgono.
+Checkpoint 26 novembre 2026: profili/relazioni e pubblicazione avanzata
+implementati. Leggere lo stato autorevole e il verbale
+`docs/evidence/ios-advanced-publishing-2026-11-26.md` per gate e prossimo incarico.
+M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
 Per installare usare la copia ufficiale 1.24.0 separata, descritta nel README;
 la vecchia copia predefinita può fallire il provisioning Apple con -29003.
 Se manca la copia in /tmp, scaricarla dalla release ufficiale e verificarne il checksum

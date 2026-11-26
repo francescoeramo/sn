@@ -75,10 +75,10 @@ function errorResponse(error: unknown) {
     return json({ error: 'Controlla i campi: un valore non è valido.' }, 400);
   return json({ error: 'Il servizio non risponde. Riprova tra poco.' }, 500);
 }
-async function body(request: NextRequest) {
+async function body(request: NextRequest, limit = 24000) {
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     throw new ApiError('Formato non valido.', 415);
-  const text = new TextDecoder().decode(await readLimited(request, 24000));
+  const text = new TextDecoder().decode(await readLimited(request, limit));
   try {
     return JSON.parse(text);
   } catch {
@@ -255,7 +255,9 @@ export async function GET(request: NextRequest, { params }: Context) {
           : undefined;
       let query = db
         .from('posts')
-        .select('*, media:post_media(*), circle_links:circle_posts(post_id)')
+        .select(
+          '*, media:post_media(*), poll:polls(post_id,closes_at,options:poll_options(id,body,position)), circle_links:circle_posts(post_id)',
+        )
         .eq('author_id', target)
         .eq('kind', 'post')
         .is('circle_links', null)
@@ -477,7 +479,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       }, false, nativeIdentity));
     }
     if (route === 'native/post') {
-      const value = postInput.parse(await body(request));
+      const value = postInput.parse(await body(request, 192_000));
       if (value.kind !== 'post') throw new ApiError('Formato non disponibile.', 400);
       return json(await mutate({ ...value, type: 'post' }, false, nativeIdentity));
     }

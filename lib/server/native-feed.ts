@@ -10,13 +10,16 @@ export async function nativeFeedSnapshot({ db, user, profile }: Identity) {
     db
       .from('posts')
       .select(
-        'id,author_id,body,kind,media_path,media_type,alt,created_at,content_warning,media:post_media(id,media_path,media_type,alt,position),circle_links:circle_posts(post_id)',
+        'id,author_id,body,kind,media_path,media_type,alt,created_at,content_warning,media:post_media(id,media_path,media_type,alt,caption,position),poll:polls(post_id,closes_at,options:poll_options(id,body,position)),circle_links:circle_posts(post_id)',
       )
       .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(40),
-    db.from('follows').select('follower_id,following_id,accepted').eq('follower_id', user.id),
+    db
+      .from('follows')
+      .select('follower_id,following_id,accepted')
+      .or(`follower_id.eq.${user.id},following_id.eq.${user.id}`),
   ]);
   const posts = checked(postResult);
   const last = posts.at(-1);

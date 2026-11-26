@@ -89,6 +89,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         private var pagedStories = false
         private var offscreenVideo = false
         private var paths: [String] = []
+        private var publications: [[String: Any]] = []
         private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
         func profileText(updating value: ProfileText? = nil) -> ProfileText {
             lock.withLock {
@@ -98,7 +99,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -116,11 +117,17 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         var validRequests: Bool { lock.withLock { contractValid } }
         func receive(_ request: URLRequest) throws {
             try lock.withLock {
+                if request.url?.path == "/api/native/post",
+                   let body = try? M1HTTPFixture.requestBody(request),
+                   let value = try? JSONSerialization.jsonObject(with: body) as? [String: Any] {
+                    publications.append(value)
+                }
                 paths.append(request.url!.path + (request.url!.query.map { "?" + $0 } ?? ""))
                 if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1",
                    let runId = ProcessInfo.processInfo.environment["SN_M2_UI_RUN_ID"],
                    let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
-                    let report: [String: Any] = ["run_id": runId, "requests": paths]
+                    try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                    let report: [String: Any] = ["run_id": runId, "requests": paths, "publications": publications]
                     if let data = try? JSONSerialization.data(withJSONObject: report) {
                         try? data.write(to: directory.appendingPathComponent("m2-ui-network.json"), options: .atomic)
                     }
@@ -155,10 +162,11 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         guard let stream = request.httpBodyStream else { throw URLError(.badServerResponse) }
         stream.open()
         defer { stream.close() }
+        let limit = request.url?.path == "/api/native/post" ? 192_000 : 24_000
         var data = Data(), buffer = [UInt8](repeating: 0, count: 1024)
         while stream.hasBytesAvailable {
             let count = stream.read(&buffer, maxLength: buffer.count)
-            guard count >= 0, data.count + count <= 24_000 else { throw URLError(.badServerResponse) }
+            guard count >= 0, data.count + count <= limit else { throw URLError(.badServerResponse) }
             if count == 0 { break }
             data.append(contentsOf: buffer.prefix(count))
         }
@@ -252,6 +260,14 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     "me": ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1"],
                     "profiles": [["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"]],
                     "posts": page, "nextCursor": Self.timestamp, "nextPostId": page.last!["id"]!]
+                if ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "advanced-collaboration" {
+                    payload["profiles"] = [
+                        ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"],
+                        ["id": Self.peerId, "username": "persona", "display_name": "Persona di collaudo", "bio": "Contatto sintetico"]]
+                    payload["follows"] = [
+                        ["follower_id": Self.userId, "following_id": Self.peerId, "accepted": true],
+                        ["follower_id": Self.peerId, "following_id": Self.userId, "accepted": true]]
+                }
             } else if url.path == "/api/posts" {
                 payload = ["posts": page, "nextCursor": rows.count > 40 ? Self.timestamp : NSNull(),
                            "nextPostId": rows.count > 40 ? page.last!["id"]! : NSNull()]
@@ -289,8 +305,11 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     payload = ["stories": items, "nextCursor": NSNull()]
                 }
             } else if url.path == "/api/native/upload" {
-                payload = ["path": "fixture-photo", "mime": "image/jpeg"]
+                payload = ["path": "fixture-photo-\(Self.control.requests.count)", "mime": "image/jpeg"]
             } else if url.path == "/api/native/story" || url.path == "/api/native/story/view" || url.path == "/api/native/post" || url.path == "/api/native/auth/logout" {
+                if url.path == "/api/native/post", ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "advanced-lost" {
+                    throw URLError(.networkConnectionLost)
+                }
                 payload = ["ok": true]
             } else {
                 throw URLError(.unsupportedURL)

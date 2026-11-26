@@ -1,5 +1,13 @@
 # SN con OpenCode
 
+<!-- sn-ios-context:start -->
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
+<!-- sn-ios-context:end -->
+
 Aggiornamento operativo del **14 novembre 2026**, OpenCode **2.2.5** verificato
 con il CLI. Provider, credenziali e configurazioni di autenticazione esistenti
 non sono stati aperti o modificati. Nessun cambio di modello imposto.
@@ -11,12 +19,11 @@ cd /home/fra/Projects/sn
 opencode
 ```
 
-Usa `/sn-resume` dal checkpoint del 24 novembre 2026: modifica nome/biografia
-M3.1 installata e verificata con fixture iPhone; prova reale/accessibilità del form
-ancora aperte, poi profili altrui/relazioni. M2 player audio/pausa/background e
-VoiceOver confermati; viewer cloud multi-account non attestati. Leggi
-[PROSSIMA-SESSIONE.md](PROSSIMA-SESSIONE.md), [STATO-IOS.md](STATO-IOS.md)
-e il manuale richiesto da AGENTS.md. Per Antigravity: [guida](ANTIGRAVITY.md).
+Usa `/sn-resume` dal checkpoint corrente: profili/relazioni e pubblicazione
+avanzata implementati. Leggi [stato](STATO-IOS.md), [ripresa](PROSSIMA-SESSIONE.md)
+e il manuale richiesto da AGENTS.md; prove e limiti nel
+[verbale](evidence/ios-advanced-publishing-2026-11-26.md).
+Per Antigravity: [guida](ANTIGRAVITY.md).
 
 Il percorso completo fino a rilascio, manutenzione e aggiornamenti è
 [PERCORSO-APP-STORE.md](PERCORSO-APP-STORE.md). `/sn-release-plan` controlla

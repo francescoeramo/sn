@@ -85,16 +85,20 @@ final class RelationshipTests: XCTestCase {
         let api = MockAPI(), coordinator = await coordinator(api)
         let post = FeedPost(id: "post", author_id: "friend", body: "Privato", kind: "post", media_path: nil, media_type: nil, alt: "", created_at: "2026-11-26T12:00:00Z", content_warning: nil, media: nil, circle_links: nil)
         var snapshot = Bootstrap(userId: "me", me: Me(id: "me", username: "fixture", displayName: "Fixture"), posts: [post])
-        snapshot.follows = [FeedFollow(follower_id: "me", following_id: "friend", accepted: true)]
+        snapshot.follows = [FeedFollow(follower_id: "me", following_id: "friend", accepted: true),
+                            FeedFollow(follower_id: "friend", following_id: "me", accepted: true)]
         await api.setBootstrapResult(.success(snapshot))
         await coordinator.probe()
         XCTAssertEqual(coordinator.homePosts.count, 1)
+        XCTAssertEqual(coordinator.mutualContactIds, ["friend"])
         await api.suspendPublish()
         let writing = Task { try await coordinator.changeRelationship(id: "friend", action: .block) }
         await api.waitForPublish()
         XCTAssertTrue(coordinator.homePosts.isEmpty)
+        XCTAssertTrue(coordinator.mutualContactIds.isEmpty)
         await coordinator.probe() // Server may still return its pre-write snapshot.
         XCTAssertTrue(coordinator.homePosts.isEmpty)
+        XCTAssertTrue(coordinator.mutualContactIds.isEmpty)
         await coordinator.logout()
         await api.releasePublish()
         _ = try? await writing.value

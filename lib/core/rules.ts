@@ -51,6 +51,7 @@ export const postInput = z
       .optional(),
     alt: z.string().trim().max(300),
     circle_ids: z.array(userId).max(5).optional(),
+    collaborators: z.array(userId).max(10).optional(),
     poll: z
       .object({
         options: z.array(z.string().trim().min(1).max(100)).min(2).max(4),
@@ -73,7 +74,7 @@ export const postInput = z
     'La descrizione della storia può contenere al massimo 128 caratteri.',
   )
   .refine(
-    (v) => !v.poll || (v.kind === 'post' && !v.media_path && v.body.length > 0),
+    (v) => !v.poll || (v.kind === 'post' && !v.media_path && !v.media?.length && v.body.length > 0),
     'Il sondaggio richiede una domanda senza allegati.',
   )
   .refine(
@@ -90,6 +91,15 @@ export const postInput = z
       new Set(v.poll.options.map((option) => option.toLocaleLowerCase('it'))).size ===
         v.poll.options.length,
     'Le opzioni del sondaggio devono essere diverse.',
+  )
+  .refine(
+    (v) =>
+      !v.collaborators ||
+      (v.kind === 'post' &&
+        !v.poll &&
+        !v.circle_ids?.length &&
+        new Set(v.collaborators).size === v.collaborators.length),
+    'La collaborazione richiede un post senza sondaggio o canali e inviti distinti.',
   );
 export const bookmarkInput = z.object({ post_id: userId, saved: z.boolean() });
 export const storyViewInput = z.object({ story_id: userId });

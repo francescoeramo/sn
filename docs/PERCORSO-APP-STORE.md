@@ -1,13 +1,17 @@
 # SN — percorso dal checkpoint all'App Store e alla manutenzione
 
-## Checkpoint corrente — 24 novembre 2026
+<!-- sn-ios-context:start -->
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
+<!-- sn-ios-context:end -->
 
-M2 audio/pausa/background/VoiceOver confermati dal proprietario; viewer cloud
-multi-account resta aperto. Modifica nome/biografia M3.1 implementata, installata
-e verificata con fixture iPhone. Restano prova reale/accessibilità del nuovo form.
-[Stato autorevole e prossimo passo](STATO-IOS.md) ·
-[Prove del profilo](evidence/ios-profile-edit-2026-11-24.md).
-Le sezioni datate precedenti conservano le evidenze storiche, non il prossimo incarico.
+## Checkpoint corrente — 26 novembre 2026
+
+Stato e priorità in [STATO-IOS.md](STATO-IOS.md); pubblicazione avanzata nel
+[verbale dedicato](evidence/ios-advanced-publishing-2026-11-26.md). Le sezioni datate precedenti sono storiche.
 
 ## Stato al 21 novembre 2026
 
@@ -125,8 +129,8 @@ player realmente ascoltato, Dynamic Type e chiaro/scuro documentati.
 
 ## 5. Parità successiva: ordine proposto, da dettagliare un incremento alla volta
 
-Le sigle M3+ sotto sono **organizzazione proposta**, non milestone già approvate
-o codice esistente. Confrontare sempre PRODUCT.md, roadmap e sito effettivo.
+Le sigle M3+ sotto sono **organizzazione proposta**. Le implementazioni correnti
+sono indicate nello stato autorevole e nei verbali del 26 novembre. Confrontare sempre PRODUCT.md, roadmap e sito effettivo.
 Ogni blocco richiede API ristrette, UI, demo pertinente, autorizzazioni,
 export/cancellazione, test, accessibilità e documento di chiusura.
 
@@ -134,7 +138,7 @@ export/cancellazione, test, accessibilità e documento di chiusura.
 | --- | --- | --- |
 | M3.1 | Profilo altrui, modifica profilo e relazioni/follow | Visibilità pubblica/privata, richieste, blocco/sblocco, revoca immediata e pagine finite |
 | M3.2 | Dettaglio post, commenti, reazioni, salvati e ricerca | Contratti coerenti al web, nessun contatore pubblico vietato, paginazione, errori e risultati vuoti |
-| M3.3 | Composer avanzato: carousel, collaborazioni e sondaggi | Quote cumulative, ordine allegati, revoche, convalida e visibilità coerenti; niente anticipi schema parziali |
+| M3.3 | Pubblicazione carousel/sondaggi e apertura collaborazioni/inviti implementate; ciclo album e voto nativo aperti | [Contratto e prove](evidence/ios-advanced-publishing-2026-11-26.md); quote e RLS esistenti preservate, cloud multi-account da verificare |
 | M3.4 | Notifiche e preferenze di espressività | Menzioni/risposte/condivisioni autorizzate, stato letto privato; nessun consenso push implicito |
 | M4.1 | Chat 1:1: dispositivo e custodia chiavi | Persistenza locale protetta, ciclo vita chiavi e interoperabilità M0.5 preservata; perdita dispositivo spiegata |
 | M4.2 | Chat 1:1: UI, testo, allegati, ricevute e scadenze | Due account/dispositivi sintetici autorizzati, messaggi alterati, offline, cancellazione e logout; nessuna promessa Signal/forward secrecy |

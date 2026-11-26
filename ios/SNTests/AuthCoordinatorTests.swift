@@ -22,6 +22,25 @@ final class AuthCoordinatorTests: XCTestCase {
             expiresAt: pair.expiresAt, tokenType: pair.tokenType)
     }
 
+    func testCollaborationContactsRequireAcceptedFollowsInBothDirectionsAndClearOnLogout() async {
+        let api = MockAPI()
+        let store = MemoryTokenStore()
+        store.tokens = tokens()
+        var snapshot = bootstrap()
+        snapshot.follows = [
+            FeedFollow(follower_id: "user-id", following_id: "mutual", accepted: true),
+            FeedFollow(follower_id: "mutual", following_id: "user-id", accepted: true),
+            FeedFollow(follower_id: "user-id", following_id: "pending", accepted: true),
+            FeedFollow(follower_id: "pending", following_id: "user-id", accepted: false),
+            FeedFollow(follower_id: "one-way", following_id: "user-id", accepted: true)]
+        await api.setBootstrapResult(.success(snapshot))
+        let coordinator = AuthCoordinator(api: api, store: store)
+        await coordinator.restore()
+        XCTAssertEqual(coordinator.mutualContactIds, ["mutual"])
+        await coordinator.logout()
+        XCTAssertTrue(coordinator.mutualContactIds.isEmpty)
+    }
+
     func testOldRefreshCompletionCannotDetachNewSessionRefresh() async throws {
         for oldResult: Result<TokenPair, APIError> in [.success(tokens()), .failure(.transport)] {
             let api = MockAPI()

@@ -34,11 +34,9 @@ Per la migrazione SwiftUI usa `ios/README.md` (ambiente e stato verificato) e
 con iPhone USB per il runtime. Le istruzioni Mac/Xcode nei documenti precedenti sono
 superate. `primaDiContinuare.md` rimanda ora al README operativo.
 Compila da `ios/` con `xtool dev build`; non confondere build riuscita e verifica su device.
-Stato al 24 novembre 2026: M0/M0.5 concluse, M1 chiusa per lo sviluppo.
-M2 foto/video, audio/pausa/background/VoiceOver confermati dal proprietario;
-viewer cloud multi-account ancora da verificare. Modifica nome/biografia M3.1
-implementata, installata e verificata con fixture iPhone. Prossimo passo e gate
-reali/accessibilità del nuovo form in `docs/STATO-IOS.md`.
+Stato e prossimo incremento in [docs/STATO-IOS.md](docs/STATO-IOS.md): profili/relazioni e
+pubblicazione avanzata implementati. Le prove e i limiti sono nel
+[verbale dedicato](docs/evidence/ios-advanced-publishing-2026-11-26.md); non ripartire dai vecchi gate del form profilo.
 Per Antigravity leggere anche `GEMINI.md` e `docs/ANTIGRAVITY.md`.
 Le API bearer M1 e la lettura storie M2 sono già adattate:
 leggere `docs/STATO-IOS.md`, `docs/PIANO-IOS-M2.md` e `docs/PROSSIMA-SESSIONE.md`.
@@ -69,5 +67,5 @@ Lo stato corrente iOS è centralizzato in `docs/STATO-IOS.md`; comandi/evidenze
 in `ios/README.md`. Leggere `docs/PROSSIMA-SESSIONE.md` quando si riprende il lavoro.
 Conservare i verbali storici, marcandoli come tali quando sono superati; un piano
 non dimostra implementazione, un test locale non dimostra il runtime o il cloud.
-Il vault `/home/fra/Documents/SN Graphify` contiene soltanto documentazione collegata:
+Se presente, il vault `/home/fra/Documents/SN Graphify` va mantenuto come sola documentazione collegata:
 non ricreare l'esportazione Graphify per simboli o la lavagna rimossa dall'utente.

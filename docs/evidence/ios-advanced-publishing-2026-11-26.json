@@ -1,0 +1,1083 @@
+{
+  "date": "2026-11-26",
+  "base_commit": "a0f1001d1de452480ec347cf60e6c83387b69835",
+  "scope": "Native advanced publication: ordered photos, polls, open collaborations and invitations",
+  "verification": {
+    "linux_xctest": 108,
+    "server_tests": 245,
+    "server_test_files": 17,
+    "typecheck": "passed",
+    "lint": "passed",
+    "web_build": "passed",
+    "darwin_build": "passed",
+    "usb_installation": "Verifying 100%",
+    "complete_ui_suites": {
+      "carousel": 106,
+      "collaboration": 72
+    },
+    "all_ui_suites_passed": false,
+    "settings_and_normal_app_restored_in_all_reports": true
+  },
+  "review": {
+    "disposition": "recapture",
+    "reviewer": "advanced_finish_review",
+    "confirmed_fixes": [
+      "Localized uncertainty guidance in dark/light/default/maximum text",
+      "Vertical poll options readable in the new dark maximum-text capture"
+    ],
+    "remaining_evidence": [
+      "Full duration and add/remove controls at maximum text",
+      "Carousel reorder controls at maximum text"
+    ],
+    "scope": "Composer only; added Feed rendering source and decoder regression, no captured Feed runtime proof",
+    "stopped_by_user": true
+  },
+  "ui": {
+    "carousel": {
+      "scope": "Synthetic advanced publication only; guarded OCR/HID; no gallery or cloud writes",
+      "mode": "carousel",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_feed_root",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_post_composer",
+          "passed": true
+        },
+        {
+          "name": "dark_seeded_body",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-0_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-prima_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_prima",
+          "passed": true
+        },
+        {
+          "name": "dark_reordered_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-1_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-2_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text-details-0_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text-details-1_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text-details-2_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text-details-3_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_text_restored",
+          "passed": true
+        },
+        {
+          "name": "dark_before-annulla_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_annulla",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_confirmation",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scarta_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_scarta",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_never_publishes",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_feed_root",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-prima_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_prima",
+          "passed": true
+        },
+        {
+          "name": "dark_reordered-for-publication_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_expected_uploads",
+          "passed": true
+        },
+        {
+          "name": "dark_one_publication",
+          "passed": true
+        },
+        {
+          "name": "dark_ordered_metadata",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_upload_paths",
+          "passed": true
+        },
+        {
+          "name": "dark_ordinary_carousel",
+          "passed": true
+        },
+        {
+          "name": "dark_refresh_after_publication",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "light_compose_feed_root",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_post_composer",
+          "passed": true
+        },
+        {
+          "name": "light_seeded_body",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_details-0_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-prima_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_prima",
+          "passed": true
+        },
+        {
+          "name": "light_reordered_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_details-1_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_details-2_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text-details-0_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text-details-1_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text-details-2_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text-details-3_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_text_restored",
+          "passed": true
+        },
+        {
+          "name": "light_before-annulla_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_annulla",
+          "passed": true
+        },
+        {
+          "name": "light_discard_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_discard_confirmation",
+          "passed": true
+        },
+        {
+          "name": "light_before-scarta_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_scarta",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_discard_never_publishes",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "light_compose_feed_root",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-prima_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_prima",
+          "passed": true
+        },
+        {
+          "name": "light_reordered-for-publication_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_expected_uploads",
+          "passed": true
+        },
+        {
+          "name": "light_one_publication",
+          "passed": true
+        },
+        {
+          "name": "light_ordered_metadata",
+          "passed": true
+        },
+        {
+          "name": "light_unique_upload_paths",
+          "passed": true
+        },
+        {
+          "name": "light_ordinary_carousel",
+          "passed": true
+        },
+        {
+          "name": "light_refresh_after_publication",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "passed"
+    },
+    "poll": {
+      "scope": "Synthetic advanced publication only; guarded OCR/HID; no gallery or cloud writes",
+      "mode": "poll",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_feed_root",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_post_composer",
+          "passed": true
+        },
+        {
+          "name": "dark_seeded_body",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-0_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-1_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-2_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text-details-0_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text-details-1_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text-details-2_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text-details-3_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_readable_prima_scelta",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_readable_seconda_scelta",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_readable_terza_scelta",
+          "passed": false
+        },
+        {
+          "name": "dark_text_restored",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "failed"
+    },
+    "collaboration": {
+      "scope": "Synthetic advanced publication only; guarded OCR/HID; no gallery or cloud writes",
+      "mode": "collaboration",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_post_composer",
+          "passed": true
+        },
+        {
+          "name": "dark_seeded_body",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-0_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-1_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_details-2_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "dark_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_text_restored",
+          "passed": true
+        },
+        {
+          "name": "dark_before-annulla_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_annulla",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_confirmation",
+          "passed": true
+        },
+        {
+          "name": "dark_before-scarta_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_scarta",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_discard_never_publishes",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_expected_uploads",
+          "passed": true
+        },
+        {
+          "name": "dark_one_publication",
+          "passed": true
+        },
+        {
+          "name": "dark_ordered_metadata",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_upload_paths",
+          "passed": true
+        },
+        {
+          "name": "dark_collaboration_payload",
+          "passed": true
+        },
+        {
+          "name": "dark_refresh_after_publication",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_post_composer",
+          "passed": true
+        },
+        {
+          "name": "light_seeded_body",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_details-0_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_details-1_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-scroll_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_details-2_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "light_maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_text_restored",
+          "passed": true
+        },
+        {
+          "name": "light_before-annulla_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_annulla",
+          "passed": true
+        },
+        {
+          "name": "light_discard_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_discard_confirmation",
+          "passed": true
+        },
+        {
+          "name": "light_before-scarta_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_scarta",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_discard_never_publishes",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_current_run",
+          "passed": true
+        },
+        {
+          "name": "light_expected_uploads",
+          "passed": true
+        },
+        {
+          "name": "light_one_publication",
+          "passed": true
+        },
+        {
+          "name": "light_ordered_metadata",
+          "passed": true
+        },
+        {
+          "name": "light_unique_upload_paths",
+          "passed": true
+        },
+        {
+          "name": "light_collaboration_payload",
+          "passed": true
+        },
+        {
+          "name": "light_refresh_after_publication",
+          "passed": true
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "passed"
+    },
+    "lost": {
+      "scope": "Synthetic advanced publication only; guarded OCR/HID; no gallery or cloud writes",
+      "mode": "lost",
+      "checks": [
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "dark_compose_feed_root",
+          "passed": true
+        },
+        {
+          "name": "dark_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_post_composer",
+          "passed": true
+        },
+        {
+          "name": "dark_seeded_body",
+          "passed": true
+        },
+        {
+          "name": "dark_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "dark_uncertain_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_uncertain_visible",
+          "passed": true
+        },
+        {
+          "name": "dark_uncertain_no_retry_advice",
+          "passed": true
+        },
+        {
+          "name": "dark_uncertain_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "dark_uncertain-maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_uncertain_text_restored",
+          "passed": true
+        },
+        {
+          "name": "dark_before-chiudi_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_chiudi",
+          "passed": true
+        },
+        {
+          "name": "dark_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "dark_current_run",
+          "passed": true
+        },
+        {
+          "name": "dark_expected_uploads",
+          "passed": true
+        },
+        {
+          "name": "dark_one_publication",
+          "passed": true
+        },
+        {
+          "name": "dark_ordered_metadata",
+          "passed": true
+        },
+        {
+          "name": "dark_unique_upload_paths",
+          "passed": true
+        },
+        {
+          "name": "dark_ordinary_carousel",
+          "passed": true
+        },
+        {
+          "name": "light_feed_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_before-nuovo_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_compose_portrait",
+          "passed": true
+        },
+        {
+          "name": "light_compose_feed_root",
+          "passed": true
+        },
+        {
+          "name": "light_composer_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_post_composer",
+          "passed": true
+        },
+        {
+          "name": "light_seeded_body",
+          "passed": true
+        },
+        {
+          "name": "light_before-pubblica_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_pubblica",
+          "passed": true
+        },
+        {
+          "name": "light_uncertain_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_uncertain_visible",
+          "passed": true
+        },
+        {
+          "name": "light_uncertain_no_retry_advice",
+          "passed": true
+        },
+        {
+          "name": "light_uncertain_maximum_text_applied",
+          "passed": true
+        },
+        {
+          "name": "light_uncertain-maximum-text_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_uncertain_text_restored",
+          "passed": true
+        },
+        {
+          "name": "light_before-chiudi_fixture",
+          "passed": true
+        },
+        {
+          "name": "light_unique_chiudi",
+          "passed": false
+        }
+      ],
+      "settings_restored": true,
+      "normal_launch_restored": true,
+      "status": "failed"
+    }
+  },
+  "source_sha256": {
+    "app/api/[...path]/route.ts": "84b302600d89cd53839574b6ef0c6ecc0fc310eed3885de86bbdd4bc6cc8489c",
+    "ios/SN/Auth/AuthCoordinator.swift": "99292286a3f6866507c175de54cccd1c6860056f99526796ec6d3cb36ea771f0",
+    "ios/SN/Diagnostics/M1HTTPFixture.swift": "b2ada3053af42db1c2e378a9cfd42dd382e388963b5748379b566294aeab2786",
+    "ios/SN/Models/Feed.swift": "d47b60b06b82a58f610e0ce0ea6b662983859c674f33668fe37e6ba6fd093a48",
+    "ios/SN/Models/PostDraft.swift": "b275373289caa30b22160a84df90b8c16701b32e63eeca9572d60495f4586a7e",
+    "ios/SN/Views/ComposePostView.swift": "5f43735139da954b6af36c46ba51dd5ed7559a6968e58601b1875e7d0b96a28d",
+    "ios/SN/Views/FeedView.swift": "84383056b30cd213d914a680346d8c459ce63b55fd02305b20df1c7e1dca7f6e",
+    "ios/SNTests/PostDraftTests.swift": "87a388167396465297eb03eb177feb73220044862f98800c304b0fef6cf18ccf",
+    "ios/SNTests/AuthCoordinatorTests.swift": "d6e64b26f840a0f37aefc5cacee275782ff8cb046e3618e465494e6ed3ec8d6a",
+    "lib/core/rules.ts": "ce582d42c629b54132b594fc836732405876eda103ae94e41ecaa024a4a4b276",
+    "lib/server/native-feed.ts": "f6365ea4512548fdc856f53ebef52d828e4b954df46e87f507e8b6bb479b6f51",
+    "lib/server/social.ts": "ea4afa05e1f7e695479de3cf826d570a48054b0edd00baaaaae3bf4a66ca3a1b",
+    "scripts/check-ios-advanced-composer.py": "0becf275142ab9a5ffd042f3df5dfda6e26e8f76bb9abd0147f50d6557ce1b01",
+    "tests/advanced-publishing.test.ts": "df45d7bbc52366b9d3bd8738b9fa2419a09de675f5d9a729883dc89f6de7c81a",
+    "tests/native-feed.test.ts": "970dddf793b31f6e8734aa059b2a9c193aca0bdc39e26de5a824ef2fa372a7f1",
+    "tests/native-social.test.ts": "73db6eb64af6bc6f2709714a179b612c810becf4056258c92db1050ef94b84c9",
+    "ios/SNTests/RelationshipTests.swift": "d6f394a7d7ecf7e01071eafaef147e483699af61453c128374109eb883abcc90"
+  },
+  "limits": [
+    "Synthetic fixtures only; no real post, invitation or gallery access",
+    "Post/media/invitations are multiple operations, partial writes require checking before resend",
+    "Native voting/results and subsequent album lifecycle remain web",
+    "No cloud multi-account or new manual VoiceOver proof",
+    "No cloud deploy, TestFlight or App Store"
+  ]
+}

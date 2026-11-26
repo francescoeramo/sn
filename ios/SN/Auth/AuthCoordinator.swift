@@ -21,6 +21,7 @@ final class AuthCoordinator: ObservableObject {
     @Published private(set) var lastVerifiedAt: Date?
 
     @Published private(set) var feed: [FeedPost] = []
+    @Published private(set) var mutualContactIds: Set<String> = []
     @Published private(set) var profiles: [FeedProfile] = []
     @Published private(set) var nextCursor: String?
     private var nextPostId: String?
@@ -300,6 +301,9 @@ final class AuthCoordinator: ObservableObject {
             followedIds = Set(bootstrap.follows.filter { $0.follower_id == bootstrap.userId && $0.accepted }.map(\.following_id))
             circlePostIds = Set(bootstrap.circlePosts.map(\.post_id))
             feed = bootstrap.posts.filter { !relationshipDeniedIds.contains($0.author_id) }
+            mutualContactIds = Set(bootstrap.follows.filter {
+                $0.following_id == bootstrap.userId && $0.accepted && followedIds.contains($0.follower_id)
+            }.map(\.follower_id)).subtracting(relationshipDeniedIds)
             profiles = bootstrap.profiles
             nextCursor = bootstrap.nextCursor
             nextPostId = bootstrap.nextPostId ?? bootstrap.posts.last?.id
@@ -613,6 +617,7 @@ final class AuthCoordinator: ObservableObject {
         feedGeneration += 1
         storiesGeneration += 1
         followedIds.remove(id)
+        mutualContactIds.remove(id)
         feed.removeAll { $0.author_id == id }
         for story in stories.filter({ $0.author_id == id }) { invalidateStory(story) }
         stories.removeAll { $0.author_id == id }
@@ -696,8 +701,10 @@ final class AuthCoordinator: ObservableObject {
         state = .signedIn(me: me)
     }
 
-    func sendPost(body: String, alt: String, path: String?, contentWarning: String = "") async throws {
-        let post = NewPost(body: body, media_path: path, alt: alt, content_warning: contentWarning)
+    func sendPost(body: String, alt: String, path: String?, contentWarning: String = "", media: [PostMediaInput]? = nil,
+                  poll: PostPollInput? = nil, collaborators: [String]? = nil) async throws {
+        let post = NewPost(body: body, media_path: path, alt: alt, content_warning: contentWarning,
+                           media: media, poll: poll, collaborators: collaborators)
         try await write { [api] token in
             try await api.publish(accessToken: token, post: post)
         }
@@ -790,6 +797,7 @@ final class AuthCoordinator: ObservableObject {
         savingProfile = false
         changingRelationships = []
         profiles = []
+        mutualContactIds = []
         nextCursor = nil
         nextPostId = nil
         profilePosts = []

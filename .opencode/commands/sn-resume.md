@@ -5,10 +5,10 @@ description: Riprendi SN dallo stato corrente senza ripetere le tappe concluse
 Carica app-development e sn-ios-xtool. Leggi AGENTS.md, tutto
 docs/MANUALE-PROGETTO.md, docs/PROSSIMA-SESSIONE.md e docs/STATO-IOS.md.
 Per la visione fino al rilascio usa docs/PERCORSO-APP-STORE.md.
-Checkpoint 24 novembre 2026: M0/M0.5 conclusi, M1 chiusa; M2 foto/video e
-player audio/pausa/background/VoiceOver confermati, viewer cloud multi-account aperti.
-Modifica nome/biografia M3.1 installata e verificata con fixture; riprendere dai gate
-reali/accessibilità del nuovo form, poi profili altrui/relazioni secondo lo stato.
+Checkpoint 26 novembre 2026: profili/relazioni e pubblicazione avanzata
+implementati. Leggere lo stato autorevole e il verbale
+`docs/evidence/ios-advanced-publishing-2026-11-26.md` per gate e prossimo incarico.
+M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
 Le vecchie istruzioni M1 nei prompt storici non prevalgono sulla memoria corrente.
 Implementa un solo incremento coerente con la richiesta, con test mirati e build
 xtool se cambia Swift. Preserva bearer/MFA/RLS, Origin web e no-store.

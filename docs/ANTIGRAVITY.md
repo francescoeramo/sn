@@ -14,16 +14,21 @@ I file sono aggiornati; il caricamento effettivo nell’app Antigravity non è s
 collaudato in questa sessione. I comandi `.opencode/commands/` appartengono a
 OpenCode: in Antigravity leggere GEMINI.md e richiamare le skill disponibili.
 
+
+Verifiche automatiche principali e build passate. Le evidenze UI residue a testo
+massimo sono aperte: non ripetere suite a ciclo senza una nuova richiesta del
+proprietario; dettagli nel verbale della pubblicazione avanzata.
+
 ## Prompt pronto
 
 ```text
 Riprendi SN. Leggi GEMINI.md, AGENTS.md, tutto docs/MANUALE-PROGETTO.md,
 docs/STATO-IOS.md, docs/PROSSIMA-SESSIONE.md e ios/README.md.
-Modifica nome/biografia M3.1 installata e verificata con fixture iPhone;
-restano prova sul proprio account e accessibilità del nuovo form. Poi prosegui
-M3.1 profili altrui/relazioni, un incremento alla volta. M2 player confermato,
-viewer cloud multi-account ancora aperti. Conserva le prove storiche e distingui
-test Linux, build, installazione, fixture e conferme reali. Preserva il lavoro
+Profili/relazioni e pubblicazione avanzata implementati. Leggi anche
+docs/evidence/ios-advanced-publishing-2026-11-26.md per contratto e prove.
+Riprendi dal prossimo incarico di STATO-IOS.md; conserva le evidenze storiche.
+Distingui test Linux, build Darwin, installazione, fixture e conferme reali.
+Restano prove cloud multi-account; preserva il lavoro
 locale e il divieto di accesso a credenziali/configurazioni provider/auth.
 ```
 

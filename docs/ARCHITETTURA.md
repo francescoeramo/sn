@@ -1,25 +1,18 @@
 # Architettura e lavoro ancora necessario
 
-## Checkpoint corrente — 24 novembre 2026
+## Checkpoint corrente — 26 novembre 2026
 
-M2 audio/pausa/background/VoiceOver confermati dal proprietario; viewer cloud
-multi-account resta aperto. Modifica nome/biografia M3.1 implementata, installata
-e verificata con fixture iPhone. Restano prova reale/accessibilità del nuovo form.
-[Stato autorevole e prossimo passo](STATO-IOS.md) ·
-[Prove del profilo](evidence/ios-profile-edit-2026-11-24.md).
-`GET/POST /api/native/profile` leggono e aggiornano esclusivamente nome e bio
-del chiamante: bearer obbligatorio prima dell’identità, MFA/RLS, colonne minime,
-no-store; POST rifiuta campi aggiuntivi e riusa `profileTextInput` del sito.
-Il client gestisce singolo invio, epoch logout, bootstrap concorrente ed esito
-ambiguo con rilettura esplicita; nessuna nuova migrazione o operazione cloud.
-Le sezioni datate precedenti conservano le evidenze storiche, non il prossimo incarico.
+Profili/relazioni e pubblicazione avanzata implementati.
+[Stato e prossimo incremento](STATO-IOS.md) ·
+[Contratto e prove](evidence/ios-advanced-publishing-2026-11-26.md).
+I verbali datati precedenti conservano le prove storiche.
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
-> [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
 ## Confini

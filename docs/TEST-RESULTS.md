@@ -38,12 +38,25 @@ Il proprietario conferma audio/pausa/background/VoiceOver del player M2 esistent
 [Contratto, prove e ripresa](evidence/ios-profile-edit-2026-11-24.md).
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
-> [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
+
+## 26 novembre 2026 — pubblicazione avanzata nativa
+
+108 XCTest Linux con shim Combine e 245 test server/regole in 17 file passati;
+lint/typecheck e build web/Darwin riusciti. Nuove prove su payload e null richiesti,
+ordine/metadati, sondaggi, contatti reciproci, scritture parziali senza retry.
+La regressione del contatto invitabile durante un blocco pendente è fallita prima
+del fix e poi passata. Build web fermata in alcuni tentativi dal controllo delle
+dipendenze Next; ripetizione finale riuscita senza aggiornare dipendenze.
+UI complete: carousel 106 e collaborazione 72 controlli; poll/lost parziali.
+Installazione finale Verifying 100%, impostazioni/app normale ripristinate.
+Revisione recapture per evidenze a testo massimo; stop dei cicli UI richiesto
+dal proprietario. Esiti effettivi nel [verbale](evidence/ios-advanced-publishing-2026-11-26.md).
 
 ## M2 finale e passaggio di consegne — 21 novembre 2026
 

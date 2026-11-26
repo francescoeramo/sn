@@ -571,20 +571,143 @@ it('visited timeline scopes author, excludes stories/circles and preserves tied-
 
 it('native relationships restrict bearer/MFA, target UUID and action body without cookie/Origin fallback', async () => {
   for (const path of ['native/relationship', 'native/requests']) {
-    for (const token of ['', 'Bearer invalid']) expect((await get(`${path}?id=${personId}`, token)).status).toBe(401);
+    for (const token of ['', 'Bearer invalid'])
+      expect((await get(`${path}?id=${personId}`, token)).status).toBe(401);
     fixture.mfa = true;
     expect((await get(`${path}?id=${personId}`, 'Bearer valid')).status).toBe(403);
     fixture.mfa = false;
   }
   expect((await get('native/relationship?id=invalid', 'Bearer valid')).status).toBe(400);
   expect((await get('native/requests?before=invalid', 'Bearer valid')).status).toBe(400);
-  for (const token of [undefined, 'Bearer invalid']) expect((await post('native/relationship', token, { target_id: personId, action: 'follow' })).status).toBe(401);
+  for (const token of [undefined, 'Bearer invalid'])
+    expect(
+      (await post('native/relationship', token, { target_id: personId, action: 'follow' })).status,
+    ).toBe(401);
   fixture.mfa = true;
-  expect((await post('native/relationship', 'Bearer valid', { target_id: personId, action: 'follow' })).status).toBe(403);
+  expect(
+    (await post('native/relationship', 'Bearer valid', { target_id: personId, action: 'follow' }))
+      .status,
+  ).toBe(403);
   fixture.mfa = false;
-  for (const action of ['profile', 'message', 'toggle']) expect((await post('native/relationship', 'Bearer valid', { target_id: personId, action })).status).toBe(400);
-  expect((await post('native/relationship', 'Bearer valid', { target_id: personId, action: 'follow', follower_id: 'other' })).status).toBe(400);
+  for (const action of ['profile', 'message', 'toggle'])
+    expect(
+      (await post('native/relationship', 'Bearer valid', { target_id: personId, action })).status,
+    ).toBe(400);
+  expect(
+    (
+      await post('native/relationship', 'Bearer valid', {
+        target_id: personId,
+        action: 'follow',
+        follower_id: 'other',
+      })
+    ).status,
+  ).toBe(400);
   const response = await get(`native/relationship?id=${personId}`, 'Bearer valid');
   expect(response.status).toBe(200);
   expect(response.headers.get('cache-control')).toContain('no-store');
+});
+
+it('passes ordered carousel and collaboration invitations to the authenticated domain', async () => {
+  const media = [
+    { media_path: 'native-user/a', alt: 'Prima', caption: 'A' },
+    { media_path: 'native-user/b', alt: 'Seconda', caption: 'B' },
+  ];
+  const collaborators = ['00000000-0000-4000-8000-000000000020'];
+  expect(
+    (
+      await post('native/post', 'Bearer valid', {
+        body: '',
+        kind: 'post',
+        media_path: null,
+        alt: '',
+        media,
+        collaborators,
+      })
+    ).status,
+  ).toBe(200);
+  expect(mutate).toHaveBeenCalledWith(
+    expect.objectContaining({ media, collaborators, type: 'post' }),
+    false,
+    fixture.identity,
+  );
+});
+it('rejects a poll with carousel media before any write', async () => {
+  expect(
+    (
+      await post('native/post', 'Bearer valid', {
+        body: 'Domanda?',
+        kind: 'post',
+        media_path: null,
+        alt: '',
+        poll: { options: ['Uno', 'Due'], duration: null },
+        media: [{ media_path: 'native-user/a', alt: '', caption: '' }],
+      })
+    ).status,
+  ).toBe(400);
+  expect(mutate).not.toHaveBeenCalled();
+});
+it('accepts polls without expiry and rejects duplicate collaborators', async () => {
+  const data = {
+    body: 'Domanda?',
+    kind: 'post',
+    media_path: null,
+    alt: '',
+    poll: { options: ['Uno', 'Due'], duration: null },
+  };
+  expect((await post('native/post', 'Bearer valid', data)).status).toBe(200);
+  vi.mocked(mutate).mockClear();
+  expect(
+    (
+      await post('native/post', 'Bearer valid', {
+        ...data,
+        poll: undefined,
+        collaborators: [
+          '00000000-0000-4000-8000-000000000020',
+          '00000000-0000-4000-8000-000000000020',
+        ],
+      })
+    ).status,
+  ).toBe(400);
+  expect(mutate).not.toHaveBeenCalled();
+});
+
+it('accepts ten complete Unicode photo captions above 24 KB only on native publishing', async () => {
+  const media = Array.from({ length: 10 }, (_, index) => ({
+    media_path: `native-user/${index}`,
+    alt: 'Foto',
+    caption: '界'.repeat(2200),
+  }));
+  expect(
+    (
+      await post('native/post', 'Bearer valid', {
+        body: 'Carousel',
+        kind: 'post',
+        media_path: null,
+        alt: '',
+        media,
+      })
+    ).status,
+  ).toBe(200);
+  vi.mocked(mutate).mockClear();
+  expect(
+    (
+      await post('native/post', 'Bearer valid', {
+        body: 'Post',
+        kind: 'post',
+        media_path: null,
+        alt: '',
+        padding: 'x'.repeat(192_000),
+      })
+    ).status,
+  ).toBe(413);
+  expect(
+    (
+      await post('native/profile', 'Bearer valid', {
+        display_name: 'Nome',
+        bio: '',
+        padding: 'x'.repeat(24_000),
+      })
+    ).status,
+  ).toBe(413);
+  expect(mutate).not.toHaveBeenCalled();
 });

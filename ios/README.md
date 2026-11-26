@@ -1,5 +1,34 @@
 # SN per iOS: SwiftUI e xtool
 
+<!-- sn-ios-context:start -->
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](../docs/STATO-IOS.md) · [Contratto e prove della pubblicazione](../docs/evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
+<!-- sn-ios-context:end -->
+
+## Compositore avanzato — 26 novembre 2026
+
+Carousel, sondaggi e apertura collaborazioni/inviti implementati. Contratto,
+prove, installazione e limiti nel
+[verbale corrente](../docs/evidence/ios-advanced-publishing-2026-11-26.md).
+Stato autorevole e prossimo incremento in [STATO-IOS.md](../docs/STATO-IOS.md).
+
+Runner USB: solo fixture sintetiche riconoscibili, nessuna galleria o scrittura
+cloud. Ogni esecuzione ripristina tema, testo e avvio normale nel finally:
+
+```bash
+/home/fra/pymobile3-venv/bin/python scripts/check-ios-advanced-composer.py --mode carousel --output .impeccable/review/advanced-carousel
+/home/fra/pymobile3-venv/bin/python scripts/check-ios-advanced-composer.py --mode poll --output .impeccable/review/advanced-poll
+/home/fra/pymobile3-venv/bin/python scripts/check-ios-advanced-composer.py --mode collaboration --output .impeccable/review/advanced-collaboration
+/home/fra/pymobile3-venv/bin/python scripts/check-ios-advanced-composer.py --mode lost --output .impeccable/review/advanced-lost
+```
+
+Comandi dalla root del repository, dopo build/installazione secondo le procedure
+esistenti. Il retry del runner riguarda solo il primo avvio locale senza alcun
+input, mai una pubblicazione. I verbali seguenti restano storici.
+
 ## Relazioni native — 26 novembre 2026
 
 Implementati comandi espliciti Segui, Annulla richiesta/Smetti di seguire,

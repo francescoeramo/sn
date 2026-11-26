@@ -68,7 +68,16 @@ it('reads exactly the three M1 areas with the verified user client and minimal c
   expect(result.me).toEqual({ id: 'fixture-user', username: 'fixture', display_name: 'Fixture' });
   expect(result.posts).toEqual(fixture.rows.posts);
   expect(result.follows).toEqual(fixture.rows.follows);
-  expect(fixture.calls).toContainEqual(['follows', 'eq', 'follower_id', 'fixture-user']);
+  const columns = fixture.calls.find(
+    ([table, operation]) => table === 'posts' && operation === 'select',
+  )?.[2];
+  expect(columns).toContain('alt,caption,position');
+  expect(columns).toContain('poll:polls(post_id,closes_at,options:poll_options(id,body,position))');
+  expect(fixture.calls).toContainEqual([
+    'follows',
+    'or',
+    'follower_id.eq.fixture-user,following_id.eq.fixture-user',
+  ]);
   for (const [, operation, columns] of fixture.calls) {
     if (operation === 'select') expect(columns).not.toContain('*');
   }

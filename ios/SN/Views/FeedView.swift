@@ -184,9 +184,17 @@ struct PostRow: View {
             }
             if post.content_warning?.isEmpty != false || revealed {
                 if !post.body.isEmpty { Text(post.body).textSelection(.enabled) }
+                if let poll = post.poll {
+                    Label("Sondaggio", systemImage: "chart.bar")
+                    ForEach(poll.options.sorted { $0.position < $1.position }) { option in
+                        Text(option.body)
+                    }
+                    Text("Voto e risultati disponibili nella versione web.").font(.footnote)
+                }
                 ForEach(post.attachments) { media in
                     if media.media_type?.hasPrefix("image/") == true {
                         PrivatePostImage(path: media.media_path, alt: media.alt)
+                        if let caption = media.caption, !caption.isEmpty { Text(caption).font(.subheadline) }
                     } else {
                         Label("Allegato non ancora disponibile nell’app", systemImage: "paperclip")
                             .font(.footnote).foregroundStyle(.primary)

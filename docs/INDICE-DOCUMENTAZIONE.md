@@ -1,11 +1,21 @@
 # Indice e manutenzione della documentazione
 
-Revisione del 21 novembre 2026. Tutti i Markdown mantenuti del progetto sono stati
+<!-- sn-ios-context:start -->
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
+<!-- sn-ios-context:end -->
+
+Revisione del 26 novembre 2026. Tutti i Markdown mantenuti del progetto sono stati
 allineati al punto di riferimento iOS; i verbali storici non vengono trasformati
 in nuove prove. I report generati `graphify-out/**/GRAPH_REPORT.md`, le dipendenze
 e gli output di build non sono documenti operativi da riscrivere manualmente.
 
 ## Punti di ingresso
+
+- [Pubblicazione avanzata iOS](evidence/ios-advanced-publishing-2026-11-26.md): carousel, sondaggi e apertura collaborazioni/inviti, prove e limiti.
 
 - [Percorso fino all'App Store](PERCORSO-APP-STORE.md): piano del 14 novembre 2026,
   dal checkpoint M3.1 a distribuzione, manutenzione e aggiornamenti.

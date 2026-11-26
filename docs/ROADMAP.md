@@ -1,20 +1,16 @@
 # SN — lavoro confermato
 
-## Checkpoint corrente — 24 novembre 2026
+## Checkpoint corrente — 26 novembre 2026
 
-M2 audio/pausa/background/VoiceOver confermati dal proprietario; viewer cloud
-multi-account resta aperto. Modifica nome/biografia M3.1 implementata, installata
-e verificata con fixture iPhone. Restano prova reale/accessibilità del nuovo form.
-[Stato autorevole e prossimo passo](STATO-IOS.md) ·
-[Prove del profilo](evidence/ios-profile-edit-2026-11-24.md).
-Le sezioni datate precedenti conservano le evidenze storiche, non il prossimo incarico.
+Stato e priorità in [STATO-IOS.md](STATO-IOS.md); pubblicazione avanzata nel
+[verbale dedicato](evidence/ios-advanced-publishing-2026-11-26.md). Le sezioni datate precedenti sono storiche.
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
-> [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
 Revisione iOS al 27 ottobre 2026; i dati cloud e i verbali del 15/19 ottobre restano riferiti alle rispettive verifiche. `PRODUCT.md` contiene i vincoli correnti; i documenti precedenti possono descrivere fasi superate. Nessuna monetizzazione pubblicitaria. Il completamento locale non equivale al collaudo o al deploy cloud.

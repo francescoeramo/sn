@@ -1,5 +1,38 @@
 # Stato iOS — punto di riferimento per le sessioni
 
+<!-- sn-ios-context:start -->
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
+<!-- sn-ios-context:end -->
+
+## Pubblicazione avanzata — 26 novembre 2026
+
+Implementati carousel fino a 10 foto con ordine, descrizioni VoiceOver e
+didascalie; sondaggi con 2–4 risposte e durata; apertura collaborazioni con
+massimo 10 inviti ai contatti reciproci. API native/post e RPC esistenti,
+bearer/MFA/RLS preservati, nessuna migrazione o modifica cloud.
+Il bootstrap include metadati dei nuovi contenuti e le due direzioni dei follow
+propri. Un blocco pendente rimuove anche i contatti invitabili, senza ripristino
+da refresh concorrenti: regressione riprodotta e poi corretta.
+
+108 XCTest Linux e 245 test server/regole passati; lint, typecheck e build
+web/Darwin passati; installazione finale Verifying 100%. UI carousel 106 e
+collaborazione 72 controlli passati. Suite poll/lost parziali; revisione recapture
+per le catture a testo massimo, stop alle ripetizioni richiesto dal proprietario.
+Esiti e limiti nel
+[verbale dedicato](evidence/ios-advanced-publishing-2026-11-26.md).
+Lo sviluppo non chiude voto/risultati o ciclo degli album nativi; multi-account
+cloud e nuovo ascolto VoiceOver restano aperti.
+
+Il checkpoint relazioni a0f1001 è già su origin/main. Prossimo incremento:
+M3.2 dettaglio post/commenti/reazioni/salvati, con contratto di una singola fetta.
+Gestione globale bloccati ancora aperta senza bypass RLS. Questo aggiornamento
+prevale sui prossimi passi dei verbali precedenti, anche se hanno la stessa data.
+Quota residua del servizio non osservabile.
+
 ## Relazioni native — 26 novembre 2026
 
 Implementati comandi espliciti Segui, Annulla richiesta/Smetti di seguire,

@@ -13,6 +13,7 @@ struct FeedMedia: Decodable, Identifiable, Sendable {
     let media_type: String?
     let alt: String
     let position: Int
+    var caption: String? = nil
 }
 
 struct FeedPost: Decodable, Identifiable, Sendable {
@@ -27,6 +28,7 @@ struct FeedPost: Decodable, Identifiable, Sendable {
     let content_warning: String?
     let media: [FeedMedia]?
     let circle_links: [CirclePostLink]?
+    var poll: FeedPoll? = nil
 
     var attachments: [FeedMedia] {
         if let media, !media.isEmpty { return media.sorted { $0.position < $1.position } }
@@ -67,8 +69,11 @@ struct NewPost: Encodable, Sendable {
     var alt: String
     var content_warning: String = ""
     var kind = "post"
+    var media: [PostMediaInput]? = nil
+    var poll: PostPollInput? = nil
+    var collaborators: [String]? = nil
 
-    enum CodingKeys: String, CodingKey { case body, media_path, alt, content_warning, kind }
+    enum CodingKeys: String, CodingKey { case body, media_path, alt, content_warning, kind, media, poll, collaborators }
     func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
         try values.encode(body, forKey: .body)
@@ -76,6 +81,9 @@ struct NewPost: Encodable, Sendable {
         try values.encode(alt, forKey: .alt)
         try values.encode(content_warning, forKey: .content_warning)
         try values.encode(kind, forKey: .kind)
+        try values.encodeIfPresent(media, forKey: .media)
+        try values.encodeIfPresent(poll, forKey: .poll)
+        try values.encodeIfPresent(collaborators, forKey: .collaborators)
     }
 }
 
@@ -108,4 +116,32 @@ struct PersonProfile: Decodable, Sendable {
     let display_name: String
     let bio: String
     let is_private: Bool
+}
+
+struct PostMediaInput: Encodable, Sendable {
+    let media_path: String
+    var media_type = "image/jpeg"
+    let alt: String
+    let caption: String
+}
+struct PostPollInput: Encodable, Sendable {
+    let options: [String]
+    let duration: Int?
+    enum CodingKeys: String, CodingKey { case options, duration }
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(options, forKey: .options)
+        try values.encode(duration, forKey: .duration)
+    }
+}
+
+struct FeedPoll: Decodable, Sendable {
+    let post_id: String
+    let closes_at: String?
+    let options: [Option]
+    struct Option: Decodable, Identifiable, Sendable {
+        let id: String
+        let body: String
+        let position: Int
+    }
 }

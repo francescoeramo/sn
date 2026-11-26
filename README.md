@@ -1,12 +1,11 @@
 # SN
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 24 novembre 2026:** M0/M0.5 concluse, M1 chiusa; M2 foto/video
-> funzionanti, audio/pausa/background/VoiceOver confermati. Viewer cloud multi-account aperti.
-> Modifica nome/biografia M3.1 implementata, installata e verificata con fixture su iPhone.
-> [Stato](docs/STATO-IOS.md) · [Piano M2](docs/PIANO-IOS-M2.md) · [Ripresa](docs/PROSSIMA-SESSIONE.md)
-> Restano prova reale e accessibilità del nuovo form; prossimo dominio M3.1 profili/relazioni.
-> I verbali datati sotto sono storici; prevale lo stato corrente.
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](docs/STATO-IOS.md) · [Contratto e prove della pubblicazione](docs/evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
 SN è un social per un piccolo gruppo di amici, con interfaccia in italiano e inglese. Ha un feed finito, profili privati per impostazione predefinita, nuovi messaggi cifrati e nessuna pubblicità.

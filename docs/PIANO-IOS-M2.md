@@ -1,13 +1,19 @@
 # M2 — Storie native iOS
 
-## Checkpoint corrente — 24 novembre 2026
+<!-- sn-ios-context:start -->
+> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
+> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
+> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
+> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+> I verbali datati precedenti restano storici; prevale lo stato corrente.
+<!-- sn-ios-context:end -->
 
-M2 audio/pausa/background/VoiceOver confermati dal proprietario; viewer cloud
-multi-account resta aperto. Modifica nome/biografia M3.1 implementata, installata
-e verificata con fixture iPhone. Restano prova reale/accessibilità del nuovo form.
-[Stato autorevole e prossimo passo](STATO-IOS.md) ·
-[Prove del profilo](evidence/ios-profile-edit-2026-11-24.md).
-Le sezioni datate precedenti conservano le evidenze storiche, non il prossimo incarico.
+## Checkpoint corrente — 26 novembre 2026
+
+Profili/relazioni e pubblicazione avanzata implementati.
+[Stato e prossimo incremento](STATO-IOS.md) ·
+[Contratto e prove](evidence/ios-advanced-publishing-2026-11-26.md).
+I verbali datati precedenti conservano le prove storiche.
 
 ## Stato al 21 novembre 2026
 
