@@ -1,4 +1,9 @@
 import { z } from 'zod';
+
+// Browser validation runs under a CSP without unsafe-eval. Skip Zod's JIT
+// capability probe; the server keeps its normal validation configuration.
+if (typeof window !== 'undefined') z.config({ jitless: true });
+
 export const LIMITS = {
   file: 3 * 1024 * 1024,
   videoFile: 20_000_000,

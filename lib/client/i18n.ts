@@ -4,6 +4,8 @@ export const LANGUAGE_STORAGE_KEY = 'sn-language';
 
 // Product copy only: content supplied by people never enters this dictionary.
 const english: Record<string, string> = {
+  'Vai ai contenuti': 'Skip to content',
+  'Beta privata': 'Private beta',
   Canali: 'Channels',
   Attività: 'Activities',
   'Canale ·': 'Channel ·',

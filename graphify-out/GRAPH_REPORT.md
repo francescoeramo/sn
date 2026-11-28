@@ -1,49 +1,51 @@
-# Graph Report - sn  (2026-11-24)
+# Graph Report - sn  (2026-11-28)
 
 ## Corpus Check
-- 274 files · ~215,549 words
+- 295 files · ~238,538 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 6, .resolved 2, .example 1)
 
 ## Summary
-- 2591 nodes · 6018 edges · 204 communities (124 shown, 80 thin omitted)
-- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 760 edges (avg confidence: 0.86)
+- 2808 nodes · 6697 edges · 211 communities (132 shown, 79 thin omitted)
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 886 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `18febaa7`
+- Built from commit: `2e8d3172`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- APIClient
+- NativeStory
 - api/[...path]/route.ts
 - rules.ts
 - chat-conversation.tsx
 - 20260909094232_initial_social.sql
 - types.ts
+- StoryVideo.swift
+- social-app.tsx
 - crypto/chat.ts
 - SN — Piano app nativa iOS (SwiftUI)
 - Prompt di progetto — "SN" (nome temporaneo)
 - 20260926130000_collaborative_posts.sql
-- prepareMedia
+- events-panel.tsx
 - language-provider.tsx
 - 20261015170711_timed_account_bans.sql
-- social-app.tsx
+- Control
 - package.json
 - Funzionalità del Sistema
 - MockAPI
 - 20260923160225_circles.sql
 - 20260926140000_expressiveness.sql
 - compilerOptions
-- ProfileText
+- Sendable
 - opencode.sn.json
 - 20260925180000_event_details_and_album.sql
 - devDependencies
 - 20260911085314_chat_lifecycle.sql
 - 20260913171500_group_chat_foundation.sql
 - 20260925163701_simple_events.sql
-- .seal
+- Data
 - CodingKeys
 - 20260913180500_encrypted_group_messages.sql
 - public.claim_media_cleanup
@@ -52,7 +54,7 @@
 - ap/[...path]/route.ts
 - 20260909200015_ephemeral_chat.sql
 - private.circle_image_available
-- group-chat-conversation.tsx
+- security-settings.tsx
 - Parte A — Supabase
 - dependencies
 - scripts
@@ -76,19 +78,19 @@
 - 20260918085645_moderator_account_controls.sql
 - private.before_signup
 - 20260912153500_account_sessions.sql
-- eslint.config.mjs
+- digest-panel.tsx
 - posts_body_full_text
 - 20260912164500_auth_rate_limits.sql
 - public.federation_actor_keys
 - postcss.config.mjs
 - SN — manuale operativo del progetto
-- TokenPair
+- Web SN — rifinitura Unslop e verifica locale, 28 novembre 2026
 - Risultati delle verifiche
-- Control
+- APIClient
 - SN — Product
-- .body
-- security-settings.tsx
-- INDICE-DOCUMENTAZIONE.md
+- Interfaccia nativa iOS — incremento M1
+- FeedView.swift
+- STATO-IOS.md
 - Architettura e lavoro ancora necessario
 - Decisioni del 9 settembre 2026
 - Funzioni sociali successive al collaudo cloud
@@ -97,46 +99,45 @@
 - Piano di continuità — profili, carousel, Home e condivisione
 - Piano di continuità — UX mobile, navigazione e registrazione
 - 20261015171422_enforce_mfa_database_access.sql
-- StorySlide
+- check-ios-auth-ui.py
 - Chat cifrata, protocollo v1
 - SN
 - Email di autenticazione e Resend
 - PackageDescription
 - M2 — Storie native iOS
 - SN per iOS: SwiftUI e xtool
-- Project Instructions
+- ios-advanced-publishing-2026-11-26.md
 - SN — percorso dal checkpoint all'App Store e alla manutenzione
-- Sendable
-- M1HTTPFixture
+- .restore
+- RelationshipAction
 - SKILL.md
-- primitives.tsx
+- APIClientProtocol
 - prepare-ios-dev.py
 - 20261019134743_close_metadata_assurance_gaps.sql
 - 20261019134742_separate_account_deletion_intent.sql
-- MemoryTokenStore
-- backup.mjs
-- SwiftUI
+- .setBootstrapResult
+- backup-storage.mjs
+- EditProfileView
 - check-ios-fixture-contrast.py
 - Foundation
 - DevelopmentNetworkTests
 - test-ios-m1-runner.py
-- check-ios-auth-ui.py
 - check-ios-session.sh
 - Riprendere SN — istruzioni per sessioni e modelli futuri
 - run
 - StoryVideoSurface
-- M1RunnerTests
+- database
 - Consolidamento del 27 ottobre 2026
 - ApiError
-- Data
-- APIError
-- FeedView.swift
-- StoriesTests
+- PersonTimeline
+- ChatCryptoTests.swift
+- Relationship
+- native-relationships.ts
 - 13. Client iOS M1 — 23 ottobre 2026
 - Stato iOS — punto di riferimento per le sessioni
-- ios/README.md
-- ComposePostView
-- StoryVideoController
+- M2 — conferme del proprietario, 21 novembre 2026
+- .body
+- .body
 - 4. Architettura e flussi
 - Verifiche
 - 9. Roadmap approvata e ordine di esecuzione
@@ -144,55 +145,64 @@
 - 6. Sicurezza, privacy e responsabilità
 - 7. Configurazione e operatività
 - SN — lavoro confermato
-- String
+- Profili degli autori iOS — 26 novembre 2026
 - Indice e manutenzione della documentazione
+- PostCursor
 - iOS M0.5 — prova di compatibilità crittografica
-- engines
 - ios-network-recovery-2026-10-27.md
 - ios-m2-stories-read-2026-10-27.md
-- Interfaccia nativa iOS — incremento M1
+- backup.mjs
 - Check M0 #1 — prima esecuzione su iPhone e diagnosi rete/backend
 - set_dynamic_type
 - .importFile
-- Consolidamento del 27 ottobre 2026
-- ios-m1-profile-race-2026-10-27.md
-- run
-- Sviluppo di app
-- Collaudo M1 su iPhone — 24 ottobre 2026
-- ios-m1-read-cancellation-2026-10-27.md
-- PERCORSO-APP-STORE.md
-- NativeStory
-- SN
 - vitest
+- ios-m1-profile-race-2026-10-27.md
+- M1DeviceChecks.swift
+- Sviluppo di app
+- M1HTTPFixture
+- ios-m1-read-cancellation-2026-10-27.md
+- SN con OpenCode
+- M1RunnerTests
+- Sviluppo iOS di SN
+- ProfileText
 - Accettazione M2.1 e arresto sessione
-- Verifica storie native M2 — 21 novembre 2026
-- run
+- NewPost
+- MemoryTokenStore
 - AuthCoordinator
-- CodingKeys
-- Error
-- ErrorMessages
+- PersonProfileView
+- Project Instructions
+- SN
 - 1. In breve
 - run
+- Collaudo M1 su iPhone — 24 ottobre 2026
 - 5. Funzionalità: stato reale
-- database
-- .body
-- EditProfileView
+- FollowRequestsView
+- Failure
+- AppConfig
 - Modifica del proprio profilo — 24 novembre 2026
-- Session.swift
-- State
-- XCTestCase
+- Relazioni native — 26 novembre 2026
+- TokenStoreError
+- SwiftUI
+- ErrorMessages
+- Verifica storie native M2 — 21 novembre 2026
+- APIError.swift
+- run
+- run
+- run
+- security-regressions.test.ts
+- proxy.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `AuthCoordinator` - 139 edges
-2. `MockAPI` - 125 edges
-3. `MemoryTokenStore` - 59 edges
-4. `AuthCoordinatorTests` - 53 edges
-5. `ApiError` - 48 edges
-6. `SocialApp()` - 43 edges
-7. `TokenPair` - 42 edges
-8. `checked()` - 37 edges
-9. `APIClient` - 35 edges
-10. `POST()` - 34 edges
+1. `AuthCoordinator` - 151 edges
+2. `MockAPI` - 135 edges
+3. `MemoryTokenStore` - 62 edges
+4. `AuthCoordinatorTests` - 54 edges
+5. `ApiError` - 52 edges
+6. `TokenPair` - 44 edges
+7. `SocialApp()` - 43 edges
+8. `checked()` - 42 edges
+9. `APIClient` - 40 edges
+10. `PostCursor` - 36 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `4.8 Modifiche server` --references--> `sameOrigin()`  [INFERRED]
@@ -209,23 +219,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (204 total, 80 thin omitted)
+## Communities (211 total, 79 thin omitted)
 
-### Community 0 - "APIClient"
-Cohesion: 0.19
-Nodes (3): APIClient, .decoder, .encoder
+### Community 0 - "NativeStory"
+Cohesion: 0.05
+Nodes (27): State, loading, mfaRequired, signedIn, signedOut, NativeStoriesPage, NativeStory, .attachment (+19 more)
 
 ### Community 1 - "api/[...path]/route.ts"
-Cohesion: 0.11
-Nodes (44): body(), Context, dynamic, errorResponse(), GET(), json(), maxDuration, mfaState() (+36 more)
+Cohesion: 0.14
+Nodes (36): Context, dynamic, GET(), maxDuration, mfaState(), runtime, postCursorInput, userId (+28 more)
 
 ### Community 2 - "rules.ts"
 Cohesion: 0.06
-Nodes (72): clearChatStore(), ago(), applyDemo(), buildDemoDigest(), clearDemo(), demoDigestPeriod(), expireDemoBans(), initializeChat() (+64 more)
+Nodes (78): clearChatStore(), ago(), applyDemo(), buildDemoDigest(), clearDemo(), demoDigestPeriod(), expireDemoBans(), initializeChat() (+70 more)
 
 ### Community 3 - "chat-conversation.tsx"
-Cohesion: 0.18
-Nodes (24): ChatConversation(), settingsChange(), chatAction(), syncConversation(), chatRequest(), DecryptedMessage, prepareSession(), readConversation() (+16 more)
+Cohesion: 0.14
+Nodes (31): ChatConversation(), settingsChange(), GroupChatConversation(), groupRequest(), OpenGroupMessage, openMessages(), chatAction(), syncConversation() (+23 more)
 
 ### Community 4 - "20260909094232_initial_social.sql"
 Cohesion: 0.06
@@ -233,11 +243,19 @@ Nodes (60): blocks_target, comments_author, comments_post, federation_due, follo
 
 ### Community 5 - "types.ts"
 Cohesion: 0.05
-Nodes (41): AlbumItem, ChatGroup, ChatGroupInvite, ChatGroupMessage, ChatGroupReceipt, ChatSettings, CircleMember, CirclePost (+33 more)
+Nodes (45): ACTION_FAILURE, actionErrorMessage(), Action, AlbumItem, ChatGroup, ChatGroupInvite, ChatGroupMember, ChatGroupMessage (+37 more)
+
+### Community 6 - "StoryVideo.swift"
+Cohesion: 0.24
+Nodes (6): AVKit, CoreTransferable, ExportSessionBox, StoryVideoPreparation, PhotosUI, UniformTypeIdentifiers
+
+### Community 7 - "social-app.tsx"
+Cohesion: 0.07
+Nodes (57): Demo(), Home(), AuthScreen(), Props, Props, NotesReview(), PostNotes(), ReviewNote() (+49 more)
 
 ### Community 8 - "crypto/chat.ts"
 Cohesion: 0.14
-Nodes (25): aad(), aes(), AnyChatContext, base64(), ChatContext, ClearMessage, GroupChatContext, LocalDevice (+17 more)
+Nodes (24): aad(), aes(), AnyChatContext, base64(), ChatContext, ClearMessage, GroupChatContext, newDevice() (+16 more)
 
 ### Community 9 - "SN — Piano app nativa iOS (SwiftUI)"
 Cohesion: 0.07
@@ -251,29 +269,33 @@ Nodes (11): Contesto e obiettivo, Decisione confermata: eliminazione in chat, De
 Cohesion: 0.18
 Nodes (12): album_items_post_created, collaborators_user, private.album_item_available(), private.can_read_asset(), private.circle_image_available(), private.event_photo_available(), public.album_items, public.claim_media_cleanup() (+4 more)
 
-### Community 12 - "prepareMedia"
-Cohesion: 0.13
-Nodes (20): CircleMark(), CirclePanel(), createCircle(), updateCircle(), uploadCircleImage(), CollaborationPanel(), addItem(), EventRow() (+12 more)
+### Community 12 - "events-panel.tsx"
+Cohesion: 0.09
+Nodes (29): CircleMark(), CirclePanel(), createCircle(), updateCircle(), uploadCircleImage(), CollaborationPanel(), addItem(), EventRow() (+21 more)
 
 ### Community 13 - "language-provider.tsx"
 Cohesion: 0.12
-Nodes (22): metadata, RootLayout(), LanguageContext, LanguageProvider(), originalAttributes, originalText, renderedAttributes, renderedText (+14 more)
+Nodes (24): metadata, RootLayout(), isExcluded(), LanguageContext, LanguageProvider(), originalAttributes, originalText, renderedAttributes (+16 more)
 
 ### Community 14 - "20261015170711_timed_account_bans.sql"
 Cohesion: 0.14
 Nodes (6): private.can_message(), private.can_see_author(), private.member(), public.moderation_accounts(), public.profile_connections(), public.receive_federated_activity()
 
-### Community 15 - "social-app.tsx"
-Cohesion: 0.06
-Nodes (46): Demo(), Home(), AuthScreen(), Props, Props, channelLabels, DigestPanel(), frequencyLabels (+38 more)
+### Community 15 - "Control"
+Cohesion: 0.09
+Nodes (12): Control, .malformedResponse, .offscreenFixture, .personMode, .relationshipMode, .requests, .storiesFixture, .storyPagesFixture (+4 more)
 
 ### Community 16 - "package.json"
-Cohesion: 0.10
-Nodes (19): author, description, keywords, license, name, private, type, version (+11 more)
+Cohesion: 0.08
+Nodes (23): author, description, engines, node, keywords, license, name, private (+15 more)
 
 ### Community 17 - "Funzionalità del Sistema"
 Cohesion: 0.17
 Nodes (12): 10. Messaggistica diretta: conservazione, Chat temporanea e stati, 1. Feed e Profili, 2. Storie con Autoplay e Player Avanzato, 3. Reels / Video Brevi, 4. Cerchie e spazi condivisi, 5. Eventi semplici, 6. Digest scelto dall’utente, 7. Post collaborativi e album condivisi (+4 more)
+
+### Community 18 - "MockAPI"
+Cohesion: 0.06
+Nodes (11): APIError, .code, invalidResponse, .isConnectivityFailure, .isDefinitiveSessionFailure, .isUnauthorized, .mayHaveCommitted, server (+3 more)
 
 ### Community 19 - "20260923160225_circles.sql"
 Cohesion: 0.15
@@ -287,9 +309,9 @@ Nodes (13): comments_parent, private.can_react(), private.can_share(), private.c
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
-### Community 22 - "ProfileText"
-Cohesion: 0.28
-Nodes (4): ProfileText, .isValid, .normalized, ProfileEditTests
+### Community 22 - "Sendable"
+Cohesion: 0.21
+Nodes (18): .homePosts, .regularPosts, CirclePostLink, FeedFollow, FeedMedia, FeedPage, FeedPoll, FeedPost (+10 more)
 
 ### Community 23 - "opencode.sn.json"
 Cohesion: 0.05
@@ -315,13 +337,13 @@ Nodes (8): chat_group_invites_invitee, chat_group_members_user, private.in_chat_
 Cohesion: 0.21
 Nodes (9): event_responses_user, event_updates_event_created, events_circle_start, events_start, private.can_see_event(), public.create_event(), public.event_responses, public.event_updates (+1 more)
 
-### Community 29 - ".seal"
-Cohesion: 0.28
-Nodes (10): Crypto, CryptoKit, ChatClearMessage, ChatContext, ChatDevice, ChatLocalDevice, ChatMedia, ChatPacket (+2 more)
+### Community 29 - "Data"
+Cohesion: 0.07
+Nodes (40): Crypto, CryptoKit, ChatClearMessage, ChatContext, ChatCrypto, ChatCryptoError, expired, invalidAttachment (+32 more)
 
 ### Community 30 - "CodingKeys"
-Cohesion: 0.07
-Nodes (26): CodingKeys, alt, body, content_warning, kind, media_path, CodingKeys, accessToken (+18 more)
+Cohesion: 0.10
+Nodes (20): CodingKeys, accessToken, circlePosts, code, displayName, expiresAt, factorId, follows (+12 more)
 
 ### Community 31 - "20260913180500_encrypted_group_messages.sql"
 Cohesion: 0.23
@@ -347,9 +369,9 @@ Nodes (6): messages_expiry, private.can_read_asset(), private.message_guard(), p
 Cohesion: 0.33
 Nodes (3): private.circle_image_available(), public.claim_media_cleanup(), public.create_circle()
 
-### Community 38 - "group-chat-conversation.tsx"
-Cohesion: 0.19
-Nodes (17): GroupChatConversation(), groupRequest(), OpenGroupMessage, openMessages(), demoGroups(), GroupChatPanel(), groupsRequest(), Empty() (+9 more)
+### Community 38 - "security-settings.tsx"
+Cohesion: 0.24
+Nodes (9): AccountSession, Enrollment, Factor, mfaRequest(), MfaState, SecuritySettings(), sessionDate(), sessionsRequest() (+1 more)
 
 ### Community 39 - "Parte A — Supabase"
 Cohesion: 0.07
@@ -403,37 +425,41 @@ Nodes (3): public.story_views, story_views_story_time, story_views_viewer_time
 Cohesion: 0.50
 Nodes (3): printWidth, singleQuote, trailingComma
 
-### Community 91 - "SN — manuale operativo del progetto"
-Cohesion: 0.11
-Nodes (19): 10. Regole pratiche per chi interviene, 11. Riferimenti di progetto, 12. Audit di sicurezza del 19 ottobre 2026, 2. Avvio rapido e orientamento, 3. Mappa del repository, 8. Test e livello di evidenza, Accettazione del proprietario — 27 ottobre 2026, fine sessione, Aggiornamento iOS — 21 novembre 2026 (+11 more)
+### Community 63 - "digest-panel.tsx"
+Cohesion: 0.22
+Nodes (7): channelLabels, DigestPanel(), frequencyLabels, Props, reasonFor(), DigestPanel, DigestItem
 
-### Community 92 - "TokenPair"
-Cohesion: 0.13
-Nodes (5): KeychainTokenStore, .baseQuery, LoginResponse, TokenPair, .expiryDate
+### Community 91 - "SN — manuale operativo del progetto"
+Cohesion: 0.09
+Nodes (23): 10. Regole pratiche per chi interviene, 11. Riferimenti di progetto, 12. Audit di sicurezza del 19 ottobre 2026, 2. Avvio rapido e orientamento, 3. Mappa del repository, 8. Test e livello di evidenza, Accettazione del proprietario — 27 ottobre 2026, fine sessione, Aggiornamento iOS — 21 novembre 2026 (+15 more)
+
+### Community 92 - "Web SN — rifinitura Unslop e verifica locale, 28 novembre 2026"
+Cohesion: 0.25
+Nodes (7): Direzione e passaggi Unslop, Perimetro ed evidenze, Revisione sicurezza mirata, Skill cercate, installate e applicate, Traduzione e lavoro DOM, Verifiche, Web SN — rifinitura Unslop e verifica locale, 28 novembre 2026
 
 ### Community 93 - "Risultati delle verifiche"
 Cohesion: 0.06
-Nodes (32): 10 settembre 2026 — salvati e avvisi, 11 settembre 2026 — backup e ripristino, 11 settembre 2026 — ciclo di vita della chat, 11 settembre 2026 — recupero account, 11 settembre 2026 — registro di moderazione, 11 settembre 2026 — ricerca full-text, 15 ottobre 2026 — allineamento documentazione e OpenCode, 15 ottobre 2026 — avvisi SECURITY DEFINER e bypass MFA (+24 more)
+Nodes (35): 10 settembre 2026 — salvati e avvisi, 11 settembre 2026 — backup e ripristino, 11 settembre 2026 — ciclo di vita della chat, 11 settembre 2026 — recupero account, 11 settembre 2026 — registro di moderazione, 11 settembre 2026 — ricerca full-text, 15 ottobre 2026 — allineamento documentazione e OpenCode, 15 ottobre 2026 — avvisi SECURITY DEFINER e bypass MFA (+27 more)
 
-### Community 94 - "Control"
-Cohesion: 0.13
-Nodes (10): Control, .malformedResponse, .offscreenFixture, .requests, .storiesFixture, .storyPagesFixture, .validRequests, .videoFixture (+2 more)
+### Community 94 - "APIClient"
+Cohesion: 0.18
+Nodes (3): APIClient, .decoder, .encoder
 
 ### Community 95 - "SN — Product"
 Cohesion: 0.13
 Nodes (15): Brand Commitments, Capabilities and Constraints, Decisioni aperte sulla chat, Evidence on Hand, Experience Requirements, Open Decisions, Operating Context, Platform (+7 more)
 
-### Community 96 - ".body"
-Cohesion: 0.24
-Nodes (11): Layout, .body, FeedView, .body, PostRow, .body, RootView, SessionStorageNotice (+3 more)
+### Community 96 - "Interfaccia nativa iOS — incremento M1"
+Cohesion: 0.12
+Nodes (11): Colors, Components, Do's and Don'ts, Elevation & Depth, Evidenza e limiti della registrazione, Interfaccia nativa iOS — incremento M1, Overview, Shapes (+3 more)
 
-### Community 97 - "security-settings.tsx"
-Cohesion: 0.24
-Nodes (9): AccountSession, Enrollment, Factor, mfaRequest(), MfaState, SecuritySettings(), sessionDate(), sessionsRequest() (+1 more)
+### Community 97 - "FeedView.swift"
+Cohesion: 0.19
+Nodes (9): ImageIO, ComposerPresentation, .id, post, story, PhotoPreparation, .body, PrivatePostImage (+1 more)
 
 ### Community 99 - "Architettura e lavoro ancora necessario"
-Cohesion: 0.29
-Nodes (7): App nativa: adapter bearer (M0, lato server), Architettura e lavoro ancora necessario, Bootstrap M1 nativo — 27 ottobre 2026, Client iOS e prova crittografica (15 ottobre 2026), Confini, Funzioni future e limiti attuali, Sicurezza e confini dei test
+Cohesion: 0.20
+Nodes (10): App nativa: adapter bearer (M0, lato server), Architettura e lavoro ancora necessario, Bootstrap M1 nativo — 27 ottobre 2026, Checkpoint corrente — 26 novembre 2026, Client iOS e prova crittografica (15 ottobre 2026), Confini, Funzioni future e limiti attuali, Profili visitati nativi — 26 novembre 2026 (+2 more)
 
 ### Community 100 - "Decisioni del 9 settembre 2026"
 Cohesion: 0.22
@@ -448,8 +474,8 @@ Cohesion: 0.50
 Nodes (4): Backup e ripristino, Esecuzione, Preparazione, Prova di ripristino
 
 ### Community 103 - "PostDraft"
-Cohesion: 0.18
-Nodes (7): PostDraft, .attachment, .bodyLimit, .canPublish, .hasChanges, .warning, PostDraftTests
+Cohesion: 0.09
+Nodes (18): Contratto, Limiti e ripresa, Percorso e sicurezza, Pubblicazione avanzata iOS — 26 novembre 2026, Verifiche, Photo, PostDraft, .advancedValid (+10 more)
 
 ### Community 104 - "Piano di continuità — profili, carousel, Home e condivisione"
 Cohesion: 0.40
@@ -459,9 +485,9 @@ Nodes (5): Esito, Obiettivi, Piano di continuità — profili, carousel, Home e 
 Cohesion: 0.40
 Nodes (5): Obiettivi, Piano di continuità — UX mobile, navigazione e registrazione, Stato, Verifica conclusiva, Vincoli
 
-### Community 107 - "StorySlide"
-Cohesion: 0.14
-Nodes (9): StoriesSection, .body, StoryPlayer, .body, StoryPlayerControlStyle, StorySelection, StorySlide, .allowed (+1 more)
+### Community 107 - "check-ios-auth-ui.py"
+Cohesion: 0.31
+Nodes (8): fixture_visible(), run(), warning_actions(), run(), check(), snapshot(), tap_word(), run()
 
 ### Community 108 - "Chat cifrata, protocollo v1"
 Cohesion: 0.33
@@ -476,104 +502,108 @@ Cohesion: 0.67
 Nodes (3): Configurazione del progetto SN su Supabase, Email di autenticazione e Resend, Mittente
 
 ### Community 112 - "M2 — Storie native iOS"
-Cohesion: 0.11
-Nodes (19): 1. Obiettivo e confine, 2. Prerequisito M1, 3. Riuso e lacune osservate, 4. Contratto HTTP proposto, da finalizzare prima del codice, 5. Incrementi e condizioni di uscita, 6. Matrice di accettazione, 7. Verifica e registrazione, 8. Primo passo per la prossima sessione (+11 more)
+Cohesion: 0.10
+Nodes (20): 1. Obiettivo e confine, 2. Prerequisito M1, 3. Riuso e lacune osservate, 4. Contratto HTTP proposto, da finalizzare prima del codice, 5. Incrementi e condizioni di uscita, 6. Matrice di accettazione, 7. Verifica e registrazione, 8. Primo passo per la prossima sessione (+12 more)
 
 ### Community 113 - "SN per iOS: SwiftUI e xtool"
-Cohesion: 0.08
-Nodes (25): Accettazione del proprietario — 27 ottobre 2026, fine sessione, Adapter M1 e prossimo passo, Ambiente e build M2.2 — 21 novembre 2026, Ambiente e struttura, Automazione del 26 ottobre 2026, Build e dispositivo, Chiusura M1 — verifica finale del 27 ottobre sera, Collaudo automatizzato M1 — 24 ottobre 2026, passaggio finale (+17 more)
+Cohesion: 0.05
+Nodes (42): Accettazione del proprietario — 27 ottobre 2026, fine sessione, Adapter M1 e prossimo passo, Ambiente e build M2.2 — 21 novembre 2026, Ambiente e struttura, Arresto completo delle verifiche scadute, Automazione del 26 ottobre 2026, Avvisi: rivelazione reversibile e prova automatica, Bootstrap nativo limitato a M1 (+34 more)
 
-### Community 115 - "Project Instructions"
-Cohesion: 0.40
-Nodes (5): Documentazione e passaggio di consegne, graphify, iOS su Linux, Project Instructions, Ripresa e strumenti — 21 novembre 2026
+### Community 115 - "ios-advanced-publishing-2026-11-26.md"
+Cohesion: 0.23
+Nodes (6): This is NOT the Next.js you know, Prompt pronto, Ripresa del progetto, SN con Antigravity, SN — ingresso per Gemini e Antigravity, Continuare SN su iOS
 
 ### Community 116 - "SN — percorso dal checkpoint all'App Store e alla manutenzione"
 Cohesion: 0.11
-Nodes (18): 10. Manutenzione e aggiornamenti dopo il rilascio, 11. Checkpoint di ogni sessione e budget, 12. Fonti ufficiali da ricontrollare prima dei gate esterni, 1. Punto raggiunto e prove disponibili, 2. Regole per tutto il percorso, 3. M2.2 — contratto implementato, storico del percorso, 4. M2.3 e M2.4 — implementate, completare i gate, 5. Parità successiva: ordine proposto, da dettagliare un incremento alla volta (+10 more)
+Nodes (19): 10. Manutenzione e aggiornamenti dopo il rilascio, 11. Checkpoint di ogni sessione e budget, 12. Fonti ufficiali da ricontrollare prima dei gate esterni, 1. Punto raggiunto e prove disponibili, 2. Regole per tutto il percorso, 3. M2.2 — contratto implementato, storico del percorso, 4. M2.3 e M2.4 — implementate, completare i gate, 5. Parità successiva: ordine proposto, da dettagliare un incremento alla volta (+11 more)
 
-### Community 117 - "Sendable"
-Cohesion: 0.13
-Nodes (14): CirclePostLink, FeedFollow, FeedPage, FeedPost, .date, FeedProfile, NewPost, PostCursor (+6 more)
+### Community 117 - ".restore"
+Cohesion: 0.09
+Nodes (7): 4.9 Modifiche iOS, KeychainTokenStore, .baseQuery, TokenStore, TokenPair, .expiryDate, .body
 
-### Community 120 - "primitives.tsx"
-Cohesion: 0.16
-Nodes (24): NotesReview(), PostNotes(), ReviewNote(), sourceHost(), Sources(), Composer(), useLanguage(), PostCard() (+16 more)
+### Community 118 - "RelationshipAction"
+Cohesion: 0.25
+Nodes (8): RelationshipAction, accept, block, follow, reject, unblock, unfollow, RelationshipChange
 
 ### Community 121 - "prepare-ios-dev.py"
-Cohesion: 0.19
+Cohesion: 0.20
 Nodes (6): backend_ready(), command(), main(), NoRedirect, select_host(), update_config()
 
-### Community 128 - "backup.mjs"
-Cohesion: 0.13
-Nodes (15): @electric-sql/pglite, files, fromProject, outputDir, stamp, downloadStorageObjects(), listStorageObjects(), safeStoragePath() (+7 more)
+### Community 128 - "backup-storage.mjs"
+Cohesion: 0.32
+Nodes (8): downloadStorageObjects(), listStorageObjects(), safeStoragePath(), storageObjectUrl(), storageOrigin(), storageRequest(), root, standalone
 
-### Community 129 - "SwiftUI"
-Cohesion: 0.18
-Nodes (7): MfaCode, LoginView, .body, MfaView, .body, .authenticationContent, SwiftUI
+### Community 129 - "EditProfileView"
+Cohesion: 0.32
+Nodes (3): EditProfileView, .body, .dirty
 
 ### Community 130 - "check-ios-fixture-contrast.py"
-Cohesion: 0.43
+Cohesion: 0.53
 Nodes (3): luminance(), measure(), ratio()
 
 ### Community 131 - "Foundation"
-Cohesion: 0.10
-Nodes (9): AVFoundation, Combine, Foundation, InteropFixtures, AppConfig, M1DeviceChecks, StoryVideoFixture, SNChatCrypto (+1 more)
+Cohesion: 0.17
+Nodes (4): Combine, Foundation, InteropFixtures, StoryVideoFixture
 
 ### Community 133 - "test-ios-m1-runner.py"
 Cohesion: 0.14
 Nodes (4): execute(), main(), run(), save()
 
-### Community 134 - "check-ios-auth-ui.py"
-Cohesion: 0.20
-Nodes (4): fixture_visible(), run(), warning_actions(), run()
-
 ### Community 136 - "Riprendere SN — istruzioni per sessioni e modelli futuri"
-Cohesion: 0.13
-Nodes (15): Accettazione del proprietario — 27 ottobre 2026, fine sessione, Checkpoint strumenti e memoria — 14 novembre 2026, Chiusura di ogni sessione, Comandi e significato delle prove, Conferma del proprietario e checkpoint — 21 novembre 2026, Lettura iniziale, Limite video portato a 20 MB — 21 novembre 2026, Primo lavoro ancora necessario (+7 more)
+Cohesion: 0.11
+Nodes (18): Accettazione del proprietario — 27 ottobre 2026, fine sessione, Checkpoint strumenti e memoria — 14 novembre 2026, Chiusura di ogni sessione, Comandi e significato delle prove, Conferma del proprietario e checkpoint — 21 novembre 2026, Lettura iniziale, Limite video portato a 20 MB — 21 novembre 2026, Primo lavoro ancora necessario (+10 more)
 
 ### Community 137 - "run"
 Cohesion: 0.54
 Nodes (8): run(), capture(), check(), guard_fixture(), more(), page(), snapshot(), tap()
 
 ### Community 138 - "StoryVideoSurface"
-Cohesion: 0.19
+Cohesion: 0.21
 Nodes (5): Coordinator, StoryVideoSurface, Surface, .layerClass, .videoLayer
+
+### Community 139 - "database"
+Cohesion: 0.43
+Nodes (5): metadata, PasswordPage(), GET(), UpdatePassword(), database()
 
 ### Community 140 - "Consolidamento del 27 ottobre 2026"
 Cohesion: 0.15
 Nodes (13): Arresto completo delle verifiche scadute, Avvisi: rivelazione reversibile e prova automatica, Bootstrap nativo limitato a M1, Consolidamento del 27 ottobre 2026, Errori di salvataggio sessione visibili e recuperabili, MFA: uscita, incolla e collaudo UI senza dati personali, Nuovo accesso durante una lettura precedente, Preparazione foto fuori dall’interfaccia (+5 more)
 
 ### Community 141 - "ApiError"
-Cohesion: 0.13
-Nodes (32): enforceAuthRate(), nativeAuth(), sameOrigin(), Blocco 2 — server SN: backend Supabase non raggiungibile, F. Funzionalità prodotto approvate, dopo l’affidabilità, 4.12 Ordine di esecuzione, authConfig(), gotrue() (+24 more)
+Cohesion: 0.11
+Nodes (39): body(), enforceAuthRate(), errorResponse(), json(), nativeAuth(), POST(), sameOrigin(), Blocco 2 — server SN: backend Supabase non raggiungibile (+31 more)
 
-### Community 142 - "Data"
+### Community 142 - "PersonTimeline"
+Cohesion: 0.28
+Nodes (3): PersonProfile, PersonTimeline, PersonTimelineTests
+
+### Community 144 - "Relationship"
 Cohesion: 0.25
-Nodes (9): Data, .base64URL, ChatInteropProbe, Failure, check, Fixture, Reply, Report (+1 more)
+Nodes (7): FollowStatus, accepted, none, pending, Relationship, RelationshipState, RelationshipTests
 
-### Community 143 - "APIError"
-Cohesion: 0.12
-Nodes (11): APIError, .code, invalidResponse, .isConnectivityFailure, .isDefinitiveSessionFailure, .isUnauthorized, .mayHaveCommitted, server (+3 more)
-
-### Community 144 - "FeedView.swift"
-Cohesion: 0.17
-Nodes (10): ImageIO, ComposerPresentation, .id, post, story, PhotoPreparation, PreparationError, invalidImage (+2 more)
+### Community 145 - "native-relationships.ts"
+Cohesion: 0.26
+Nodes (9): changeNativeRelationship(), Identity, nativeRelationship(), relationshipInput, visibleTarget(), calls, follows, requests (+1 more)
 
 ### Community 146 - "13. Client iOS M1 — 23 ottobre 2026"
 Cohesion: 0.29
 Nodes (7): 13. Client iOS M1 — 23 ottobre 2026, Consolidamento iOS — 23 ottobre 2026, Consolidamento M1, incremento 1 — 24 ottobre 2026, Consolidamento M1, incremento 2 — 24 ottobre 2026, Consolidamento M1, incremento 3 — 24 ottobre 2026, Recupero connessione iOS — 23 ottobre 2026, Ripresa iOS — 24 ottobre 2026
 
 ### Community 147 - "Stato iOS — punto di riferimento per le sessioni"
-Cohesion: 0.14
-Nodes (14): Accettazione del proprietario — 27 ottobre 2026, fine sessione, Ambiente e regole di ripresa, Chiusura M1: lavoro immediato, Conferma del proprietario e checkpoint — 21 novembre 2026, Contratti già presenti, Incremento M2.1 — contratto di lettura, Limite video portato a 20 MB — 21 novembre 2026, M2.2 — 21 novembre 2026 (+6 more)
+Cohesion: 0.11
+Nodes (18): Accettazione del proprietario — 27 ottobre 2026, fine sessione, Ambiente e regole di ripresa, Chiusura M1: lavoro immediato, Conferma del proprietario e checkpoint — 21 novembre 2026, Conferma VoiceOver del proprietario — 26 novembre 2026, Contratti già presenti, Incremento M2.1 — contratto di lettura, Limite video portato a 20 MB — 21 novembre 2026 (+10 more)
 
-### Community 148 - "ios/README.md"
+### Community 148 - "M2 — conferme del proprietario, 21 novembre 2026"
+Cohesion: 0.67
+Nodes (3): Contratto corrente e ripresa, M2 — conferme del proprietario, 21 novembre 2026, Prove automatiche datate
+
+### Community 149 - ".body"
+Cohesion: 0.22
+Nodes (9): Layout, .body, FeedView, .body, RootView, SessionStorageNotice, .body, SessionView (+1 more)
+
+### Community 150 - ".body"
 Cohesion: 0.23
-Nodes (6): This is NOT the Next.js you know, Contratto corrente e ripresa, M2 — conferme del proprietario, 21 novembre 2026, Prove automatiche datate, SN — ingresso per Gemini, Continuare SN su iOS
-
-### Community 150 - "StoryVideoController"
-Cohesion: 0.09
-Nodes (13): AVKit, CoreTransferable, ExportSessionBox, Failure, conversion, duration, .errorDescription, sourceTooLarge (+5 more)
+Nodes (3): .body, PrivateStoryFile, StoryVideoController
 
 ### Community 151 - "4. Architettura e flussi"
 Cohesion: 0.29
@@ -596,20 +626,28 @@ Cohesion: 0.67
 Nodes (3): 7. Configurazione e operatività, Collegamento e stato cloud, Manutenzione, backup e deploy
 
 ### Community 157 - "SN — lavoro confermato"
+Cohesion: 0.20
+Nodes (10): Federazione: trasporto locale in anteprima, Checkpoint corrente — 26 novembre 2026, Implementato localmente: conservazione e stati della chat, Prima dell’apertura federata, Prossimi passi, in ordine, SN — lavoro confermato, Verifica e pubblicazione, Follow (+2 more)
+
+### Community 158 - "Profili degli autori iOS — 26 novembre 2026"
 Cohesion: 0.22
-Nodes (9): Federazione: trasporto locale in anteprima, Implementato localmente: conservazione e stati della chat, Prima dell’apertura federata, Prossimi passi, in ordine, SN — lavoro confermato, Verifica e pubblicazione, Follow, Requested Capabilities and Sequencing (+1 more)
+Nodes (9): Conferma successiva del proprietario, Contratto, Implementazione, Profili degli autori iOS — 26 novembre 2026, Prossimo incremento, Prove automatiche, Prove iPhone e limiti, Revisione finale (+1 more)
 
 ### Community 159 - "Indice e manutenzione della documentazione"
 Cohesion: 0.50
 Nodes (4): Documenti mantenuti revisionati, Indice e manutenzione della documentazione, Obsidian, Punti di ingresso
 
-### Community 160 - "iOS M0.5 — prova di compatibilità crittografica"
-Cohesion: 0.29
-Nodes (6): iOS M0.5 — prova di compatibilità crittografica, Prova su iPhone, Stato al 15 ottobre 2026, Struttura, Verifica locale ripetibile, CryptoProbeDiagnostics
+### Community 160 - "PostCursor"
+Cohesion: 0.33
+Nodes (6): PostCursor, StoryAuthor, StoryViewer, .id, .name, StoryViewersPage
 
-### Community 164 - "Interfaccia nativa iOS — incremento M1"
-Cohesion: 0.12
-Nodes (11): Colors, Components, Do's and Don'ts, Elevation & Depth, Evidenza e limiti della registrazione, Interfaccia nativa iOS — incremento M1, Overview, Shapes (+3 more)
+### Community 161 - "iOS M0.5 — prova di compatibilità crittografica"
+Cohesion: 0.40
+Nodes (5): iOS M0.5 — prova di compatibilità crittografica, Prova su iPhone, Stato al 15 ottobre 2026, Struttura, Verifica locale ripetibile
+
+### Community 164 - "backup.mjs"
+Cohesion: 0.20
+Nodes (5): files, fromProject, outputDir, stamp, temporary
 
 ### Community 165 - "Check M0 #1 — prima esecuzione su iPhone e diagnosi rete/backend"
 Cohesion: 0.15
@@ -623,109 +661,113 @@ Nodes (3): set_dynamic_type(), Device, SettingsTests
 Cohesion: 0.22
 Nodes (6): Correzione importazione video — 21 novembre 2026, Correzione importazione video — 21 novembre 2026, Correzione importazione video — 21 novembre 2026, Correzione importazione video — 21 novembre 2026, StoryMovie, .transferRepresentation
 
-### Community 168 - "Consolidamento del 27 ottobre 2026"
-Cohesion: 0.15
-Nodes (13): Arresto completo delle verifiche scadute, Avvisi: rivelazione reversibile e prova automatica, Bootstrap nativo limitato a M1, Consolidamento del 27 ottobre 2026, Errori di salvataggio sessione visibili e recuperabili, MFA: uscita, incolla e collaudo UI senza dati personali, Nuovo accesso durante una lettura precedente, Preparazione foto fuori dall’interfaccia (+5 more)
+### Community 168 - "vitest"
+Cohesion: 0.09
+Nodes (16): BodyTooLarge, readLimited(), vitest, caller, fixture, query, fixture, from (+8 more)
 
-### Community 170 - "run"
-Cohesion: 0.80
-Nodes (5): run(), check(), media_requests(), snapshot(), tap_word()
+### Community 170 - "M1DeviceChecks.swift"
+Cohesion: 0.50
+Nodes (3): AVFoundation, M1DeviceChecks, UIKit
 
 ### Community 171 - "Sviluppo di app"
 Cohesion: 0.22
 Nodes (7): Esito delle prove, Matrice delle verifiche, SN: comandi esistenti, da scegliere secondo il diff, Ciclo di lavoro, Confini operativi, Scelta delle skill, Sviluppo di app
 
-### Community 172 - "Collaudo M1 su iPhone — 24 ottobre 2026"
-Cohesion: 0.22
-Nodes (9): Accettazione del proprietario — 27 ottobre 2026, fine sessione, Automazione ripetibile, Chiusura M1 — verifica finale del 27 ottobre sera, Collaudo M1 su iPhone — 24 ottobre 2026, Consolidamento serale del 27 ottobre 2026, Difetto riprodotto e corretto, Limiti ancora aperti, Perimetro ed evidenze (+1 more)
-
-### Community 174 - "PERCORSO-APP-STORE.md"
-Cohesion: 0.15
-Nodes (11): Metodo, Stato e incremento successivo, Sviluppo iOS di SN, Automazione browser e desktop, Comandi e workflow, Fonti, Protezione file e consumo, Ripresa (+3 more)
-
-### Community 175 - "NativeStory"
-Cohesion: 0.12
-Nodes (15): FeedMedia, .attachments, NativeStory, .attachment, .authorName, .expiry, .photo, .video (+7 more)
-
-### Community 176 - "SN"
-Cohesion: 0.29
-Nodes (3): FoundationNetworking, SN, XCTest
-
-### Community 182 - "vitest"
-Cohesion: 0.09
-Nodes (15): postCursorInput, Identity, nativeFeedSnapshot(), Cursor, Identity, server-only, vitest, zod (+7 more)
-
-### Community 184 - "Verifica storie native M2 — 21 novembre 2026"
-Cohesion: 0.29
-Nodes (7): Aggiornamento limite video, Conferma del proprietario, Contratto implementato, Matrice del punto 6, Prove e ripresa, Regressione importazione video, Verifica storie native M2 — 21 novembre 2026
-
-### Community 185 - "run"
-Cohesion: 1.00
-Nodes (4): run(), check(), snapshot(), tap_word()
-
-### Community 186 - "AuthCoordinator"
-Cohesion: 0.09
-Nodes (7): 4.9 Modifiche iOS, AuthCoordinator, .cachedMe, .homePosts, .regularPosts, TokenStore, .body
-
-### Community 187 - "CodingKeys"
-Cohesion: 0.22
-Nodes (9): CodingKeys, body, expires_at, id, media, recipient_id, retention, revision (+1 more)
-
-### Community 188 - "Error"
-Cohesion: 0.15
-Nodes (10): ChatCryptoError, expired, invalidAttachment, invalidPacket, missingKey, TokenStoreError, keychain, StoreError (+2 more)
-
-### Community 189 - "ErrorMessages"
+### Community 174 - "SN con OpenCode"
 Cohesion: 0.25
-Nodes (5): ErrorMessages, .language, Language, en, it
+Nodes (8): Automazione browser e desktop, Comandi e workflow, Fonti, Protezione file e consumo, Ripresa, Skill installate e integrazione, SN con OpenCode, Verifica del passaggio di consegne
+
+### Community 176 - "Sviluppo iOS di SN"
+Cohesion: 0.67
+Nodes (3): Metodo, Stato e incremento successivo, Sviluppo iOS di SN
+
+### Community 182 - "ProfileText"
+Cohesion: 0.19
+Nodes (5): ProfileText, .isValid, .normalized, Me, ProfileEditTests
+
+### Community 184 - "NewPost"
+Cohesion: 0.11
+Nodes (19): CodingKeys, alt, body, collaborators, content_warning, duration, kind, media (+11 more)
+
+### Community 188 - "Project Instructions"
+Cohesion: 0.40
+Nodes (5): Documentazione e passaggio di consegne, graphify, iOS su Linux, Project Instructions, Ripresa e strumenti — 21 novembre 2026
+
+### Community 189 - "SN"
+Cohesion: 0.26
+Nodes (3): FoundationNetworking, SN, XCTest
 
 ### Community 191 - "run"
 Cohesion: 0.67
 Nodes (6): run(), check(), network(), private_file(), snapshot(), tap_word()
 
-### Community 194 - "database"
-Cohesion: 0.43
-Nodes (5): metadata, PasswordPage(), GET(), UpdatePassword(), database()
+### Community 192 - "Collaudo M1 su iPhone — 24 ottobre 2026"
+Cohesion: 0.22
+Nodes (9): Accettazione del proprietario — 27 ottobre 2026, fine sessione, Automazione ripetibile, Chiusura M1 — verifica finale del 27 ottobre sera, Collaudo M1 su iPhone — 24 ottobre 2026, Consolidamento serale del 27 ottobre 2026, Difetto riprodotto e corretto, Limiti ancora aperti, Perimetro ed evidenze (+1 more)
 
-### Community 197 - ".body"
-Cohesion: 0.23
-Nodes (3): StoryPlayback, .progress, .body
+### Community 194 - "FollowRequestsView"
+Cohesion: 0.31
+Nodes (5): ProfileRoute, person, requests, FollowRequestsView, .body
 
-### Community 198 - "EditProfileView"
-Cohesion: 0.38
-Nodes (3): EditProfileView, .body, .dirty
+### Community 197 - "Failure"
+Cohesion: 0.25
+Nodes (5): Failure, conversion, duration, .errorDescription, sourceTooLarge
 
 ### Community 199 - "Modifica del proprio profilo — 24 novembre 2026"
-Cohesion: 0.33
-Nodes (6): Contratto e confine, Implementazione, Modifica del proprio profilo — 24 novembre 2026, Prove eseguite, Ripresa, Ripristino strumento di accesso
+Cohesion: 0.29
+Nodes (7): Contratto e confine, Esito finale installazione e UI, Implementazione, Modifica del proprio profilo — 24 novembre 2026, Prove eseguite, Ripresa, Ripristino strumento di accesso
 
-### Community 200 - "Session.swift"
-Cohesion: 0.53
-Nodes (4): EmptyBody, LoginRequest, MfaRequest, RefreshRequest
+### Community 200 - "Relazioni native — 26 novembre 2026"
+Cohesion: 0.29
+Nodes (7): Client, Contratto, Relazioni native — 26 novembre 2026, Revisione e regressione finali, Server e dominio, Verifica dispositivo e limiti, Verifiche locali
 
-### Community 201 - "State"
+### Community 201 - "TokenStoreError"
 Cohesion: 0.40
-Nodes (5): State, loading, mfaRequired, signedIn, signedOut
+Nodes (3): TokenStoreError, keychain, Security
+
+### Community 202 - "SwiftUI"
+Cohesion: 0.19
+Nodes (7): MfaCode, LoginView, .body, MfaView, .body, .authenticationContent, SwiftUI
+
+### Community 203 - "ErrorMessages"
+Cohesion: 0.25
+Nodes (5): ErrorMessages, .language, Language, en, it
+
+### Community 204 - "Verifica storie native M2 — 21 novembre 2026"
+Cohesion: 0.25
+Nodes (8): Aggiornamento limite video, Checkpoint corrente — 26 novembre 2026, Conferma del proprietario, Contratto implementato, Matrice del punto 6, Prove e ripresa, Regressione importazione video, Verifica storie native M2 — 21 novembre 2026
+
+### Community 207 - "run"
+Cohesion: 0.60
+Nodes (5): run(), check(), scroll_down(), snapshot(), tap_word()
+
+### Community 209 - "run"
+Cohesion: 0.80
+Nodes (5): run(), check(), media_requests(), snapshot(), tap_word()
+
+### Community 211 - "run"
+Cohesion: 1.00
+Nodes (4): run(), check(), snapshot(), tap_word()
 
 ## Knowledge Gaps
-- **110 isolated node(s):** `CryptoKit`, `Crypto`, `invalidPacket`, `missingKey`, `expired` (+105 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1020 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **80 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **131 isolated node(s):** `CryptoKit`, `Crypto`, `invalidPacket`, `missingKey`, `expired` (+126 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1106 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **79 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AuthCoordinator` connect `AuthCoordinator` to `SwiftUI`, `Foundation`, `.logout`, `SN — Piano app nativa iOS (SwiftUI)`, `ApiError`, `Data`, `FeedView.swift`, `StoriesTests`, `MockAPI`, `ComposePostView`, `ProfileText`, `StoryVideoController`, `Interfaccia nativa iOS — incremento M1`, `NativeStory`, `.testInvalidatedStoryCannotBeRecachedByALateMediaResponse`, `.body`, `EditProfileView`, `State`, `TokenPair`, `Control`, `.body`, `StorySlide`, `Sendable`, `MemoryTokenStore`?**
-  _High betweenness centrality (0.207) - this node is a cross-community bridge._
-- **Are the 60 inferred relationships involving `AuthCoordinator` (e.g. with `4.12 Ordine di esecuzione` and `4.6 Logout e revoca (F2, F4)`) actually correct?**
-  _`AuthCoordinator` has 60 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `AuthCoordinator` connect `AuthCoordinator` to `NativeStory`, `EditProfileView`, `Foundation`, `SN — Piano app nativa iOS (SwiftUI)`, `ApiError`, `PersonTimeline`, `Control`, `MockAPI`, `.body`, `Sendable`, `Data`, `PostCursor`, `ProfileText`, `MemoryTokenStore`, `PersonProfileView`, `FollowRequestsView`, `SwiftUI`, `Interfaccia nativa iOS — incremento M1`, `FeedView.swift`, `PostDraft`, `.restore`, `APIClientProtocol`, `.setBootstrapResult`?**
+  _High betweenness centrality (0.167) - this node is a cross-community bridge._
+- **Are the 63 inferred relationships involving `AuthCoordinator` (e.g. with `4.12 Ordine di esecuzione` and `4.6 Logout e revoca (F2, F4)`) actually correct?**
+  _`AuthCoordinator` has 63 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `CryptoKit`, `Crypto`, `invalidPacket` to the rest of the system?**
-  _110 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _131 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `NativeStory` be split into smaller, more focused modules?**
+  _Cohesion score 0.05308641975308642 - nodes in this community are weakly interconnected._
+- **Why does `Percorso e sicurezza` connect `PostDraft` to `NewPost`, `api/[...path]/route.ts`, `.setBootstrapResult`?**
+  _High betweenness centrality (0.149) - this node is a cross-community bridge._
+- **Are the 49 inferred relationships involving `MockAPI` (e.g. with `.testAmbiguousPublicationIsNotAutomaticallyRetried()` and `.testCachedImageDoesNotPretendConnectionRecovered()`) actually correct?**
+  _`MockAPI` has 49 INFERRED edges - model-reasoned connections that need verification._
 - **Should `api/[...path]/route.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11010558069381599 - nodes in this community are weakly interconnected._
-- **Why does `4.12 Ordine di esecuzione` connect `ApiError` to `APIClient`, `SN — Piano app nativa iOS (SwiftUI)`, `AuthCoordinator`?**
-  _High betweenness centrality (0.175) - this node is a cross-community bridge._
-- **Are the 47 inferred relationships involving `MockAPI` (e.g. with `.testAmbiguousPublicationIsNotAutomaticallyRetried()` and `.testCachedImageDoesNotPretendConnectionRecovered()`) actually correct?**
-  _`MockAPI` has 47 INFERRED edges - model-reasoned connections that need verification._
-- **Should `rules.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06327006327006326 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13937282229965156 - nodes in this community are weakly interconnected._

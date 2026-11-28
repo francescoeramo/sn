@@ -9,12 +9,19 @@ const renderedText = new WeakMap<Text, string>();
 const originalAttributes = new WeakMap<Element, Map<string, string>>();
 const renderedAttributes = new WeakMap<Element, Map<string, string>>();
 const translatedAttributes = ['aria-label', 'alt', 'placeholder', 'title'] as const;
+const excludedCopy = 'script, style, [data-user-copy]';
+
+function isExcluded(node: Node) {
+  const element = node instanceof Element ? node : node.parentElement;
+  return Boolean(element?.closest(excludedCopy));
+}
 
 function savedLanguage(): AppLanguage {
   return localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'en' ? 'en' : 'it';
 }
 
 function translateTextNode(node: Text, language: AppLanguage) {
+  if (isExcluded(node)) return;
   const lastRendered = renderedText.get(node);
   if (!originalText.has(node) || (lastRendered !== undefined && node.data !== lastRendered)) {
     originalText.set(node, node.data);
@@ -30,6 +37,7 @@ function translateTextNode(node: Text, language: AppLanguage) {
 }
 
 function translateElement(element: Element, language: AppLanguage) {
+  if (isExcluded(element)) return;
   let attributes = originalAttributes.get(element);
   if (!attributes) {
     attributes = new Map();
@@ -63,14 +71,12 @@ function translateTree(root: Node, language: AppLanguage) {
     translateTextNode(root, language);
     return;
   }
-  if (!(root instanceof Element) || root.matches('script, style, [data-user-copy]')) return;
+  if (!(root instanceof Element) || isExcluded(root)) return;
   translateElement(root, language);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const parent = node instanceof Element ? node : node.parentElement;
-      return parent?.closest('script, style, [data-user-copy]')
-        ? NodeFilter.FILTER_REJECT
-        : NodeFilter.FILTER_ACCEPT;
+      return parent?.closest(excludedCopy) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
     },
   });
   let node = walker.nextNode();
@@ -100,6 +106,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = language;
     document.title = translateInterface(document.title, language);
     translateTree(document.body, language);
+    // React already renders Italian. After restoring existing translations, new
+    // Italian UI needs no mutation observer or repeated DOM translation work.
+    if (language === 'it') return;
     const observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
         if (mutation.type === 'characterData') translateTextNode(mutation.target as Text, language);

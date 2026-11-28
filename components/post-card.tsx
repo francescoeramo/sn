@@ -295,7 +295,7 @@ export function PostCard({
           data-concealed={concealed || undefined}
         >
           <MessageCircle size={22} />
-          <span>{comments.length || 'Commenta'}</span>
+          <span>{comments.length || 'Commenti'}</span>
         </button>
         <button
           className={saved ? 'saved' : ''}

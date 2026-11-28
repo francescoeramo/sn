@@ -836,6 +836,9 @@ export function SocialApp({ demo, configured }: { demo: boolean; configured: boo
       : [];
   return (
     <div className={`app-shell ${demo ? 'is-demo' : ''}`}>
+      <a className="skip-link" href="#main-content">
+        Vai ai contenuti
+      </a>
       {demo && (
         <div className="demo-banner">
           <span>
@@ -899,9 +902,7 @@ export function SocialApp({ demo, configured }: { demo: boolean; configured: boo
           >
             <Search size={17} />
           </button>
-          <span className="beta-pill">
-            <i /> BETA PRIVATA
-          </span>
+          <span className="beta-pill">Beta privata</span>
           <button
             className="top-action icon-button top-notifications"
             aria-label={unread ? `Notifiche, ${unread} da leggere` : 'Notifiche'}
@@ -1400,7 +1401,7 @@ export function SocialApp({ demo, configured }: { demo: boolean; configured: boo
                   </button>
                 )}
                 {combinedFeed.length > 0 && !state.nextCursor && (
-                  <div className="feed-end" aria-label="Fine dei post disponibili">
+                  <div className="feed-end" role="note" aria-label="Fine dei post disponibili">
                     <Check size={18} />
                   </div>
                 )}

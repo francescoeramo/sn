@@ -1,5 +1,18 @@
 # SN — manuale operativo del progetto
 
+## Rifinitura web e dipendenze — 28 novembre 2026
+
+Applicata Unslop alla Home e agli stili condivisi: testo e metadati più leggibili,
+superfici meno colorate, beta discreta, scorciatoia tastiera al contenuto e
+semantica corretta di commenti/fine feed. Corretto il traduttore che modificava
+contenuti personali aggiornati; in italiano non osserva più continuamente il DOM.
+Next e relativa configurazione ESLint aggiornati a 16.4.6; catena TypeScript
+ESLint aggiornata, audit npm finale senza vulnerabilità segnalate.
+Validazione Zod nel browser senza prova JIT/eval, mantenendo la CSP restrittiva.
+Prove locali, skill installate, misure e confini della revisione sicurezza nel
+[verbale web](evidence/web-unslop-2026-11-28.md). Nessuna attestazione di velocità
+cloud, audit completo, modifica provider o deploy pubblico.
+
 ## Relazioni native — 26 novembre 2026
 
 Implementati comandi espliciti Segui, Annulla richiesta/Smetti di seguire,

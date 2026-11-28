@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-28",
+  "route": "/demo",
+  "mode": "local-production-standalone",
+  "lighthouseVersion": "13.6.0",
+  "scores": {
+    "accessibility": 1,
+    "best-practices": 1
+  },
+  "npmAuditVulnerabilities": 0,
+  "unitTests": 245,
+  "fullBrowserSuiteBeforeJitless": 86,
+  "finalTargetedBrowserTests": 6,
+  "fieldPerformanceData": null
+}
