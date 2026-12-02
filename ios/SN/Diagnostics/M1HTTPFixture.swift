@@ -18,7 +18,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
         control.setPollFixture(screen == "poll-vote")
-        let albumOpen = screen == "album-close" || screen == "album-contribute"
+        let albumOpen = ["album-close", "album-contribute", "album-permissions"].contains(screen)
         control.setAlbumFixture(screen == "album" || albumOpen, closed: !albumOpen)
         control.setStoriesFixture(screen == "stories" || screen == "story-compose" || (screen?.hasPrefix("video") ?? false))
         control.setVideoFixture((screen?.hasPrefix("video") ?? false))
@@ -120,6 +120,20 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         var pollFixture: Bool { lock.withLock { showPoll } }
         func vote(_ id: String) { lock.withLock { voteValue = id } }
         var pollVote: String? { lock.withLock { voteValue } }
+        private var invitationPending = true
+        private var collaboratorPresent = true
+        private var collaboratorCanAdd = true
+        func replyToInvitation() { lock.withLock { invitationPending = false } }
+        var pendingAlbumInvite: Bool { lock.withLock { invitationPending } }
+        func editCollaborator(media: Bool) { lock.withLock { collaboratorCanAdd = media } }
+        func setCollaboratorPresent(_ present: Bool) { lock.withLock { collaboratorPresent = present } }
+        var albumCollaborator: [String: Any]? {
+            lock.withLock {
+                guard collaboratorPresent else { return nil }
+                return ["user_id": M1HTTPFixture.peerId, "status": "active",
+                        "can_media": collaboratorCanAdd, "profile": ["username": "ospite", "display_name": "Ospite sintetico"]]
+            }
+        }
         private var paths: [String] = []
         private var publications: [[String: Any]] = []
         private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
@@ -131,7 +145,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; showAlbum = false; albumClosed = true; addedPhoto = nil; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; invitationPending = true; collaboratorPresent = true; collaboratorCanAdd = true; showAlbum = false; albumClosed = true; addedPhoto = nil; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -283,6 +297,37 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/album-invitations" {
+                if request.httpMethod == "POST" {
+                    struct Response: Decodable { let post_id: String; let accept: Bool }
+                    _ = try JSONDecoder().decode(Response.self, from: Self.requestBody(request))
+                    Self.control.replyToInvitation()
+                    payload = ["ok": true]
+                } else {
+                    let invitation: [String: Any] = [
+                        "post_id": "00000000-0000-4000-8000-000000000085",
+                        "inviter": ["username": "ospite", "display_name": "Ospite sintetico"],
+                        "preview": "Una raccolta per il collaudo",
+                    ]
+                    payload = ["items": Self.control.pendingAlbumInvite ? [invitation] : [], "nextCursor": NSNull()]
+                }
+            } else if url.path == "/api/native/post/album/collaborators" {
+                if request.httpMethod == "POST" {
+                    struct Change: Decodable {
+                        let type: String
+                        let can_media: Bool?
+                    }
+                    let change = try JSONDecoder().decode(Change.self, from: Self.requestBody(request))
+                    if change.type == "set-collaborator-permission",
+                       let media = change.can_media {
+                        Self.control.editCollaborator(media: media)
+                    } else {
+                        Self.control.setCollaboratorPresent(change.type == "invite-collaborator")
+                    }
+                    payload = ["ok": true]
+                } else {
+                    payload = ["items": Self.control.albumCollaborator.map { [$0] } ?? [], "nextCursor": NSNull()]
+                }
             } else if url.path == "/api/native/post/album/add" {
                 struct Input: Decodable { let post_id: String; let media_path: String; let caption: String }
                 let input = try JSONDecoder().decode(Input.self, from: Self.requestBody(request))
@@ -318,7 +363,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                                   "caption": "Contributo sintetico", "canRemove": true], at: 0)
                 }
                 payload = ["closed": Self.control.albumIsClosed, "canClose": !Self.control.albumIsClosed,
-                           "canContribute": !Self.control.albumIsClosed, "items": items,
+                           "canManage": true, "canContribute": !Self.control.albumIsClosed, "items": items,
                            "nextCursor": first ? ["created_at": Self.timestamp, "item_id": id] : NSNull()]
             } else if url.path == "/api/native/search" {
                 let matches = params["q"] == "collaudo" || params["q"] == "collaudo + test"

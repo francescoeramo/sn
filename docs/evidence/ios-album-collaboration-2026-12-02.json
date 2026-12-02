@@ -1,0 +1,105 @@
+{
+  "status": "passed",
+  "scope": "Synthetic collaborative invitation and permission UI",
+  "checks": [
+    {
+      "name": "dark-album-invitations_target_profilo",
+      "passed": true
+    },
+    {
+      "name": "dark-album-invitations_target_album",
+      "passed": true
+    },
+    {
+      "name": "dark-album-invitations_inviter",
+      "passed": true
+    },
+    {
+      "name": "dark-album-invitations_target_accetta",
+      "passed": true
+    },
+    {
+      "name": "dark-album-invitations_responded",
+      "passed": true
+    },
+    {
+      "name": "dark-album-invitations_current_run",
+      "passed": true
+    },
+    {
+      "name": "dark-album-invitations_write_and_refresh",
+      "passed": true
+    },
+    {
+      "name": "light-album-invitations-reject_target_profilo",
+      "passed": true
+    },
+    {
+      "name": "light-album-invitations-reject_target_album",
+      "passed": true
+    },
+    {
+      "name": "light-album-invitations-reject_inviter",
+      "passed": true
+    },
+    {
+      "name": "light-album-invitations-reject_target_rifiuta",
+      "passed": true
+    },
+    {
+      "name": "light-album-invitations-reject_responded",
+      "passed": true
+    },
+    {
+      "name": "light-album-invitations-reject_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-album-invitations-reject_write_and_refresh",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_target_condiviso",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_target_collaboratori",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_target_gestisci",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_target_permessi",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_target_aggiungere",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_target_salva",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_changed",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-album-permissions_write_and_refresh",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "album-invitations",
+    "album-invitations-reject",
+    "album-permissions"
+  ]
+}

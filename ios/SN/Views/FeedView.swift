@@ -7,7 +7,7 @@ private enum ComposerPresentation: String, Identifiable {
     var id: String { rawValue }
 }
 
-enum ProfileRoute: Hashable { case requests, saved, person(String) }
+enum ProfileRoute: Hashable { case requests, saved, albumInvitations, person(String) }
 
 struct FeedView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
@@ -105,6 +105,7 @@ struct FeedView: View {
                     Section {
                         NavigationLink("Richieste di follow", value: ProfileRoute.requests)
                         NavigationLink("Salvati", value: ProfileRoute.saved)
+                        NavigationLink("Inviti agli album", value: ProfileRoute.albumInvitations)
                     }
                     Section {
                         if let message = coordinator.profileError {
@@ -149,6 +150,7 @@ struct FeedView: View {
                     switch route {
                     case .requests: FollowRequestsView()
                     case .saved: SavedPostsView()
+                    case .albumInvitations: AlbumInvitationsView()
                     case .person(let id): PersonProfileView(id: id)
                     }
                 }

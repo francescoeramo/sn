@@ -1,3 +1,4 @@
+import { nativeAlbumCollaborators, nativeAlbumInvitations, requireAlbumOwner } from '@/lib/server/native-collaboration';
 import { nativeAlbum } from '@/lib/server/native-albums';
 import { nativeSearch } from '@/lib/server/native-search';
 import { nativePoll } from '@/lib/server/native-polls';
@@ -38,6 +39,8 @@ import {
   bookmarkInput,
   albumItemInput,
   albumItemIdInput,
+  collaboratorInput,
+  collaborationResponseInput,
   reactionInput,
   storyViewInput,
 } from '@/lib/core/rules';
@@ -243,6 +246,15 @@ export async function GET(request: NextRequest, { params }: Context) {
           ? postCursorInput.parse({ created_at: before, post_id: postId })
           : undefined;
       return json(await nativeStoriesPage(subject, cursor));
+    }
+    if (route === 'native/album-invitations' || route === 'native/post/album/collaborators') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const raw = request.nextUrl.searchParams.get('before');
+      const before = raw === null ? undefined : userId.parse(raw);
+      if (route === 'native/album-invitations') return json(await nativeAlbumInvitations(subject, before));
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      return json(await nativeAlbumCollaborators(subject, id, before));
     }
     if (route === 'native/post/album') {
       requireBearer(request);
@@ -526,6 +538,8 @@ export async function POST(request: NextRequest, { params }: Context) {
     const nativeWrite =
       route === 'native/relationship' ||
       route === 'native/saved' ||
+      route === 'native/album-invitations' ||
+      route === 'native/post/album/collaborators' ||
       route === 'native/post/album/close' ||
       route === 'native/post/album/add' ||
       route === 'native/post/album/remove' ||
@@ -563,6 +577,28 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (value.saved) await requireNativePost(nativeIdentity!, value.post_id);
       await setBookmark(nativeIdentity!, value);
       return json({ ok: true });
+    }
+    if (route === 'native/album-invitations') {
+      const value = collaborationResponseInput.strict().parse(await body(request));
+      checked(await nativeIdentity!.db.rpc('respond_to_album_invitation', {
+        target_post: value.post_id, accept_invite: value.accept,
+      }));
+      return json({ ok: true });
+    }
+    if (route === 'native/post/album/collaborators') {
+      const value = z.discriminatedUnion('type', [
+        collaboratorInput.extend({ type: z.literal('invite-collaborator') }).strict(),
+        collaboratorInput.extend({ type: z.literal('remove-collaborator') }).strict(),
+        collaboratorInput.extend({ type: z.literal('set-collaborator-permission'), can_media: z.boolean() }).strict(),
+      ]).parse(await body(request));
+      await requireAlbumOwner(nativeIdentity!, value.post_id);
+      if (value.type === 'set-collaborator-permission') {
+        checked(await nativeIdentity!.db.rpc('set_album_media_permission', {
+          target_post: value.post_id, other: value.user_id, allow_media: value.can_media,
+        }));
+        return json({ ok: true });
+      }
+      return json(await mutate(value, false, nativeIdentity));
     }
     if (route === 'native/post/album/add') {
       const value = albumItemInput.extend({ media_path: z.string().min(1).max(1024) }).strict()

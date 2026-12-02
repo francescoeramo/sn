@@ -101,6 +101,33 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func albumInvitations(accessToken: String, before: String?) async throws -> AlbumPeoplePage<AlbumInvitation> {
+        let path = "/api/native/album-invitations"
+        let url = before.map { query(path, name: "before", value: $0) } ?? path
+        let data = try await request(path: url, method: "GET", token: accessToken, body: nil)
+        return try decode(AlbumPeoplePage<AlbumInvitation>.self, from: data)
+    }
+
+    func respondToAlbumInvitation(accessToken: String, postId: String, accept: Bool) async throws {
+        struct Input: Encodable { let post_id: String; let accept: Bool }
+        try await changeAlbumItem("/api/native/album-invitations", token: accessToken,
+                                  input: Input(post_id: postId, accept: accept))
+    }
+
+    func albumCollaborators(accessToken: String, postId: String, after: String?) async throws -> AlbumPeoplePage<AlbumCollaborator> {
+        var components = URLComponents()
+        components.path = "/api/native/post/album/collaborators"
+        var items = [URLQueryItem(name: "id", value: postId)]
+        if let after { items.append(URLQueryItem(name: "before", value: after)) }
+        components.queryItems = items
+        let data = try await request(path: components.string!, method: "GET", token: accessToken, body: nil)
+        return try decode(AlbumPeoplePage<AlbumCollaborator>.self, from: data)
+    }
+
+    func changeAlbumCollaborator(accessToken: String, change: AlbumCollaboratorChange) async throws {
+        try await changeAlbumItem("/api/native/post/album/collaborators", token: accessToken, input: change)
+    }
+
     func addAlbumItem(accessToken: String, postId: String, path: String, caption: String) async throws {
         struct Input: Encodable { let post_id: String; let media_path: String; let caption: String }
         try await changeAlbumItem("/api/native/post/album/add", token: accessToken,

@@ -8,6 +8,30 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.3 — inviti e permesso di contribuire
+
+Profilo → Inviti agli album permette di accettare o rifiutare gli inviti
+ricevuti. Nella scheda Collaboratori l’autore può invitare contatti reciproci,
+rimuovere persone e modificare il permesso di aggiungere foto. Il permesso
+media viene aggiornato da solo. Il rifiuto modifica esclusivamente un invito
+pendente, anche se un altro dispositivo ha appena accettato. Le anteprime
+rispettano gli avvisi contenuto.
+
+Migrazione additiva `20261202183346_native_collaboration_commands.sql`
+applicata con autorizzazione a `sndb`. Il catalogo remoto conferma entrambe
+le RPC con esecuzione per authenticated e accesso negato ad anon.
+Il rollback richiede prima il ripristino del server che non chiama le due
+RPC, poi una nuova migrazione che le rimuova. I dati esistenti sono preservati.
+
+260 test server e 119 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Installazione USB Verifying 100%. Ventitré controlli iPhone in chiaro e scuro
+superati per accettazione, rifiuto e revoca del permesso foto. L’app e il tema
+sono tornati alla configurazione iniziale. Esecuzione `scripts/check-ios-person.py
+--collaboration`. [Rapporto UI](evidence/ios-album-collaboration-2026-12-02.json).
+
+Resta la verifica con più account reali su Supabase. L’album è stato
+collaudato con la foto di collaudo interna in luogo del picker di sistema.
+
 ## M3.3 — contributi fotografici e prima personalizzazione iOS
 
 Autore e collaboratori con il permesso media possono aggiungere foto a un
@@ -52,8 +76,7 @@ inclusi album chiuso, seconda pagina e due letture media. Ripristinati tema
 e avvio normale. Esecuzione `scripts/check-ios-person.py --album` nel venv
 pymobiledevice3. [Rapporto UI](evidence/ios-album-read-2026-12-02.json).
 
-Restano gli inviti ricevuti, la gestione dei permessi e i contributi agli album,
-oltre alla verifica multi-account Supabase.
+Le sezioni sopra documentano gli incrementi successivi.
 
 ## M3.2 — ricerca testuale dei post
 

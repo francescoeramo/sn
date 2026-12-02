@@ -7,7 +7,10 @@ ricerca testuale e lettura degli album collaborativi. Le API usano il bearer
 con identità verificata e le autorizzazioni Postgres esistenti. I salvataggi,
 le reazioni e il voto passano dalle regole usate anche dal sito. Lo stato
 dell’album e le foto sono letti con paginazione e media privati. L’autore
-può chiudere l’album con conferma esplicita.
+può chiudere l’album con conferma esplicita e gestire inviti e permessi foto.
+Gli utenti autorizzati possono aggiungere e rimuovere i contributi secondo
+le regole esistenti. La migrazione degli inviti è applicata a `sndb`.
+Il Feed iOS adotta carta, terracotta e titolo serif in chiaro e scuro.
 Build, prove iPhone e prossimo incremento in [STATO-IOS.md](STATO-IOS.md).
 Il collaudo Supabase multi-account resta aperto.
 

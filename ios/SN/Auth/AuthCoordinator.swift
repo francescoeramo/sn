@@ -662,6 +662,34 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func albumInvitations(before: String?) async throws -> AlbumPeoplePage<AlbumInvitation> {
+        let generation = feedGeneration
+        let page = try await read { [api] token in try await api.albumInvitations(accessToken: token, before: before) }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        return page
+    }
+
+    func respondToAlbumInvitation(postId: String, accept: Bool) async throws {
+        try await write { [api] token in
+            try await api.respondToAlbumInvitation(accessToken: token, postId: postId, accept: accept)
+        }
+    }
+
+    func albumCollaborators(postId: String, after: String?) async throws -> AlbumPeoplePage<AlbumCollaborator> {
+        let generation = feedGeneration
+        let page = try await read { [api] token in
+            try await api.albumCollaborators(accessToken: token, postId: postId, after: after)
+        }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        return page
+    }
+
+    func changeAlbumCollaborator(_ change: AlbumCollaboratorChange) async throws {
+        try await write { [api] token in try await api.changeAlbumCollaborator(accessToken: token, change: change) }
+    }
+
     func addAlbumItem(post: FeedPost, path: String, caption: String) async throws {
         guard !relationshipDeniedIds.contains(post.author_id) else { throw CancellationError() }
         try await write { [api] token in

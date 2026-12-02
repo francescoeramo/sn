@@ -8,15 +8,15 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
-## Ripresa dopo la chiusura degli album — 2 dicembre 2026
+## Ripresa dopo inviti e contributi agli album — 2 dicembre 2026
 
 Il checkpoint corrente è in [STATO-IOS.md](STATO-IOS.md). Su iPhone sono
-verificati con fixture commenti, salvati, reazioni, sondaggi, ricerca e
-lettura e chiusura degli album. Per il prossimo incremento partire dagli inviti
-ricevuti o dai permessi sui contributi. Il rifiuto di un invito e l’uscita
-da una collaborazione attiva richiedono attenzione alla concorrenza:
-la RPC web attuale per il rifiuto può rimuovere anche una riga attiva.
-I collaudi multi-account Supabase restano da eseguire.
+verificati con fixture commenti, salvati, reazioni, sondaggi, ricerca,
+lettura e chiusura degli album, contributi fotografici, risposte agli
+inviti e revoca del permesso foto. La migrazione additiva è presente in
+`sndb`. Restano il collaudo cloud con più account e l’uso del picker reale
+nel nuovo compositore album. Il Feed iOS ha una prima direzione grafica
+carta e terracotta, verificata in chiaro e scuro.
 
 I checkpoint seguenti sono storici.
 

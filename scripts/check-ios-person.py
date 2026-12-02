@@ -49,6 +49,10 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.collaboration:
+                        cases = [('dark', 'album-invitations'), ('light', 'album-invitations-reject'),
+                                 ('light', 'album-permissions')]
+                        report['scope'] = 'Synthetic collaborative invitation and permission UI'
                     if args.album:
                         album_mode = 'album-contribute' if args.contribute_album else 'album-close' if args.close_album else 'album'
                         cases = [('light', album_mode)]
@@ -119,7 +123,7 @@ async def run(args):
                             report['marker_signals'] = {token: token in signal for token in ['collaudo', 'dati', 'locali', 'persona', '085']}
                             raise ValueError('Fixture portrait marker missing; screenshot discarded, no touches.')
 
-                        async def tap_word(word, below_banner=False, last=False, dialog=False):
+                        async def tap_word(word, below_banner=False, last=False, dialog=False, switch=False):
                             _, words, width, height = await snapshot(('confirm-' if dialog else 'before-') + word)
                             aliases = {'segui': {'segui', 'segqui'}}.get(word, {word})
                             matches = [w for w in words if w['text'].strip().lower() in aliases
@@ -127,7 +131,8 @@ async def run(args):
                                        and (not dialog or height * .36 < int(w['top']) < height * .60)]
                             check(prefix + '_target_' + word, bool(matches))
                             target = (max if last else min)(matches, key=lambda w: int(w['top']))
-                            x = round((int(target['left']) + int(target['width']) / 2) * 65535 / width)
+                            center_x = width * .85 if switch else int(target['left']) + int(target['width']) / 2
+                            x = round(center_x * 65535 / width)
                             y = round((int(target['top']) + int(target['height']) / 2) * 65535 / height)
                             await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
                             await asyncio.sleep(.05)
@@ -166,6 +171,38 @@ async def run(args):
                             return text
 
                         await snapshot('feed')
+                        if args.collaboration:
+                            if mode.startswith('album-invitations'):
+                                await tap_word('profilo', last=True)
+                                await tap_word('album')
+                                text, _, _, _ = await snapshot('invitation')
+                                check(prefix + '_inviter', 'ospite sintetico' in text)
+                                reject = mode.endswith('-reject')
+                                await tap_word('rifiuta' if reject else 'accetta')
+                                text, _, _, _ = await snapshot('responded')
+                                response = 'invito rifiutato' if reject else 'invito accettato'
+                                check(prefix + '_responded', response in text and 'non hai inviti' in text)
+                                endpoint = '/api/native/album-invitations'
+                            else:
+                                await tap_word('condiviso')
+                                await tap_word('collaboratori')
+                                await tap_word('gestisci')
+                                await tap_word('permessi')
+                                await tap_word('aggiungere', switch=True)
+                                await tap_word('salva')
+                                text, _, _, _ = await snapshot('permissions-changed')
+                                check(prefix + '_changed', 'aggiunta foto disattivata' in text)
+                                endpoint = '/api/native/post/album/collaborators'
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            paths = network['requests']
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            invitations = mode.startswith('album-invitations')
+                            expected = 3 if invitations else 1
+                            check(prefix + '_write_and_refresh', paths.count(endpoint) == expected
+                                  and (invitations or
+                                       sum(path.startswith(endpoint + '?id=') for path in paths) == 2))
+                            continue
                         if args.album:
                             await tap_word('condiviso')
                             text, _, _, _ = await snapshot('album-first')
@@ -458,6 +495,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--collaboration', action='store_true', help='Exercise synthetic album invitations and permissions')
     mode.add_argument('--album', action='store_true', help='Exercise synthetic collaborative albums')
     mode.add_argument('--search', action='store_true', help='Exercise synthetic post search')
     mode.add_argument('--poll', action='store_true', help='Exercise synthetic poll voting')

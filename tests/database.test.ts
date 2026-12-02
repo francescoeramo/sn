@@ -2406,7 +2406,22 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
         bob,
       ]),
     ).rejects.toThrow('Accesso negato');
-    await asUser(bob, 'select public.respond_collaboration($1,true)', [postId]);
+    await asUser(bob, 'select public.respond_to_album_invitation($1,false)', [postId]);
+    await asUser(alice, 'select public.invite_collaborator($1,$2)', [postId, bob]);
+    await asUser(bob, 'select public.respond_to_album_invitation($1,true)', [postId]);
+    await expect(
+      asUser(bob, 'select public.set_album_media_permission($1,$2,false)', [postId, bob]),
+    ).rejects.toThrow('Accesso negato');
+    await asUser(alice, 'select public.set_collaborator_permission($1,$2,true,false,true)', [postId, bob]);
+    await asUser(alice, 'select public.set_album_media_permission($1,$2,false)', [postId, bob]);
+    expect(await asUser(alice,
+      'select can_media,can_caption,can_update from public.collaborators where post_id=$1 and user_id=$2',
+      [postId, bob],
+    )).toEqual([{ can_media: false, can_caption: false, can_update: true }]);
+    await asUser(alice, 'select public.set_album_media_permission($1,$2,true)', [postId, bob]);
+    await expect(
+      asUser(bob, 'select public.respond_to_album_invitation($1,false)', [postId]),
+    ).rejects.toThrow('Invito non disponibile');
 
     const paths: Record<string, string> = {
       bob: `${bob}/${crypto.randomUUID()}`,
@@ -2437,6 +2452,10 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
     expect(
       await asUser(bob, 'select caption from public.album_items where id=$1', [itemId]),
     ).toEqual([{ caption: 'Alba' }]);
+    await asUser(alice, 'select public.set_album_media_permission($1,$2,false)', [postId, bob]);
+    await expect(
+      asUser(bob, 'select public.add_album_item($1,$2,$3)', [postId, paths.bob2, 'x']),
+    ).rejects.toThrow('Accesso negato');
     await expect(
       asUser(eve, 'select public.add_album_item($1,$2,$3)', [postId, paths.eve, 'x']),
     ).rejects.toThrow('Album non disponibile');

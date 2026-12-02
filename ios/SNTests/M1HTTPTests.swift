@@ -24,6 +24,30 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testAlbumInvitationsAndCollaboratorPermissionsUseBearer() async throws {
+        let coordinator = M1HTTPFixture.coordinator(screen: "album-permissions")
+        await coordinator.restore()
+        let invitationPage = try await coordinator.albumInvitations(before: nil)
+        let invitation = try XCTUnwrap(invitationPage.items.first)
+        try await coordinator.respondToAlbumInvitation(postId: invitation.id, accept: true)
+        let remaining = try await coordinator.albumInvitations(before: nil)
+        XCTAssertTrue(remaining.items.isEmpty)
+        let ownerPage = try await coordinator.albumCollaborators(postId: invitation.id, after: nil)
+        let collaborator = try XCTUnwrap(ownerPage.items.first)
+        try await coordinator.changeAlbumCollaborator(AlbumCollaboratorChange(
+            type: .permissions, post_id: invitation.id, user_id: collaborator.id,
+            can_media: false
+        ))
+        let revised = try await coordinator.albumCollaborators(postId: invitation.id, after: nil)
+        XCTAssertEqual(revised.items.first?.can_media, false)
+        try await coordinator.changeAlbumCollaborator(AlbumCollaboratorChange(
+            type: .remove, post_id: invitation.id, user_id: collaborator.id
+        ))
+        let removed = try await coordinator.albumCollaborators(postId: invitation.id, after: nil)
+        XCTAssertTrue(removed.items.isEmpty)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testAlbumContributionUsesExistingUploadAndExplicitItemCommands() async throws {
         let coordinator = M1HTTPFixture.coordinator(screen: "album-contribute")
         await coordinator.restore()

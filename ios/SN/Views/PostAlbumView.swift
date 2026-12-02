@@ -18,6 +18,7 @@ private struct PostAlbumList: View {
     @State private var cursor: AlbumCursor?
     @State private var closed = false
     @State private var canClose = false
+    @State private var canManage = false
     @State private var canContribute = false
     @State private var composing = false
     @State private var removal: AlbumItem?
@@ -35,6 +36,9 @@ private struct PostAlbumList: View {
             if scenePhase == .active {
                 if closed { Text("Album chiuso") }
                 if let closeMessage { Text(closeMessage).font(.footnote) }
+                if canManage {
+                    NavigationLink("Collaboratori") { AlbumCollaboratorsView(post: post) }
+                }
                 if canClose {
                     Button("Chiudi album", role: .destructive) { confirmsClose = true }
                         .disabled(closing)
@@ -81,6 +85,7 @@ private struct PostAlbumList: View {
                 cursor = page.nextCursor
                 closed = page.closed
                 canClose = page.canClose == true && !page.closed
+                canManage = page.canManage == true
                 canContribute = page.canContribute == true && !page.closed
                 loading = false
             } catch {
@@ -88,6 +93,7 @@ private struct PostAlbumList: View {
                 items = []
                 closed = false
                 canClose = false
+                canManage = false
                 canContribute = false
                 cursor = nil
                 loading = false
@@ -153,6 +159,7 @@ private struct PostAlbumList: View {
         cursor = nil
         closed = false
         canClose = false
+        canManage = false
         canContribute = false
         loading = true
         failed = false

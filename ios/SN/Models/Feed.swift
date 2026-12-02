@@ -189,6 +189,45 @@ struct PostCollaboration: Decodable, Sendable {
     let post_id: String
 }
 
+struct AlbumPerson: Decodable, Sendable {
+    let username: String
+    let display_name: String
+    var name: String { display_name.isEmpty ? username : display_name }
+}
+
+struct AlbumInvitation: Decodable, Identifiable, Sendable {
+    let post_id: String
+    let inviter: AlbumPerson?
+    let preview: String?
+    var id: String { post_id }
+}
+
+struct AlbumCollaborator: Decodable, Identifiable, Sendable {
+    let user_id: String
+    let status: String
+    let can_media: Bool
+    let profile: AlbumPerson?
+    var id: String { user_id }
+}
+
+struct AlbumPeoplePage<Item: Decodable & Sendable>: Decodable, Sendable {
+    let items: [Item]
+    let nextCursor: String?
+}
+
+struct AlbumCollaboratorChange: Encodable, Sendable {
+    enum Action: String, Encodable, Sendable {
+        case invite = "invite-collaborator"
+        case remove = "remove-collaborator"
+        case permissions = "set-collaborator-permission"
+    }
+
+    let type: Action
+    let post_id: String
+    let user_id: String
+    var can_media: Bool? = nil
+}
+
 struct AlbumCursor: Decodable, Sendable {
     let created_at: String
     let item_id: String
@@ -204,6 +243,7 @@ struct AlbumItem: Decodable, Identifiable, Sendable {
 struct AlbumPage: Decodable, Sendable {
     let closed: Bool
     var canClose: Bool? = nil
+    var canManage: Bool? = nil
     var canContribute: Bool? = nil
     let items: [AlbumItem]
     let nextCursor: AlbumCursor?

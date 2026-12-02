@@ -34,6 +34,7 @@ export async function nativeAlbum({ db, user }: Identity, id: string, before?: A
   return {
     closed,
     canClose: !closed && owner,
+    canManage: owner,
     canContribute: !closed && (owner || membership?.can_media === true),
     items: items.map(({ added_by, ...item }) => ({
       ...item, canRemove: owner || added_by === user.id,

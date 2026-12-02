@@ -13,6 +13,10 @@ protocol APIClientProtocol: Sendable {
     func person(accessToken: String, id: String) async throws -> PersonProfile
     func personPosts(accessToken: String, id: String, before: PostCursor?) async throws -> ProfilePostsPage
     func publishComment(accessToken: String, postId: String, text: String) async throws
+    func albumInvitations(accessToken: String, before: String?) async throws -> AlbumPeoplePage<AlbumInvitation>
+    func respondToAlbumInvitation(accessToken: String, postId: String, accept: Bool) async throws
+    func albumCollaborators(accessToken: String, postId: String, after: String?) async throws -> AlbumPeoplePage<AlbumCollaborator>
+    func changeAlbumCollaborator(accessToken: String, change: AlbumCollaboratorChange) async throws
     func addAlbumItem(accessToken: String, postId: String, path: String, caption: String) async throws
     func removeAlbumItem(accessToken: String, itemId: String) async throws
     func closeAlbum(accessToken: String, postId: String) async throws

@@ -13,6 +13,7 @@ const fixture = vi.hoisted(() => ({
   } | null,
   asset: { path: 'native-user/photo', mime: 'image/jpeg' } as { path: string; mime: string } | null,
   calls: [] as string[],
+  rpc: vi.fn<(name: string, args: object) => Promise<{ data: null; error: null }>>(async () => ({ data: null, error: null })),
   rows: [] as { id: string; created_at: string }[],
   queryCalls: [] as [string, ...unknown[]][],
   identity: { db: {}, user: { id: 'native-user' }, profile: { id: 'native-user' } },
@@ -92,6 +93,7 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
       fixture.queryTable = table;
       return query;
     },
+    rpc: fixture.rpc,
     storage: {
       from: () => ({
         download: async () => ({ data: new Blob(['photo'], { type: 'image/jpeg' }), error: null }),
@@ -156,6 +158,7 @@ beforeEach(() => {
   fixture.story = { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' };
   fixture.asset = { path: 'native-user/photo', mime: 'image/jpeg' };
   fixture.calls.length = 0;
+  fixture.rpc.mockClear();
   fixture.queryCalls.length = 0;
   fixture.rows = [];
   vi.mocked(mutate).mockClear();
@@ -920,4 +923,45 @@ it('passes only explicit album contributions to the existing permission-gated co
   expect(mutate).toHaveBeenLastCalledWith({
     type: 'remove-album-item', item_id: post_id,
   }, false, fixture.identity);
+});
+
+
+it('lists pending invitations for the bearer and responds through the guarded RPC', async () => {
+  const post_id = fixture.story!.id;
+  expect((await get('native/album-invitations', '')).status).toBe(401);
+  fixture.rows = [Object.assign({ id: post_id, created_at: '2026-12-02T18:00:00Z' }, {
+    post_id,
+    inviter: { username: 'owner', display_name: 'Owner' },
+    post: { content_warning: 'Avviso', body: 'Testo da non mostrare nell’invito' },
+  })];
+  const response = await get('native/album-invitations', 'Bearer valid');
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    items: [{ post_id, inviter: { username: 'owner', display_name: 'Owner' }, preview: null }],
+    nextCursor: null,
+  });
+  expect(fixture.queryCalls).toContainEqual(['eq', 'user_id', 'native-user']);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'status', 'invited']);
+  expect((await post('native/album-invitations', 'Bearer valid', { post_id, accept: false, user_id: post_id })).status).toBe(400);
+  expect((await post('native/album-invitations', 'Bearer valid', { post_id, accept: false })).status).toBe(200);
+  expect(fixture.rpc).toHaveBeenCalledExactlyOnceWith('respond_to_album_invitation', {
+    target_post: post_id, accept_invite: false,
+  });
+});
+
+it('limits collaborator management to the narrow album commands', async () => {
+  const post_id = fixture.story!.id;
+  const route = 'native/post/album/collaborators';
+  fixture.albumAvailable = false;
+  expect((await get(`${route}?id=${post_id}`, 'Bearer valid')).status).toBe(404);
+  const data = { post_id, user_id: post_id, type: 'set-collaborator-permission',
+    can_media: false };
+  expect((await post(route, undefined, data)).status).toBe(401);
+  expect((await post(route, 'Bearer valid', { ...data, type: 'like' })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', data)).status).toBe(404);
+  fixture.albumAvailable = true;
+  expect((await post(route, 'Bearer valid', data)).status).toBe(200);
+  expect(fixture.rpc).toHaveBeenCalledExactlyOnceWith('set_album_media_permission', {
+    target_post: post_id, other: post_id, allow_media: false,
+  });
 });
