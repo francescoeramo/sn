@@ -703,6 +703,22 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func chatGroups(invites: Bool, after: String?) async throws -> NativeChatGroupsPage {
+        let generation = feedGeneration
+        let page = try await read { [api] token in try await api.chatGroups(accessToken: token, invites: invites, after: after) }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        return page
+    }
+
+    func createChatGroup(name: String) async throws {
+        try await write { [api] token in try await api.createChatGroup(accessToken: token, name: name) }
+    }
+
+    func respondToChatGroup(id: String, accept: Bool) async throws {
+        try await write { [api] token in try await api.respondToChatGroup(accessToken: token, id: id, accept: accept) }
+    }
+
     func circles(after: String?) async throws -> NativeCirclesPage {
         let generation = feedGeneration
         let page = try await read { [api] token in try await api.circles(accessToken: token, after: after) }

@@ -114,6 +114,34 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage {
+        var components = URLComponents()
+        components.path = "/api/native/chat/groups"
+        var items = [URLQueryItem(name: "kind", value: invites ? "invites" : "groups")]
+        if let after { items.append(URLQueryItem(name: "after", value: after)) }
+        components.queryItems = items
+        let data = try await request(path: components.string!, method: "GET", token: accessToken, body: nil)
+        return try decode(NativeChatGroupsPage.self, from: data)
+    }
+
+    func createChatGroup(accessToken: String, name: String) async throws {
+        struct Input: Encodable { let action = "create"; let name: String }
+        try await changeChatGroup(Input(name: name), token: accessToken)
+    }
+
+    func respondToChatGroup(accessToken: String, id: String, accept: Bool) async throws {
+        struct Input: Encodable { let action = "respond"; let groupId: String; let accept: Bool }
+        try await changeChatGroup(Input(groupId: id, accept: accept), token: accessToken)
+    }
+
+    private struct ChatGroupReceipt: Decodable { let ok: Bool }
+
+    private func changeChatGroup(_ input: some Encodable, token: String) async throws {
+        let data = try await request(path: "/api/native/chat/groups", method: "POST", token: token,
+                                     body: encoder.encode(input))
+        guard try decode(ChatGroupReceipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func circles(accessToken: String, after: String?) async throws -> NativeCirclesPage {
         let path = "/api/native/circles"
         let url = after.map { query(path, name: "before", value: $0) } ?? path

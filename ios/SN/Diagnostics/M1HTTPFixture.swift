@@ -141,6 +141,27 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         private var circleMembership: String? = "invited"
         func respondToCircle(_ accept: Bool) { lock.withLock { circleMembership = accept ? "active" : nil } }
         var circleStatus: String? { lock.withLock { circleMembership } }
+        private var groupInvited = true
+        private var groupJoined = false
+        private var groupCreated: String?
+        func respondToGroup(_ accept: Bool) { lock.withLock { groupInvited = false; groupJoined = accept } }
+        func createGroup(_ name: String) { lock.withLock { groupCreated = name } }
+        func groups(invites: Bool) -> [[String: Any]] {
+            lock.withLock {
+                let id = "00000000-0000-4000-8000-000000000076"
+                if invites {
+                    return groupInvited ? [[
+                        "id": id, "inviter": ["username": "ospite", "display_name": "Ospite sintetico"],
+                    ]] : []
+                }
+                var groups: [[String: Any]] = groupJoined ? [["id": id, "role": "member", "group": ["name": "Percorsi"]]] : []
+                if let groupCreated {
+                    groups.append(["id": "00000000-0000-4000-8000-000000000077", "role": "admin",
+                                   "group": ["name": groupCreated]])
+                }
+                return groups
+            }
+        }
         private var paths: [String] = []
         private var publications: [[String: Any]] = []
         private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
@@ -152,7 +173,42 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; avatarData = nil; circleMembership = "invited"; invitationPending = true; collaboratorPresent = true; collaboratorCanAdd = true; showAlbum = false; albumClosed = true; addedPhoto = nil; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() {
+            lock.withLock {
+                groupInvited = true
+                groupJoined = false
+                groupCreated = nil
+                relationshipModeValue = ""
+                outgoing = "none"
+                incoming = "pending"
+                blocked = false
+                lostConsumed = false
+                personModeValue = ""
+                disconnected = false
+                malformed = false
+                showWarning = false
+                showStories = false
+                showVideo = false
+                pagedStories = false
+                offscreenVideo = false
+                paths = []
+                avatarData = nil
+                circleMembership = "invited"
+                invitationPending = true
+                collaboratorPresent = true
+                collaboratorCanAdd = true
+                showAlbum = false
+                albumClosed = true
+                addedPhoto = nil
+                showPoll = false
+                voteValue = nil
+                reactions = [:]
+                bookmarked = []
+                publications = []
+                profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
+                contractValid = true
+            }
+        }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -321,6 +377,23 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/chat/groups" {
+                if request.httpMethod == "POST" {
+                    struct GroupAction: Decodable { let action: String; let name: String?; let accept: Bool? }
+                    let action = try JSONDecoder().decode(GroupAction.self, from: Self.requestBody(request))
+                    switch action.action {
+                    case "create":
+                        guard let name = action.name else { throw URLError(.badServerResponse) }
+                        Self.control.createGroup(name)
+                    case "respond":
+                        guard let accept = action.accept else { throw URLError(.badServerResponse) }
+                        Self.control.respondToGroup(accept)
+                    default: throw URLError(.badServerResponse)
+                    }
+                    payload = ["ok": true]
+                } else {
+                    payload = ["items": Self.control.groups(invites: params["kind"] == "invites"), "nextCursor": NSNull()]
+                }
             } else if url.path == "/api/native/circles" {
                 if request.httpMethod == "POST" {
                     struct Response: Decodable { let circle_id: String; let accept: Bool }

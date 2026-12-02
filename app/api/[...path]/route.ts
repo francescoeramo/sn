@@ -1,3 +1,4 @@
+import { nativeChatGroups } from '@/lib/server/native-chat-groups';
 import { nativeCircles, nativeCirclePosts } from '@/lib/server/native-circles';
 import { nativeAvatar, setNativeAvatar, removeNativeAvatar } from '@/lib/server/native-avatar';
 import { nativeAlbumCollaborators, nativeAlbumInvitations, requireAlbumOwner } from '@/lib/server/native-collaboration';
@@ -180,6 +181,13 @@ export async function GET(request: NextRequest, { params }: Context) {
     if (route === 'auth/sessions') {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
+    }
+    if (route === 'native/chat/groups') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const kind = z.enum(['groups', 'invites']).parse(request.nextUrl.searchParams.get('kind') ?? 'groups');
+      const raw = request.nextUrl.searchParams.get('after');
+      return json(await nativeChatGroups(subject, kind === 'invites', raw === null ? undefined : userId.parse(raw)));
     }
     if (route === 'native/circles' || route === 'native/circles/posts') {
       requireBearer(request);
@@ -571,6 +579,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       route === 'native/post/reaction' ||
       route === 'native/post/comments' ||
       route === 'native/profile' ||
+      route === 'native/chat/groups' ||
       route === 'native/circles' ||
       route === 'native/avatar' ||
       route === 'native/avatar/remove' ||
@@ -581,6 +590,21 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/chat/groups') {
+      const value = z.discriminatedUnion('action', [
+        z.strictObject({ action: z.literal('create'), name: z.string().trim().min(1).max(60) }),
+        z.strictObject({ action: z.literal('respond'), groupId: userId, accept: z.boolean() }),
+      ]).parse(await body(request));
+      const { db } = nativeIdentity!;
+      if (value.action === 'create') {
+        checked(await db.rpc('create_chat_group', { group_name: value.name }));
+      } else {
+        checked(await db.rpc('respond_chat_group_invite', {
+          target_group: value.groupId, accept_invite: value.accept,
+        }));
+      }
+      return json({ ok: true });
+    }
     if (route === 'native/circles') {
       const value = circleResponseInput.strict().parse(await body(request));
       return json(await mutate({ type: 'respond-circle', ...value }, false, nativeIdentity));

@@ -7,7 +7,7 @@ private enum ComposerPresentation: String, Identifiable {
     var id: String { rawValue }
 }
 
-enum ProfileRoute: Hashable { case requests, saved, albumInvitations, circles, person(String) }
+enum ProfileRoute: Hashable { case requests, saved, albumInvitations, circles, chatGroups, person(String) }
 
 struct FeedView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -112,6 +112,7 @@ struct FeedView: View {
                         NavigationLink("Salvati", value: ProfileRoute.saved)
                         NavigationLink("Inviti agli album", value: ProfileRoute.albumInvitations)
                         NavigationLink("Cerchie", value: ProfileRoute.circles)
+                        NavigationLink("Gruppi chat", value: ProfileRoute.chatGroups)
                         Button("Foto profilo") { editingAvatar = true }
                     }
                     Section {
@@ -159,6 +160,7 @@ struct FeedView: View {
                     case .saved: SavedPostsView()
                     case .albumInvitations: AlbumInvitationsView()
                     case .circles: CircleDirectoryView()
+                    case .chatGroups: ChatGroupDirectoryView()
                     case .person(let id): PersonProfileView(id: id)
                     }
                 }

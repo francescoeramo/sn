@@ -24,6 +24,19 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testNativeChatGroupsListCreatesAndAcceptsWithBearer() async throws {
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let invites = try await coordinator.chatGroups(invites: true, after: nil)
+        let invite = try XCTUnwrap(invites.items.first)
+        XCTAssertEqual(invite.inviter?.name, "Ospite sintetico")
+        try await coordinator.respondToChatGroup(id: invite.id, accept: true)
+        try await coordinator.createChatGroup(name: "Nuovo gruppo")
+        let groups = try await coordinator.chatGroups(invites: false, after: nil)
+        XCTAssertEqual(groups.items.compactMap { $0.group?.name }, ["Percorsi", "Nuovo gruppo"])
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testCircleInvitationUnlocksTheCirclePosts() async throws {
         let coordinator = M1HTTPFixture.coordinator()
         await coordinator.restore()

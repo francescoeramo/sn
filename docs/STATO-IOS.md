@@ -8,6 +8,17 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Gruppi chat nativi — elenco e inviti
+
+Profilo → Gruppi chat mostra i gruppi di cui si è membri e gli inviti ricevuti.
+Si può creare un gruppo e accettare o rifiutare gli inviti. Elenchi paginati,
+identità bearer, RLS e RPC esistenti. La conversazione e i messaggi cifrati
+restano un incremento successivo.
+
+264 test server, 122 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Dodici controlli iPhone superati per lista, invito e creazione, con ripristino
+del tema e dell’avvio normale. [Rapporto UI](evidence/ios-chat-groups-2026-12-02.json).
+
 ## Cerchie native — primo incremento
 
 Da Profilo → Cerchie si possono vedere le cerchie e gli inviti ricevuti,

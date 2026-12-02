@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.chat_groups:
+                        cases = [('light', 'chat-groups')]
+                        report['scope'] = 'Synthetic chat group creation and invitation UI'
                     if args.circles:
                         cases = [('light', 'circles')]
                         report['scope'] = 'Synthetic circle membership and private timeline UI'
@@ -107,7 +110,7 @@ async def run(args):
                                     data = (await screen.capture_screenshot())['image']
                                 width, height = struct.unpack('>II', data[16:24])
                                 ocr_data = data
-                                if name in ('before-scrivi', 'after-send', 'before-testo', 'before-aggiungi', 'before-rimuovi'):
+                                if name in ('before-scrivi', 'after-send', 'before-testo', 'before-aggiungi', 'before-rimuovi', 'before-nome'):
                                     ocr_data = subprocess.run(
                                         ['magick', 'png:-', '-colorspace', 'gray', '-threshold', '94%', '-strip', 'PNG24:-'],
                                         input=data, capture_output=True, check=True, timeout=10,
@@ -200,6 +203,28 @@ async def run(args):
                             return text
 
                         await snapshot('feed')
+                        if args.chat_groups:
+                            await tap_profile_tab()
+                            await tap_word('gruppi')
+                            await tap_word('inviti')
+                            text, _, _, _ = await snapshot('group-invitation')
+                            check(prefix + '_invited', 'ospite sintetico' in text)
+                            await tap_word('accetta')
+                            await tap_word('gruppi', last=True)
+                            text, _, _, _ = await snapshot('joined-group')
+                            check(prefix + '_joined', 'percorsi' in text)
+                            await tap_word('nuovo')
+                            await tap_word('nome')
+                            await type_fixture_text('forum')
+                            await tap_word('crea')
+                            text, _, _, _ = await snapshot('created-group')
+                            check(prefix + '_created', 'forum' in text and 'amministratore' in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            paths = network['requests']
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_two_group_writes', paths.count('/api/native/chat/groups') == 2)
+                            continue
                         if args.circles:
                             await tap_profile_tab()
                             await tap_word('cerchie')
@@ -569,6 +594,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--chat-groups', action='store_true', help='Exercise synthetic group creation and invitations')
     mode.add_argument('--circles', action='store_true', help='Exercise synthetic circle invitations and posts')
     mode.add_argument('--feed-ui', action='store_true', help='Exercise the icon toolbar, avatar and carousel')
     mode.add_argument('--collaboration', action='store_true', help='Exercise synthetic album invitations and permissions')

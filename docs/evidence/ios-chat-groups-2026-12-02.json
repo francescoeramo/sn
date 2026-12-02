@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "scope": "Synthetic chat group creation and invitation UI",
+  "checks": [
+    {
+      "name": "light-chat-groups_target_gruppi",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_target_inviti",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_invited",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_target_accetta",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_target_gruppi",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_joined",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_target_nuovo",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_target_nome",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_target_crea",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_created",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-chat-groups_two_group_writes",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "chat-groups"
+  ]
+}

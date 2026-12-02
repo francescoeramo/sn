@@ -1014,3 +1014,19 @@ it('limits native circles to the caller membership and requires an active member
   expect((await post('native/circles', 'Bearer valid', payload)).status).toBe(200);
   expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'respond-circle', ...payload }, false, fixture.identity);
 });
+
+it('limits native group lists and writes to the authenticated caller', async () => {
+  const route = 'native/chat/groups';
+  const id = fixture.story!.id;
+  expect((await get(route, '')).status).toBe(401);
+  expect((await get(`${route}?kind=groups`, 'Bearer valid')).status).toBe(200);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'user_id', 'native-user']);
+  expect((await get(`${route}?kind=invites`, 'Bearer valid')).status).toBe(200);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'invitee_id', 'native-user']);
+  expect((await post(route, undefined, { action: 'create', name: 'Gruppo' })).status).toBe(401);
+  expect((await post(route, 'Bearer valid', { action: 'respond', groupId: id, accept: true, user_id: id })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { action: 'create', name: '  Gruppo  ' })).status).toBe(200);
+  expect(fixture.rpc).toHaveBeenLastCalledWith('create_chat_group', { group_name: 'Gruppo' });
+  expect((await post(route, 'Bearer valid', { action: 'respond', groupId: id, accept: true })).status).toBe(200);
+  expect(fixture.rpc).toHaveBeenLastCalledWith('respond_chat_group_invite', { target_group: id, accept_invite: true });
+});

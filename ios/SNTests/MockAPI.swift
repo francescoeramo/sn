@@ -14,6 +14,10 @@ actor MockAPI: APIClientProtocol {
     }
     func publishComment(accessToken: String, postId: String, text: String) async throws {}
 
+    func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage { NativeChatGroupsPage(items: [], nextCursor: nil) }
+    func createChatGroup(accessToken: String, name: String) async throws {}
+    func respondToChatGroup(accessToken: String, id: String, accept: Bool) async throws {}
+
     func circles(accessToken: String, after: String?) async throws -> NativeCirclesPage { NativeCirclesPage(items: [], nextCursor: nil) }
     func circlePosts(accessToken: String, id: String, before: PostCursor?) async throws -> ProfilePostsPage { ProfilePostsPage(posts: [], nextCursor: nil) }
     func respondToCircle(accessToken: String, id: String, accept: Bool) async throws {}

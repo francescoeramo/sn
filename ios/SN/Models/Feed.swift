@@ -198,6 +198,20 @@ struct PostPollInput: Encodable, Sendable {
     }
 }
 
+struct NativeChatGroupEntry: Decodable, Identifiable, Sendable {
+    let id: String
+    let role: String?
+    let group: Group?
+    let inviter: AlbumPerson?
+
+    struct Group: Decodable, Sendable { let name: String }
+}
+
+struct NativeChatGroupsPage: Decodable, Sendable {
+    let items: [NativeChatGroupEntry]
+    let nextCursor: String?
+}
+
 struct NativeCircle: Decodable, Identifiable, Sendable {
     let id: String
     let name: String
