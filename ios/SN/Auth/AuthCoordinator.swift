@@ -662,6 +662,18 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func album(post: FeedPost, before: AlbumCursor?) async throws -> AlbumPage {
+        let generation = feedGeneration
+        guard !relationshipDeniedIds.contains(post.author_id) else { throw CancellationError() }
+        let page = try await read { [api] token in
+            try await api.album(accessToken: token, postId: post.id, before: before)
+        }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        connectionRecovered()
+        return page
+    }
+
     func searchPosts(term: String, before: PostCursor?) async throws -> ProfilePostsPage {
         let generation = feedGeneration
         let page = try await read { [api] token in

@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "scope": "Synthetic collaborative album UI",
+  "checks": [
+    {
+      "name": "light-album_target_condiviso",
+      "passed": true
+    },
+    {
+      "name": "light-album_first_and_closed",
+      "passed": true
+    },
+    {
+      "name": "light-album_target_carica",
+      "passed": true
+    },
+    {
+      "name": "light-album_second_photo",
+      "passed": true
+    },
+    {
+      "name": "light-album_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-album_two_pages",
+      "passed": true
+    },
+    {
+      "name": "light-album_private_media",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "album"
+  ]
+}

@@ -30,6 +30,7 @@ struct FeedPost: Decodable, Identifiable, Sendable {
     let circle_links: [CirclePostLink]?
     var poll: FeedPoll? = nil
     var author: FeedProfile? = nil
+    var collaboration: PostCollaboration? = nil
 
     var attachments: [FeedMedia] {
         if let media, !media.isEmpty { return media.sorted { $0.position < $1.position } }
@@ -182,6 +183,27 @@ struct PostPollInput: Encodable, Sendable {
         try values.encode(options, forKey: .options)
         try values.encode(duration, forKey: .duration)
     }
+}
+
+struct PostCollaboration: Decodable, Sendable {
+    let post_id: String
+}
+
+struct AlbumCursor: Decodable, Sendable {
+    let created_at: String
+    let item_id: String
+}
+
+struct AlbumItem: Decodable, Identifiable, Sendable {
+    let id: String
+    let media_path: String
+    let caption: String
+}
+
+struct AlbumPage: Decodable, Sendable {
+    let closed: Bool
+    let items: [AlbumItem]
+    let nextCursor: AlbumCursor?
 }
 
 struct PollStatus: Decodable, Sendable {

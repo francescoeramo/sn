@@ -76,7 +76,9 @@ async function savedPageFor(db: Database, before?: SavedCursor, native = false):
   let query = db
     .from('bookmarks')
     .select(
-      'created_at,post_id,post:posts!inner(*,media:post_media(*),notes:community_notes(*),poll:polls(*,options:poll_options(*)))',
+      native
+        ? 'created_at,post_id,post:posts!inner(*,media:post_media(*),poll:polls(*,options:poll_options(*)),collaboration:collaborative_posts(post_id))'
+        : 'created_at,post_id,post:posts!inner(*,media:post_media(*),notes:community_notes(*),poll:polls(*,options:poll_options(*)))',
     )
     .order('created_at', { ascending: false })
     .order('post_id', { ascending: false })

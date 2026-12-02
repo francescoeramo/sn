@@ -4,6 +4,7 @@ import { NextRequest } from 'next/server';
 const fixture = vi.hoisted(() => ({
   mfa: false,
   personAvailable: true,
+  albumAvailable: true,
   queryTable: '',
   story: { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' } as {
     id: string;
@@ -39,7 +40,9 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
                 is_private: true,
               }
             : null
-          : fixture.queryTable === 'posts'
+          : fixture.queryTable === 'collaborative_posts'
+            ? fixture.albumAvailable ? { album_closed_at: null } : null
+            : fixture.queryTable === 'posts'
             ? fixture.story
             : fixture.queryTable === 'reactions' ? { emoji: '👍' } : fixture.asset,
       error: null,
@@ -147,6 +150,7 @@ function get(route: string, token: string) {
 beforeEach(() => {
   fixture.mfa = false;
   fixture.personAvailable = true;
+  fixture.albumAvailable = true;
   fixture.story = { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' };
   fixture.asset = { path: 'native-user/photo', mime: 'image/jpeg' };
   fixture.calls.length = 0;
@@ -373,6 +377,7 @@ it('native stories requires bearer/MFA even with cookies and rejects incomplete 
   expect((await get('native/stories', 'Bearer valid')).status).toBe(403);
   fixture.mfa = false;
   fixture.personAvailable = true;
+  fixture.albumAvailable = true;
   for (const query of [
     'before=bad',
     'post_id=00000000-0000-4000-8000-000000000001',
@@ -469,6 +474,7 @@ it('viewer list is owner gated, private, finite and validates the complete curso
   expect((await get(route, 'Bearer valid')).status).toBe(403);
   fixture.mfa = false;
   fixture.personAvailable = true;
+  fixture.albumAvailable = true;
   for (const query of ['&before=bad', '&viewer_id=bad', '&before=2026-11-21T00:00:00Z']) {
     expect((await get(route + query, 'Bearer valid')).status).toBe(400);
   }
@@ -855,4 +861,25 @@ it('searches ordinary visible native posts with a finite composite cursor', asyn
   expect(fixture.queryCalls).toContainEqual(['or',
     `created_at.lt.${date},and(created_at.eq.${date},id.lt.${fixture.rows[39].id})`,
   ]);
+});
+
+
+it('reads only a visible album and validates its contiguous page cursor', async () => {
+  const postId = fixture.story!.id;
+  const route = `native/post/album?id=${postId}`;
+  expect((await get(route, '')).status).toBe(401);
+  expect((await get(`${route}&item_id=${postId}`, 'Bearer valid')).status).toBe(400);
+  const date = '2026-11-26T12:00:00.000Z';
+  fixture.rows = Array.from({ length: 41 }, (_, index) => ({
+    created_at: date,
+    id: `00000000-0000-4000-8000-${String(41 - index).padStart(12, '0')}`,
+  }));
+  const response = await get(route, 'Bearer valid');
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  const page = await response.json();
+  expect(page.closed).toBe(false);
+  expect(page.items).toHaveLength(40);
+  expect(page.nextCursor).toEqual({ created_at: date, item_id: fixture.rows[39].id });
+  fixture.albumAvailable = false;
+  expect((await get(route, 'Bearer valid')).status).toBe(404);
 });

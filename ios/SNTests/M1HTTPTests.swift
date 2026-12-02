@@ -24,6 +24,22 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testCollaborativeAlbumUsesBearerAndItsOwnCompositeCursor() async throws {
+        let coordinator = M1HTTPFixture.coordinator(screen: "album")
+        await coordinator.restore()
+        let post = try XCTUnwrap(coordinator.homePosts.first)
+        XCTAssertEqual(post.collaboration?.post_id, post.id)
+        let first = try await coordinator.album(post: post, before: nil)
+        XCTAssertTrue(first.closed)
+        XCTAssertEqual(first.items.first?.caption, "Prima foto sintetica")
+        let cursor = try XCTUnwrap(first.nextCursor)
+        let next = try await coordinator.album(post: post, before: cursor)
+        XCTAssertEqual(next.items.first?.caption, "Seconda foto sintetica")
+        XCTAssertNil(next.nextCursor)
+        XCTAssertTrue(M1HTTPFixture.control.requests.last!.contains("item_id="))
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testSearchUsesBearerAndEncodesTermAndCursor() async throws {
         let coordinator = M1HTTPFixture.coordinator()
         await coordinator.restore()

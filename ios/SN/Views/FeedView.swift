@@ -204,6 +204,15 @@ struct PostRow: View {
                             .font(.footnote).foregroundStyle(.primary)
                     }
                 }
+                if post.collaboration?.post_id == post.id {
+                    NavigationLink {
+                        PostAlbumView(post: post)
+                    } label: {
+                        Label("Album condiviso", systemImage: "photo.on.rectangle")
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.borderless)
+                }
                 if post.kind == "post" {
                     PostCommentsDisclosure(post: post)
                     PostReactionDisclosure(post: post)
@@ -549,7 +558,7 @@ private struct PostCommentsList: View {
     }
 }
 
-private struct PrivatePostImage: View {
+struct PrivatePostImage: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     let path: String
     let alt: String

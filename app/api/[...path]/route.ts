@@ -1,3 +1,4 @@
+import { nativeAlbum } from '@/lib/server/native-albums';
 import { nativeSearch } from '@/lib/server/native-search';
 import { nativePoll } from '@/lib/server/native-polls';
 import { nativeRelationship, changeNativeRelationship, nativeFollowRequests, relationshipInput } from '@/lib/server/native-relationships';
@@ -166,6 +167,7 @@ async function requireNativePost({ db }: Awaited<ReturnType<typeof identityFrom>
 export async function GET(request: NextRequest, { params }: Context) {
   try {
     const route = (await params).path.join('/');
+    const nativeReader = request.headers.has('authorization');
     if (route === 'auth/mfa') return json(await mfaState());
     if (route === 'auth/sessions') {
       const { db } = await identity();
@@ -239,6 +241,19 @@ export async function GET(request: NextRequest, { params }: Context) {
           ? postCursorInput.parse({ created_at: before, post_id: postId })
           : undefined;
       return json(await nativeStoriesPage(subject, cursor));
+    }
+    if (route === 'native/post/album') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      const before = request.nextUrl.searchParams.get('before');
+      const itemId = request.nextUrl.searchParams.get('item_id');
+      const cursor =
+        before !== null || itemId !== null
+          ? z.object({ created_at: z.iso.datetime({ offset: true }), item_id: userId })
+              .parse({ created_at: before, item_id: itemId })
+          : undefined;
+      return json(await nativeAlbum(subject, id, cursor));
     }
     if (route === 'native/post/poll') {
       requireBearer(request);
@@ -317,11 +332,10 @@ export async function GET(request: NextRequest, { params }: Context) {
         before !== null || postId !== null
           ? postCursorInput.parse({ created_at: before, post_id: postId })
           : undefined;
-      let query = db
-        .from('posts')
-        .select(
-          '*, media:post_media(*), poll:polls(post_id,closes_at,options:poll_options(id,body,position)), circle_links:circle_posts(post_id)',
-        )
+      let query = (nativeReader
+        ? db.from('posts').select('*, media:post_media(*), poll:polls(post_id,closes_at,options:poll_options(id,body,position)), circle_links:circle_posts(post_id), collaboration:collaborative_posts(post_id)')
+        : db.from('posts').select('*, media:post_media(*), poll:polls(post_id,closes_at,options:poll_options(id,body,position)), circle_links:circle_posts(post_id)')
+      )
         .eq('author_id', target)
         .eq('kind', 'post')
         .is('circle_links', null)
@@ -369,11 +383,10 @@ export async function GET(request: NextRequest, { params }: Context) {
         postId === null
           ? undefined
           : postCursorInput.parse({ created_at: before, post_id: postId });
-      let query = db
-        .from('posts')
-        .select(
-          '*, media:post_media(*), notes:community_notes(*), poll:polls(*,options:poll_options(*)), circle_links:circle_posts(post_id)',
-        )
+      let query = (nativeReader
+        ? db.from('posts').select('*, media:post_media(*), notes:community_notes(*), poll:polls(*,options:poll_options(*)), circle_links:circle_posts(post_id), collaboration:collaborative_posts(post_id)')
+        : db.from('posts').select('*, media:post_media(*), notes:community_notes(*), poll:polls(*,options:poll_options(*)), circle_links:circle_posts(post_id)')
+      )
         .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })

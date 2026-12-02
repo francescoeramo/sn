@@ -18,6 +18,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
         control.setPollFixture(screen == "poll-vote")
+        control.setAlbumFixture(screen == "album")
         control.setStoriesFixture(screen == "stories" || screen == "story-compose" || (screen?.hasPrefix("video") ?? false))
         control.setVideoFixture((screen?.hasPrefix("video") ?? false))
         control.setOffscreenFixture(screen == "video-offscreen")
@@ -100,6 +101,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
             }
         }
         var bookmarks: Set<String> { lock.withLock { bookmarked } }
+        private var showAlbum = false
+        func setAlbumFixture(_ value: Bool) { lock.withLock { showAlbum = value } }
+        var albumFixture: Bool { lock.withLock { showAlbum } }
         private var showPoll = false
         private var voteValue: String?
         func setPollFixture(_ value: Bool) { lock.withLock { showPoll = value } }
@@ -117,7 +121,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; showAlbum = false; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -179,6 +183,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
              "author_id": userId, "body": index == 85 && control.warningFixture ? "Testo sotto avviso" : String(format: "Post collaudo %03d", index),
              "kind": "post", "media_path": NSNull(), "media_type": NSNull(), "alt": "",
              "created_at": timestamp, "content_warning": index == 85 && control.warningFixture ? "Avviso di collaudo" : "", "media": [], "circle_links": []]
+            if index == 85 && control.albumFixture {
+                post["collaboration"] = ["post_id": post["id"]!]
+            }
             if index == 85 && control.pollFixture {
                 post["poll"] = ["post_id": post["id"]!, "closes_at": NSNull(), "options": pollOptions]
             }
@@ -266,6 +273,13 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/post/album" {
+                let first = params["item_id"] == nil
+                let id = first ? "00000000-0000-4000-8000-000000000022" : "00000000-0000-4000-8000-000000000021"
+                payload = ["closed": true, "items": [[
+                    "id": id, "media_path": first ? "album-fixture/first.png" : "album-fixture/next.png",
+                    "caption": first ? "Prima foto sintetica" : "Seconda foto sintetica",
+                ]], "nextCursor": first ? ["created_at": Self.timestamp, "item_id": id] : NSNull()]
             } else if url.path == "/api/native/search" {
                 let matches = params["q"] == "collaudo" || params["q"] == "collaudo + test"
                     ? rows.filter { ($0["id"] as! String) >= "00000000-0000-4000-8000-000000000083" }

@@ -8,6 +8,23 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.3 — lettura degli album collaborativi
+
+I post collaborativi visibili aprono un album nativo con stato di chiusura,
+foto e didascalie. L’API bearer usa RLS del chiamante e pagine finite da
+40 foto ordinate per data e UUID. Il client scarica le foto attraverso
+l’endpoint media privato e rilegge l’album al ritorno in primo piano.
+I controlli restano sotto l’avviso contenuto quando presente.
+
+256 test server e 116 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Installazione USB Verifying 100%. Sette controlli UI sintetici superati,
+inclusi album chiuso, seconda pagina e due letture media. Ripristinati tema
+e avvio normale. Esecuzione `scripts/check-ios-person.py --album` nel venv
+pymobiledevice3. [Rapporto UI](evidence/ios-album-read-2026-12-02.json).
+
+Restano gli inviti ricevuti, la gestione dei permessi e i contributi agli album,
+oltre alla verifica multi-account Supabase.
+
 ## M3.2 — ricerca testuale dei post
 
 Dal Feed, Cerca apre la ricerca italiana già usata dal web. L’API bearer
@@ -22,7 +39,6 @@ inclusi digitazione, invio esplicito, primo risultato e seconda pagina.
 Tema e avvio normale ripristinati. Esecuzione `scripts/check-ios-person.py
 --search` nel venv pymobiledevice3. [Rapporto UI](evidence/ios-search-2026-12-02.json).
 
-Prossimo incremento: ciclo degli album collaborativi M3.3.
 Restano i collaudi Supabase multi-account.
 
 ## M3.3 — voto e risultati dei sondaggi

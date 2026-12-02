@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.album:
+                        cases = [('light', 'album')]
+                        report['scope'] = 'Synthetic collaborative album UI'
                     if args.search:
                         cases = [('light', 'search')]
                         report['scope'] = 'Synthetic post search UI'
@@ -144,7 +147,38 @@ async def run(args):
                             finally:
                                 await hid.send_keyboard(keyboard)
 
+                        async def scroll_to(text_to_find, stage):
+                            for _ in range(4):
+                                text, _, _, _ = await snapshot(stage)
+                                if text_to_find in text:
+                                    return text
+                                x = round(65535 * .83)
+                                await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, round(65535 * .76))
+                                for step in range(1, 13):
+                                    y = round(65535 * (.76 - .35 * step / 12))
+                                    await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
+                                    await asyncio.sleep(.025)
+                                await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, round(65535 * .41))
+                                await asyncio.sleep(.4)
+                            return text
+
                         await snapshot('feed')
+                        if args.album:
+                            await tap_word('condiviso')
+                            text, _, _, _ = await snapshot('album-first')
+                            check(prefix + '_first_and_closed', 'prima foto sintetica' in text and 'album chiuso' in text)
+                            await tap_word('carica')
+                            text = await scroll_to('seconda foto sintetica', 'album-next')
+                            check(prefix + '_second_photo', 'seconda foto sintetica' in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            paths = network['requests']
+                            endpoint = '/api/native/post/album'
+                            pages = [path for path in paths if path.startswith(endpoint + '?id=')]
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_two_pages', len(pages) == 2 and 'item_id=' in pages[1])
+                            check(prefix + '_private_media', sum(path.startswith('/api/media?path=album-fixture') for path in paths) == 2)
+                            continue
                         if args.search:
                             await tap_word('cerca')
                             await tap_word('testo')
@@ -152,21 +186,6 @@ async def run(args):
                             await tap_word('cerca', last=True)
                             text, _, _, _ = await snapshot('search-results')
                             check(prefix + '_results', 'post collaudo 085' in text)
-                            async def scroll_to(text_to_find, stage):
-                                for _ in range(4):
-                                    text, _, _, _ = await snapshot(stage)
-                                    if text_to_find in text:
-                                        return text
-                                    x = round(65535 * .83)
-                                    await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, round(65535 * .76))
-                                    for step in range(1, 13):
-                                        y = round(65535 * (.76 - .35 * step / 12))
-                                        await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
-                                        await asyncio.sleep(.025)
-                                    await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, round(65535 * .41))
-                                    await asyncio.sleep(.4)
-                                return text
-
                             await scroll_to('carica altri risultati', 'before-search-scroll')
                             await tap_word('carica')
                             text = await scroll_to('post collaudo 083', 'search-next')
@@ -380,9 +399,16 @@ async def run(args):
                         report['settings_restored'] = True
                     finally:
                         try:
-                            async with AppServiceService(rsd) as service:
-                                await service.launch_application(bundle)
-                            report['normal_launch_restored'] = True
+                            for attempt in range(2):
+                                try:
+                                    async with AppServiceService(rsd) as service:
+                                        await asyncio.wait_for(service.launch_application(bundle), 30)
+                                    report['normal_launch_restored'] = True
+                                    break
+                                except Exception as error:
+                                    if attempt or not any(code in str(error) for code in ('code 10002', 'code 10004')):
+                                        raise
+                                    await asyncio.sleep(1)
                         finally:
                             if not report['settings_restored'] or not report['normal_launch_restored']:
                                 report['status'] = 'failed'
@@ -393,6 +419,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--album', action='store_true', help='Exercise synthetic collaborative albums')
     mode.add_argument('--search', action='store_true', help='Exercise synthetic post search')
     mode.add_argument('--poll', action='store_true', help='Exercise synthetic poll voting')
     mode.add_argument('--reactions', action='store_true', help='Exercise synthetic private post reactions')

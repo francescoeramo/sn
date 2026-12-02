@@ -10,7 +10,7 @@ export async function nativeFeedSnapshot({ db, user, profile }: Identity) {
     db
       .from('posts')
       .select(
-        'id,author_id,body,kind,media_path,media_type,alt,created_at,content_warning,media:post_media(id,media_path,media_type,alt,caption,position),poll:polls(post_id,closes_at,options:poll_options(id,body,position)),circle_links:circle_posts(post_id)',
+        'id,author_id,body,kind,media_path,media_type,alt,created_at,content_warning,media:post_media(id,media_path,media_type,alt,caption,position),poll:polls(post_id,closes_at,options:poll_options(id,body,position)),circle_links:circle_posts(post_id),collaboration:collaborative_posts(post_id)',
       )
       .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
       .order('created_at', { ascending: false })

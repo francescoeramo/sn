@@ -9,7 +9,7 @@ export async function nativeSearch({ db }: Identity, term: string, before?: Sear
   let query = db
     .from('posts')
     .select(
-      'id,author_id,body,kind,media_path,media_type,alt,created_at,content_warning,author:profiles!posts_author_id_fkey(id,username,display_name,bio),media:post_media(id,media_path,media_type,alt,caption,position),poll:polls(post_id,closes_at,options:poll_options(id,body,position)),circle_links:circle_posts(post_id)',
+      'id,author_id,body,kind,media_path,media_type,alt,created_at,content_warning,author:profiles!posts_author_id_fkey(id,username,display_name,bio),media:post_media(id,media_path,media_type,alt,caption,position),poll:polls(post_id,closes_at,options:poll_options(id,body,position)),circle_links:circle_posts(post_id),collaboration:collaborative_posts(post_id)',
     )
     .eq('kind', 'post')
     .textSearch('body', term, { config: 'italian', type: 'websearch' })
