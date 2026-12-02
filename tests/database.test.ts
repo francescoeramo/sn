@@ -1147,6 +1147,19 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
     await expect(
       asUser(eve, 'select * from public.post_media where post_id=$1', [carouselId]),
     ).resolves.toHaveLength(0);
+    const aliceExtra = `${alice}/${crypto.randomUUID()}`;
+    const bobExtra = `${bob}/${crypto.randomUUID()}`;
+    for (const [owner, path] of [[alice, aliceExtra], [bob, bobExtra]]) {
+      await asUser(owner, "insert into public.media_assets(path,owner_id,bytes,mime) values($1,$2,100,'image/png')", [path, owner]);
+      await db.query(
+        `insert into storage.objects(bucket_id,name,metadata) values('media',$1,'{"size":100,"mimetype":"image/png"}')`,
+        [path],
+      );
+    }
+    const addPhoto = 'insert into public.post_media(post_id,owner_id,media_path,position) values($1,$2,$3,2)';
+    await expect(asUser(bob, addPhoto, [carouselId, bob, bobExtra])).rejects.toThrow(/row-level security/i);
+    await expect(asUser(alice, addPhoto, [carouselId, alice, bobExtra])).rejects.toThrow(/row-level security/i);
+    await expect(asUser(alice, addPhoto, [carouselId, alice, aliceExtra])).resolves.toEqual([]);
     const polled = await asUser<{ create_circle_poll: string }>(
       alice,
       "select public.create_circle_poll(array[$1]::uuid[],'Che cosa portiamo?','',array['Pane','Frutta'],86400)",
