@@ -101,6 +101,27 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func savedPosts(accessToken: String, before: PostCursor?) async throws -> ProfilePostsPage {
+        var path = "/api/native/saved"
+        if let before {
+            var components = URLComponents()
+            components.path = path
+            components.queryItems = [URLQueryItem(name: "before", value: before.created_at),
+                                     URLQueryItem(name: "post_id", value: before.post_id)]
+            path = components.string!.replacingOccurrences(of: "+", with: "%2B")
+        }
+        let data = try await request(path: path, method: "GET", token: accessToken, body: nil)
+        return try decode(ProfilePostsPage.self, from: data)
+    }
+
+    func setBookmark(accessToken: String, postId: String, saved: Bool) async throws {
+        struct Input: Encodable { let post_id: String; let saved: Bool }
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/saved", method: "POST", token: accessToken,
+                                     body: encoder.encode(Input(post_id: postId, saved: saved)))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func postComments(accessToken: String, id: String, before: CommentCursor?) async throws -> PostCommentsPage {
         var components = URLComponents()
         components.path = "/api/native/post/comments"

@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "scope": "Synthetic saved-post UI",
+  "checks": [
+    {
+      "name": "light-saved_target_salva",
+      "passed": true
+    },
+    {
+      "name": "light-saved_save_requested",
+      "passed": true
+    },
+    {
+      "name": "light-saved_target_profilo",
+      "passed": true
+    },
+    {
+      "name": "light-saved_target_salvati",
+      "passed": true
+    },
+    {
+      "name": "light-saved_shows_post",
+      "passed": true
+    },
+    {
+      "name": "light-saved_target_rimuovi",
+      "passed": true
+    },
+    {
+      "name": "light-saved_empty",
+      "passed": true
+    },
+    {
+      "name": "light-saved_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-saved_two_writes_and_two_reads",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "saved"
+  ]
+}

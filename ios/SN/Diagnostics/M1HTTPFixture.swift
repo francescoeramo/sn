@@ -88,6 +88,14 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         private var showVideo = false
         private var pagedStories = false
         private var offscreenVideo = false
+        private var bookmarked: Set<String> = []
+        func setBookmark(_ id: String, saved: Bool) {
+            lock.withLock {
+                if saved { bookmarked.insert(id) }
+                else { bookmarked.remove(id) }
+            }
+        }
+        var bookmarks: Set<String> { lock.withLock { bookmarked } }
         private var paths: [String] = []
         private var publications: [[String: Any]] = []
         private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
@@ -99,7 +107,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -237,6 +245,19 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/saved" {
+                if request.httpMethod == "POST" {
+                    struct Bookmark: Decodable { let post_id: String; let saved: Bool }
+                    let bookmark = try JSONDecoder().decode(Bookmark.self, from: Self.requestBody(request))
+                    Self.control.setBookmark(bookmark.post_id, saved: bookmark.saved)
+                    payload = ["ok": true]
+                } else {
+                    let bookmarks = Self.control.bookmarks
+                    let matches = rows.filter { bookmarks.contains($0["id"] as! String) }
+                    let saved = Array(matches.prefix(40))
+                    payload = ["posts": saved, "nextCursor": matches.count > 40
+                        ? ["created_at": Self.timestamp, "post_id": saved.last!["id"]!] : NSNull()]
+                }
             } else if url.path == "/api/native/post/comments" {
                 if request.httpMethod == "POST" {
                     let body = try Self.requestBody(request)

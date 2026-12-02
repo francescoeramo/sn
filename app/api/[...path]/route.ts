@@ -32,6 +32,7 @@ import {
   postInput,
   profileTextInput,
   commentInput,
+  bookmarkInput,
   storyViewInput,
 } from '@/lib/core/rules';
 import {
@@ -53,7 +54,7 @@ import {
   revokeNativeSession,
   isNativeAuthRoute,
 } from '@/lib/server/auth';
-import { snapshot, mutate, exportData, deleteAccount, savedPage } from '@/lib/server/social';
+import { snapshot, mutate, exportData, deleteAccount, savedPage, setBookmark } from '@/lib/server/social';
 import { processFederationQueue } from '@/lib/server/federation-delivery';
 
 export const runtime = 'nodejs';
@@ -150,7 +151,7 @@ async function nativeAuth(route: string, request: NextRequest) {
 }
 const nativeCommentInput = commentInput.pick({ post_id: true, body: true }).strict();
 
-async function requireNativeCommentPost({ db }: Awaited<ReturnType<typeof identityFrom>>, id: string) {
+async function requireNativePost({ db }: Awaited<ReturnType<typeof identityFrom>>, id: string) {
   const post = checked(
     await db.from('posts').select('id').eq('id', id).eq('kind', 'post').maybeSingle(),
   );
@@ -244,7 +245,7 @@ export async function GET(request: NextRequest, { params }: Context) {
         before !== null || commentId !== null
           ? postCursorInput.parse({ created_at: before, post_id: commentId })
           : undefined;
-      await requireNativeCommentPost(subject, id);
+      await requireNativePost(subject, id);
       let query = subject.db
         .from('comments')
         .select('id,author_id,body,created_at')
@@ -324,13 +325,16 @@ export async function GET(request: NextRequest, { params }: Context) {
       const target = userId.parse(request.nextUrl.searchParams.get('id'));
       return json(checked(await db.rpc('profile_connections', { target })));
     }
-    if (route === 'saved') {
+    if (route === 'saved' || route === 'native/saved') {
+      const native = route === 'native/saved';
+      if (native) requireBearer(request);
       const before = request.nextUrl.searchParams.get('before');
       const postId = request.nextUrl.searchParams.get('post_id');
       const cursor =
         before !== null || postId !== null
           ? savedCursorInput.parse({ created_at: before, post_id: postId })
           : undefined;
+      if (native) return json(await savedPage(cursor, await identityFrom(request)));
       return json(await savedPage(cursor));
     }
     if (route === 'posts') {
@@ -471,7 +475,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
     const nativeWrite =
-      route === 'native/relationship' || route === 'native/post/comments' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
+      route === 'native/relationship' || route === 'native/saved' || route === 'native/post/comments' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
@@ -493,9 +497,15 @@ export async function POST(request: NextRequest, { params }: Context) {
         ),
       );
     }
+    if (route === 'native/saved') {
+      const value = bookmarkInput.strict().parse(await body(request));
+      if (value.saved) await requireNativePost(nativeIdentity!, value.post_id);
+      await setBookmark(nativeIdentity!, value);
+      return json({ ok: true });
+    }
     if (route === 'native/post/comments') {
       const value = nativeCommentInput.parse(await body(request));
-      await requireNativeCommentPost(nativeIdentity!, value.post_id);
+      await requireNativePost(nativeIdentity!, value.post_id);
       return json(await mutate({ type: 'comment', ...value }, false, nativeIdentity));
     }
     if (route === 'native/story/view') {

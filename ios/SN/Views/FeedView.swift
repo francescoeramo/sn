@@ -7,7 +7,7 @@ private enum ComposerPresentation: String, Identifiable {
     var id: String { rawValue }
 }
 
-enum ProfileRoute: Hashable { case requests, person(String) }
+enum ProfileRoute: Hashable { case requests, saved, person(String) }
 
 struct FeedView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
@@ -87,6 +87,7 @@ struct FeedView: View {
                     }
                     Section {
                         NavigationLink("Richieste di follow", value: ProfileRoute.requests)
+                        NavigationLink("Salvati", value: ProfileRoute.saved)
                     }
                     Section {
                         if let message = coordinator.profileError {
@@ -130,6 +131,7 @@ struct FeedView: View {
                 .navigationDestination(for: ProfileRoute.self) { route in
                     switch route {
                     case .requests: FollowRequestsView()
+                    case .saved: SavedPostsView()
                     case .person(let id): PersonProfileView(id: id)
                     }
                 }
@@ -152,6 +154,7 @@ struct FeedView: View {
 struct PostRow: View {
     let post: FeedPost
     let author: FeedProfile?
+    var onRemoveBookmark: (() -> Void)? = nil
     @State private var revealed = false
 
     var body: some View {
@@ -204,9 +207,118 @@ struct PostRow: View {
                     PostCommentsDisclosure(post: post)
                 }
             }
+            if post.kind == "post" {
+                BookmarkButton(post: post, onRemove: onRemoveBookmark)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onChange(of: post.content_warning) { _, _ in revealed = false }
+    }
+}
+
+private struct BookmarkButton: View {
+    @EnvironmentObject private var coordinator: AuthCoordinator
+    let post: FeedPost
+    let onRemove: (() -> Void)?
+    @State private var message: String?
+
+    var body: some View {
+        let saving = coordinator.updatingBookmarks.contains(post.id)
+        let remove = onRemove != nil
+        Button(remove ? "Rimuovi dai salvati" : "Salva post", systemImage: remove ? "bookmark.slash" : "bookmark") {
+            Task {
+                message = nil
+                do {
+                    try await coordinator.setBookmark(post: post, saved: !remove)
+                    if remove { onRemove?() }
+                    message = remove ? "Post rimosso dai salvati." : "Post salvato."
+                } catch is CancellationError {
+                    return
+                } catch let error as APIError where error.mayHaveCommitted {
+                    message = "Esito incerto. Controlla la raccolta Salvati."
+                } catch {
+                    message = "Non riesco ad aggiornare i salvati."
+                }
+            }
+        }
+        .buttonStyle(.borderless)
+        .disabled(saving)
+        .frame(minHeight: 44)
+        if let message { Text(message).font(.footnote) }
+    }
+}
+
+private struct SavedPostsView: View {
+    @EnvironmentObject private var coordinator: AuthCoordinator
+
+    var body: some View {
+        SavedPostsList().id(coordinator.feedGeneration)
+            .navigationTitle("Salvati")
+            .navigationDestination(for: String.self) { PersonProfileView(id: $0) }
+    }
+}
+
+private struct SavedPostsList: View {
+    @EnvironmentObject private var coordinator: AuthCoordinator
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var posts: [FeedPost] = []
+    @State private var cursor: PostCursor?
+    @State private var loaded = false
+    @State private var failed = false
+    @State private var request = 0
+
+    var body: some View {
+        List {
+            if scenePhase == .active {
+                ForEach(posts) { post in
+                    PostRow(post: post, author: coordinator.profiles.first { $0.id == post.author_id }) {
+                        posts.removeAll { $0.id == post.id }
+                        reload()
+                    }
+                }
+                if failed {
+                    Text("Salvati non disponibili.")
+                    Button("Riprova") { reload() }
+                } else if !loaded {
+                    ProgressView("Caricamento dei salvati…")
+                } else if cursor != nil {
+                    Button("Carica altri salvati") {
+                        loaded = false
+                        request += 1
+                    }
+                } else if posts.isEmpty {
+                    Text("Non hai ancora salvato post.")
+                }
+            }
+        }
+        .task(id: request) {
+            guard scenePhase == .active else { return }
+            do {
+                let page = try await coordinator.savedPosts(before: cursor)
+                try Task.checkCancellation()
+                let existing = Set(posts.map(\.id))
+                posts.append(contentsOf: page.posts.filter { !existing.contains($0.id) })
+                cursor = page.nextCursor
+                loaded = true
+            } catch {
+                guard !Task.isCancelled else { return }
+                posts = []
+                cursor = nil
+                failed = true
+            }
+        }
+        .onChange(of: scenePhase) { _, _ in reload() }
+        .toolbar {
+            Button("Aggiorna salvati", systemImage: "arrow.clockwise") { reload() }
+        }
+    }
+
+    private func reload() {
+        posts = []
+        cursor = nil
+        loaded = false
+        failed = false
+        request += 1
     }
 }
 

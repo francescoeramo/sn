@@ -662,6 +662,38 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    @Published private(set) var updatingBookmarks: Set<String> = []
+
+    func savedPosts(before: PostCursor?) async throws -> ProfilePostsPage {
+        let requestEpoch = epoch
+        let generation = feedGeneration
+        do {
+            let page = try await read { [api] token in
+                try await api.savedPosts(accessToken: token, before: before)
+            }
+            guard requestEpoch == epoch, generation == feedGeneration else { throw CancellationError() }
+            try Task.checkCancellation()
+            connectionRecovered()
+            return ProfilePostsPage(posts: page.posts.filter {
+                $0.kind == "post" && !relationshipDeniedIds.contains($0.author_id)
+            }, nextCursor: page.nextCursor)
+        } catch {
+            guard requestEpoch == epoch, generation == feedGeneration else { throw CancellationError() }
+            if !(error is CancellationError) { handleFeedError(error) }
+            throw error
+        }
+    }
+
+    func setBookmark(post: FeedPost, saved: Bool) async throws {
+        guard (!saved || !relationshipDeniedIds.contains(post.author_id)),
+              updatingBookmarks.insert(post.id).inserted else { throw CancellationError() }
+        let requestEpoch = epoch
+        defer { if requestEpoch == epoch { updatingBookmarks.remove(post.id) } }
+        try await write { [api] token in
+            try await api.setBookmark(accessToken: token, postId: post.id, saved: saved)
+        }
+    }
+
     @Published private(set) var publishingCommentIds: Set<String> = []
     @Published private(set) var uncertainCommentIds: Set<String> = []
 
@@ -838,6 +870,7 @@ final class AuthCoordinator: ObservableObject {
         currentUserId = nil
         savingProfile = false
         changingRelationships = []
+        updatingBookmarks = []
         publishingCommentIds = []
         uncertainCommentIds = []
         profiles = []

@@ -108,10 +108,11 @@ vi.mock('@/lib/server/social', () => ({
   snapshot: vi.fn(),
   exportData: vi.fn(),
   deleteAccount: vi.fn(),
-  savedPage: vi.fn(),
+  savedPage: vi.fn(async () => ({ posts: [], nextCursor: null })),
+  setBookmark: vi.fn(),
 }));
 import { GET, POST } from '@/app/api/[...path]/route';
-import { mutate } from '@/lib/server/social';
+import { mutate, savedPage, setBookmark } from '@/lib/server/social';
 
 function post(
   route: string,
@@ -761,4 +762,26 @@ it('accepts only a native top-level comment on a visible ordinary post', async (
   fixture.story = null;
   expect((await post(route, 'Bearer valid', data)).status).toBe(404);
   expect(mutate).not.toHaveBeenCalled();
+});
+
+
+it('lists and updates native bookmarks only for the verified bearer', async () => {
+  const route = 'native/saved';
+  const post_id = fixture.story!.id;
+  vi.mocked(savedPage).mockClear();
+  vi.mocked(setBookmark).mockClear();
+  expect((await get(route, '')).status).toBe(401);
+  expect((await get(`${route}?post_id=${post_id}`, 'Bearer valid')).status).toBe(400);
+  const page = await get(route, 'Bearer valid');
+  expect(page.status).toBe(200);
+  expect(page.headers.get('cache-control')).toContain('no-store');
+  expect(savedPage).toHaveBeenCalledExactlyOnceWith(undefined, fixture.identity);
+  expect((await post(route, undefined, { post_id, saved: true })).status).toBe(401);
+  expect((await post(route, 'Bearer valid', { post_id, saved: true, user_id: post_id })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { post_id, saved: true })).status).toBe(200);
+  expect(setBookmark).toHaveBeenCalledExactlyOnceWith(fixture.identity, { post_id, saved: true });
+  fixture.story = null;
+  expect((await post(route, 'Bearer valid', { post_id, saved: true })).status).toBe(404);
+  expect((await post(route, 'Bearer valid', { post_id, saved: false })).status).toBe(200);
+  expect(setBookmark).toHaveBeenLastCalledWith(fixture.identity, { post_id, saved: false });
 });

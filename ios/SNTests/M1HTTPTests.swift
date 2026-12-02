@@ -24,6 +24,23 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testSavedPostsUseBearerAndExplicitIdempotentWrites() async throws {
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let post = try XCTUnwrap(coordinator.homePosts.first)
+        try await coordinator.setBookmark(post: post, saved: true)
+        try await coordinator.setBookmark(post: post, saved: true)
+        let saved = try await coordinator.savedPosts(before: nil)
+        XCTAssertEqual(saved.posts.map(\.id), [post.id])
+        try await coordinator.setBookmark(post: post, saved: false)
+        let empty = try await coordinator.savedPosts(before: nil)
+        XCTAssertTrue(empty.posts.isEmpty)
+        let cursor = PostCursor(created_at: "2026-11-26T12:00:00+02:00", post_id: post.id)
+        _ = try await coordinator.savedPosts(before: cursor)
+        XCTAssertTrue(M1HTTPFixture.control.requests.last!.contains("%2B02:00"))
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testCommentsUseBearerAndPreserveTimeZoneInCursor() async throws {
         M1HTTPFixture.control.reset()
         let client = M1HTTPFixture.client()

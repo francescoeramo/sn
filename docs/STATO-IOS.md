@@ -8,6 +8,21 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.2 — salvati nativi
+
+Dalla scheda del post si può salvare nella raccolta privata. Profilo → Salvati
+mostra la raccolta paginata e consente la rimozione. Il nuovo endpoint
+`GET/POST /api/native/saved` usa bearer e RLS e riusa l’operazione web esplicita.
+La lettura nativa usa un elemento di lookahead per determinare la fine.
+Al ritorno in primo piano e dopo la rimozione la raccolta viene riletta.
+Nessuna migrazione o scrittura Supabase con dati sintetici.
+
+249 test server, 112 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Installazione USB Verifying 100%. Nove controlli UI sintetici riusciti con
+salvataggio, lettura, rimozione, raccolta vuota e ripristino dell’avvio normale.
+Automazione `scripts/check-ios-person.py --saved` nel venv pymobiledevice3.
+[Rapporto UI](evidence/ios-saved-2026-12-02.json).
+
 ## M3.2 — lettura e invio dei commenti
 
 Disponibile `GET /api/native/post/comments?id=UUID`. Bearer obbligatorio,
@@ -36,7 +51,7 @@ Il client avvia un solo invio per post. Dopo un esito ambiguo mantiene la
 bozza nella scheda aperta e richiede una nuova lettura della prima pagina
 prima di consentire un altro invio. Dopo una conferma ricarica l’elenco.
 
-Prossimo incremento M3.2: reazioni o salvati, a partire dal contratto
+Prossimo incremento M3.2: reazioni private, a partire dal contratto
 dell’API e dalle regole RLS esistenti. Quota residua del servizio non osservabile.
 
 ## Pubblicazione avanzata — 26 novembre 2026

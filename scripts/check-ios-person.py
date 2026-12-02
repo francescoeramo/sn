@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.saved:
+                        cases = [('light', 'saved')]
+                        report['scope'] = 'Synthetic saved-post UI'
                     if args.comments:
                         cases = [('light', 'comments')]
                         report['scope'] = 'Synthetic post comments UI'
@@ -118,6 +121,24 @@ async def run(args):
                             await asyncio.sleep(.5)
 
                         await snapshot('feed')
+                        if args.saved:
+                            await tap_word('salva')
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            check(prefix + '_save_requested', network.get('run_id') == run_id
+                                  and network['requests'].count('/api/native/saved') == 1)
+                            await tap_word('profilo', last=True)
+                            await tap_word('salvati')
+                            content, _, _, _ = await snapshot('archive')
+                            check(prefix + '_shows_post', 'post collaudo 085' in content)
+                            await tap_word('rimuovi')
+                            content, _, _, _ = await snapshot('after-remove')
+                            check(prefix + '_empty', 'non hai ancora salvato post' in content)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_two_writes_and_two_reads', network['requests'].count('/api/native/saved') == 4)
+                            continue
                         if args.comments:
                             await tap_word('commenti')
                             content, _, _, _ = await snapshot('comments-open')
@@ -293,6 +314,7 @@ async def run(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
+    parser.add_argument('--saved', action='store_true', help='Exercise synthetic saved posts')
     parser.add_argument('--comments', action='store_true', help='Exercise synthetic post comments')
     parser.add_argument('--write-comment', action='store_true', help='Also send one comment to the local fixture')
     parser.add_argument('--relationships', action='store_true', help='Exercise synthetic follow/request/block flows instead of read-only profiles')

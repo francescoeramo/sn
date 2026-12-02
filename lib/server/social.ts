@@ -72,7 +72,7 @@ async function bookmarksFor(db: Database): Promise<Bookmark[]> {
     if (batch.length < 1000) return rows;
   }
 }
-async function savedPageFor(db: Database, before?: SavedCursor): Promise<SavedPage> {
+async function savedPageFor(db: Database, before?: SavedCursor, native = false): Promise<SavedPage> {
   let query = db
     .from('bookmarks')
     .select(
@@ -80,7 +80,8 @@ async function savedPageFor(db: Database, before?: SavedCursor): Promise<SavedPa
     )
     .order('created_at', { ascending: false })
     .order('post_id', { ascending: false })
-    .limit(40);
+    .limit(native ? 41 : 40);
+  if (native) query = query.eq('post.kind', 'post');
   if (before)
     query = query.or(
       `created_at.lt.${before.created_at},and(created_at.eq.${before.created_at},post_id.lt.${before.post_id})`,
@@ -90,11 +91,12 @@ async function savedPageFor(db: Database, before?: SavedCursor): Promise<SavedPa
     post_id: string;
     post: Post;
   }[];
-  const last = rows.at(-1);
+  const posts = rows.slice(0, 40);
+  const last = posts.at(-1);
   return {
-    posts: rows.map((r) => r.post),
+    posts: posts.map((r) => r.post),
     nextCursor:
-      rows.length === 40 && last ? { created_at: last.created_at, post_id: last.post_id } : null,
+      rows.length >= (native ? 41 : 40) && last ? { created_at: last.created_at, post_id: last.post_id } : null,
   };
 }
 async function remotePostsFor(userId: string): Promise<RemotePost[]> {
@@ -157,9 +159,24 @@ async function remotePostsFor(userId: string): Promise<RemotePost[]> {
     };
   });
 }
-export async function savedPage(before?: SavedCursor) {
-  const { db } = await identity();
-  return savedPageFor(db, before);
+export async function setBookmark(
+  { db, user }: Pick<Identity, 'db' | 'user'>,
+  value: { post_id: string; saved: boolean },
+) {
+  checked(
+    value.saved
+      ? await db
+          .from('bookmarks')
+          .upsert(
+            { user_id: user.id, post_id: value.post_id },
+            { onConflict: 'user_id,post_id', ignoreDuplicates: true },
+          )
+      : await db.from('bookmarks').delete().eq('user_id', user.id).eq('post_id', value.post_id),
+  );
+}
+export async function savedPage(before?: SavedCursor, subject?: Identity) {
+  const { db } = subject ?? (await identity());
+  return savedPageFor(db, before, subject !== undefined);
 }
 
 type Identity = Awaited<ReturnType<typeof identity>>;
@@ -804,16 +821,7 @@ export async function mutate(
     }
     case 'bookmark': {
       const value = bookmarkInput.parse(obj);
-      checked(
-        value.saved
-          ? await db
-              .from('bookmarks')
-              .upsert(
-                { user_id: user.id, post_id: value.post_id },
-                { onConflict: 'user_id,post_id', ignoreDuplicates: true },
-              )
-          : await db.from('bookmarks').delete().eq('user_id', user.id).eq('post_id', value.post_id),
-      );
+      await setBookmark({ db, user }, value);
       break;
     }
     case 'like': {
