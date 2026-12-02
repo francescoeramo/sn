@@ -102,7 +102,7 @@ async def run(args):
                                 break
                             except Exception as error:
                                 # Retry only a local launch race, never an HTTP mutation.
-                                if attempt or 'code 10002' not in str(error):
+                                if attempt or not any(code in str(error) for code in ('code 10002', 'code 10004')):
                                     raise
                                 await asyncio.sleep(1)
 

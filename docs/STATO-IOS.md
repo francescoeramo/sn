@@ -70,6 +70,8 @@ Sei controlli iPhone in chiaro e scuro superati per icone, foto nella barra,
 accesso al profilo e cambio di pagina del carosello. Tema e avvio normale
 ripristinati. Esecuzione `scripts/check-ios-person.py --feed-ui`.
 [Rapporto UI](evidence/ios-feed-icons-avatar-carousel-2026-12-02.json).
+Altri 28 controlli su iPhone hanno verificato commenti e reazioni dalla
+barra a icone. [Rapporto delle regressioni](evidence/ios-feed-icon-actions-2026-12-02.json).
 Il picker reale e il flusso foto con più account restano da verificare.
 
 ## M3.3 — inviti e permesso di contribuire

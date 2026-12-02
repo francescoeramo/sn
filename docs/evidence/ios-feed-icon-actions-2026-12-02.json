@@ -1,0 +1,136 @@
+{
+  "comments": {
+    "status": "passed",
+    "scope": "Synthetic post comments UI",
+    "checks": [
+      {
+        "name": "light-comments_post_anchor_comments",
+        "passed": true
+      },
+      {
+        "name": "light-comments_visible_comments",
+        "passed": true
+      },
+      {
+        "name": "light-comments_first_page",
+        "passed": true
+      },
+      {
+        "name": "light-comments_target_carica",
+        "passed": true
+      },
+      {
+        "name": "light-comments_post_anchor_comments",
+        "passed": true
+      },
+      {
+        "name": "light-comments_visible_comments",
+        "passed": true
+      },
+      {
+        "name": "light-comments_closed",
+        "passed": true
+      },
+      {
+        "name": "light-comments_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-comments_two_pages",
+        "passed": true
+      },
+      {
+        "name": "light-comments_post_anchor_comments",
+        "passed": true
+      },
+      {
+        "name": "light-comments_visible_comments",
+        "passed": true
+      },
+      {
+        "name": "light-comments_target_scrivi",
+        "passed": true
+      },
+      {
+        "name": "light-comments_draft",
+        "passed": true
+      },
+      {
+        "name": "light-comments_target_invia",
+        "passed": true
+      },
+      {
+        "name": "light-comments_draft_cleared",
+        "passed": true
+      },
+      {
+        "name": "light-comments_one_write",
+        "passed": true
+      },
+      {
+        "name": "light-comments_reload_after_write",
+        "passed": true
+      }
+    ],
+    "settings_restored": true,
+    "normal_launch_restored": true,
+    "cases": [
+      "comments"
+    ]
+  },
+  "reactions": {
+    "status": "passed",
+    "scope": "Synthetic private post reaction UI",
+    "checks": [
+      {
+        "name": "light-reactions_post_anchor_reaction",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_visible_reaction",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_post_anchor_reaction-menu",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_visible_reaction-menu",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_target_cuore",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_post_anchor_reaction-menu",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_visible_reaction-menu",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_selected",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_target_rimuovi",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_current_run",
+        "passed": true
+      },
+      {
+        "name": "light-reactions_two_writes",
+        "passed": true
+      }
+    ],
+    "settings_restored": true,
+    "normal_launch_restored": true,
+    "cases": [
+      "reactions"
+    ]
+  }
+}
