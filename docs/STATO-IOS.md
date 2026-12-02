@@ -8,6 +8,18 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.2 — lettura server dei commenti
+
+Disponibile `GET /api/native/post/comments?id=UUID`. Bearer obbligatorio,
+identità verificata e query con RLS del chiamante. Il post deve essere visibile
+e di tipo ordinario. La pagina contiene fino a 40 commenti, dal più recente,
+con cursore composto `before` e `comment_id` per timestamp uguali.
+Le risposte personali sono no-store. Nessuna migrazione richiesta.
+
+Prossimo incremento: collegare il trasporto Swift e la schermata di lettura,
+poi aggiungere l’invio con gestione degli esiti ambigui. Il nuovo endpoint
+è verificato con test locali, senza collaudo multi-account su Supabase.
+
 ## Pubblicazione avanzata — 26 novembre 2026
 
 Implementati carousel fino a 10 foto con ordine, descrizioni VoiceOver e

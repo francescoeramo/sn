@@ -711,3 +711,33 @@ it('accepts ten complete Unicode photo captions above 24 KB only on native publi
   ).toBe(413);
   expect(mutate).not.toHaveBeenCalled();
 });
+
+it('requires bearer authentication and rejects incomplete comment cursors', async () => {
+  const id = '00000000-0000-4000-8000-000000000010';
+  expect((await get(`native/post/comments?id=${id}`, '')).status).toBe(401);
+  expect((await get(`native/post/comments?id=${id}&comment_id=${id}`, 'Bearer valid')).status).toBe(400);
+  fixture.story = null;
+  expect((await get(`native/post/comments?id=${id}`, 'Bearer valid')).status).toBe(404);
+  expect(fixture.queryCalls).not.toContainEqual(['eq', 'post_id', id]);
+});
+
+it('paginates visible comments with an id tie-breaker', async () => {
+  const id = '00000000-0000-4000-8000-000000000010';
+  const date = '2026-11-26T12:00:00.000Z';
+  fixture.rows = Array.from({ length: 41 }, (_, index) => ({
+    created_at: date,
+    id: `00000000-0000-4000-8000-${String(41 - index).padStart(12, '0')}`,
+  }));
+  const response = await get(`native/post/comments?id=${id}`, 'Bearer valid');
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  const page = await response.json();
+  expect(page.comments).toHaveLength(40);
+  expect(page.nextCursor).toEqual({ created_at: date, comment_id: fixture.rows[39].id });
+  expect(fixture.queryCalls).toContainEqual(['eq', 'post_id', id]);
+  const cursor = new URLSearchParams({ id, before: date, comment_id: fixture.rows[39].id });
+  await get(`native/post/comments?${cursor}`, 'Bearer valid');
+  expect(fixture.queryCalls).toContainEqual([
+    'or', `created_at.lt.${date},and(created_at.eq.${date},id.lt.${fixture.rows[39].id})`,
+  ]);
+});

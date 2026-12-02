@@ -224,6 +224,40 @@ export async function GET(request: NextRequest, { params }: Context) {
           : undefined;
       return json(await nativeStoriesPage(subject, cursor));
     }
+    if (route === 'native/post/comments') {
+      requireBearer(request);
+      const { db } = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      const before = request.nextUrl.searchParams.get('before');
+      const commentId = request.nextUrl.searchParams.get('comment_id');
+      const cursor =
+        before !== null || commentId !== null
+          ? postCursorInput.parse({ created_at: before, post_id: commentId })
+          : undefined;
+      const post = checked(
+        await db.from('posts').select('id').eq('id', id).eq('kind', 'post').maybeSingle(),
+      );
+      if (!post) throw new ApiError('Post non disponibile.', 404);
+      let query = db
+        .from('comments')
+        .select('id,author_id,body,created_at')
+        .eq('post_id', id)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .limit(41);
+      if (cursor)
+        query = query.or(
+          `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.post_id})`,
+        );
+      const rows = checked(await query);
+      const comments = rows.slice(0, 40);
+      const last = comments.at(-1);
+      return json({
+        comments,
+        nextCursor:
+          rows.length > 40 && last ? { created_at: last.created_at, comment_id: last.id } : null,
+      });
+    }
     if (route === 'native/bootstrap') {
       requireBearer(request);
       return json(await nativeFeedSnapshot(await identityFrom(request)));
