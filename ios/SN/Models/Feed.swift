@@ -58,6 +58,23 @@ struct ProfilePostsPage: Decodable, Sendable {
     let nextCursor: PostCursor?
 }
 
+struct PostComment: Decodable, Identifiable, Sendable {
+    let id: String
+    let author_id: String
+    let body: String
+    let created_at: String
+}
+
+struct CommentCursor: Decodable, Equatable, Sendable {
+    let created_at: String
+    let comment_id: String
+}
+
+struct PostCommentsPage: Decodable, Sendable {
+    let comments: [PostComment]
+    let nextCursor: CommentCursor?
+}
+
 struct UploadedMedia: Decodable, Sendable {
     let path: String
     let mime: String

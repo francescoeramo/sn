@@ -93,6 +93,19 @@ struct APIClient: APIClientProtocol {
         return try decode(ProfilePostsPage.self, from: await request(path: path, method: "GET", token: accessToken, body: nil))
     }
 
+    func postComments(accessToken: String, id: String, before: CommentCursor?) async throws -> PostCommentsPage {
+        var components = URLComponents()
+        components.path = "/api/native/post/comments"
+        var items = [URLQueryItem(name: "id", value: id)]
+        if let before {
+            items += [URLQueryItem(name: "before", value: before.created_at),
+                      URLQueryItem(name: "comment_id", value: before.comment_id)]
+        }
+        components.queryItems = items
+        let path = components.string!.replacingOccurrences(of: "+", with: "%2B")
+        return try decode(PostCommentsPage.self, from: await request(path: path, method: "GET", token: accessToken, body: nil))
+    }
+
     func ownProfile(accessToken: String) async throws -> FeedProfile {
         try decode(FeedProfile.self, from: await request(path: "/api/native/profile", method: "GET", token: accessToken, body: nil))
     }

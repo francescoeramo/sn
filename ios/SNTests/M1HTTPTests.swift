@@ -24,6 +24,24 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testCommentsUseBearerAndPreserveTimeZoneInCursor() async throws {
+        M1HTTPFixture.control.reset()
+        let client = M1HTTPFixture.client()
+        let id = "00000000-0000-4000-8000-000000000002"
+        let page = try await client.postComments(accessToken: "m1-fixture", id: id, before: nil)
+        XCTAssertEqual(page.comments.first?.body, "Commento sintetico")
+        let cursor = try XCTUnwrap(page.nextCursor)
+        XCTAssertEqual(cursor.comment_id, id)
+        let next = try await client.postComments(
+            accessToken: "m1-fixture", id: id,
+            before: CommentCursor(created_at: "2026-11-26T12:00:00+02:00", comment_id: cursor.comment_id)
+        )
+        XCTAssertTrue(next.comments.isEmpty)
+        XCTAssertNil(next.nextCursor)
+        XCTAssertTrue(M1HTTPFixture.control.requests.last!.contains("%2B02:00"))
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testProfileUsesBearerAndLostResponseIsNotRetried() async throws {
         M1HTTPFixture.control.reset()
         let client = M1HTTPFixture.client()

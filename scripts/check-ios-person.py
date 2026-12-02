@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.comments:
+                        cases = [('light', 'comments')]
+                        report['scope'] = 'Synthetic post comments UI'
                     if args.case:
                         selected = set(args.case)
                         if selected - {mode for _, mode in cases}:
@@ -109,6 +112,20 @@ async def run(args):
                             await asyncio.sleep(.5)
 
                         await snapshot('feed')
+                        if args.comments:
+                            await tap_word('commenti')
+                            content, _, _, _ = await snapshot('comments-open')
+                            check(prefix + '_first_page', 'commento sintetico' in content)
+                            await tap_word('carica')
+                            await tap_word('nascondi')
+                            content, _, _, _ = await snapshot('comments-closed')
+                            check(prefix + '_closed', 'commento sintetico' not in content)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            paths = [path for path in network['requests'] if path.startswith('/api/native/post/comments?')]
+                            check(prefix + '_two_pages', len(paths) == 2 and 'comment_id=' in paths[1])
+                            continue
                         if args.relationships:
                             await snapshot('before-profile-tab')
                             # Right tab in the observed two-tab portrait fixture; no OCR of low-contrast system labels.
@@ -245,6 +262,7 @@ async def run(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
+    parser.add_argument('--comments', action='store_true', help='Exercise synthetic post comments')
     parser.add_argument('--relationships', action='store_true', help='Exercise synthetic follow/request/block flows instead of read-only profiles')
     parser.add_argument('--output', type=Path, default=Path('.impeccable/review/person-profile'))
     asyncio.run(run(parser.parse_args()))

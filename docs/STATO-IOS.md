@@ -8,7 +8,7 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
-## M3.2 — lettura server dei commenti
+## M3.2 — lettura dei commenti
 
 Disponibile `GET /api/native/post/comments?id=UUID`. Bearer obbligatorio,
 identità verificata e query con RLS del chiamante. Il post deve essere visibile
@@ -16,9 +16,18 @@ e di tipo ordinario. La pagina contiene fino a 40 commenti, dal più recente,
 con cursore composto `before` e `comment_id` per timestamp uguali.
 Le risposte personali sono no-store. Nessuna migrazione richiesta.
 
-Prossimo incremento: collegare il trasporto Swift e la schermata di lettura,
-poi aggiungere l’invio con gestione degli esiti ambigui. Il nuovo endpoint
-è verificato con test locali, senza collaudo multi-account su Supabase.
+Su iOS i commenti si aprono dalle schede dei post e si caricano a richiesta.
+La chiusura o il passaggio in background elimina le pagine dalla vista.
+Il client conserva l’avviso contenuto e rilegge dopo le modifiche locali
+alle relazioni. Verifica: 247 test server e build web, 109 XCTest Linux e
+build Darwin. Il backend Wi-Fi risponde a `192.168.1.251:3000`.
+L’iPhone è rilevato via USB, ma entrambe le versioni di xtool richiedono
+nuovamente il login Apple. La prova iPhone è pronta con
+`scripts/check-ios-person.py --comments` nel venv pymobiledevice3.
+Restano il collaudo su iPhone e la prova multi-account Supabase.
+
+Prossimo incremento: invio dei commenti con rilettura dopo esito ambiguo.
+Quota residua del servizio non osservabile.
 
 ## Pubblicazione avanzata — 26 novembre 2026
 

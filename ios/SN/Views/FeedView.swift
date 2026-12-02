@@ -200,10 +200,97 @@ struct PostRow: View {
                             .font(.footnote).foregroundStyle(.primary)
                     }
                 }
+                if post.kind == "post" {
+                    PostCommentsDisclosure(post: post)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onChange(of: post.content_warning) { _, _ in revealed = false }
+    }
+}
+
+private struct PostCommentsDisclosure: View {
+    @EnvironmentObject private var coordinator: AuthCoordinator
+    let post: FeedPost
+    @State private var expanded = false
+
+    var body: some View {
+        Button(expanded ? "Nascondi commenti" : "Mostra commenti", systemImage: "bubble") {
+            expanded.toggle()
+        }
+        .buttonStyle(.borderless)
+        .frame(minHeight: 44)
+        if expanded {
+            PostCommentsList(post: post).id(coordinator.feedGeneration)
+        }
+    }
+}
+
+private struct PostCommentsList: View {
+    @EnvironmentObject private var coordinator: AuthCoordinator
+    @Environment(\.scenePhase) private var scenePhase
+    let post: FeedPost
+    @State private var comments: [PostComment] = []
+    @State private var cursor: CommentCursor?
+    @State private var loaded = false
+    @State private var error = false
+    @State private var request = 0
+
+    var body: some View {
+        if scenePhase == .active {
+            ForEach(comments) { comment in
+                VStack(alignment: .leading, spacing: 4) {
+                    if let author = coordinator.profiles.first(where: { $0.id == comment.author_id }) {
+                        Text(author.display_name.isEmpty ? author.username : author.display_name).font(.headline)
+                    }
+                    Text(comment.body).textSelection(.enabled)
+                }
+            }
+            if error {
+                Text("Commenti non disponibili.")
+                Button("Riprova") { request += 1 }.buttonStyle(.borderless)
+            } else if !loaded {
+                ProgressView("Caricamento commenti…")
+            } else if comments.isEmpty {
+                Text("Nessun commento.")
+            } else if cursor != nil {
+                Button("Carica altri commenti") {
+                    loaded = false
+                    request += 1
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+        Color.clear.frame(height: 0)
+            .accessibilityHidden(true)
+            .task(id: request) {
+                guard scenePhase == .active else { return }
+                error = false
+                do {
+                    let page = try await coordinator.postComments(post: post, before: cursor)
+                    try Task.checkCancellation()
+                    let existing = Set(comments.map(\.id))
+                    comments.append(contentsOf: page.comments.filter { !existing.contains($0.id) })
+                    cursor = page.nextCursor
+                    loaded = true
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    clear()
+                    self.error = true
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                clear()
+                request += 1
+                if phase != .active { error = false }
+            }
+    }
+
+    private func clear() {
+        comments = []
+        cursor = nil
+        loaded = false
     }
 }
 

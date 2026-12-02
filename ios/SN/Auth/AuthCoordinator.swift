@@ -25,7 +25,7 @@ final class AuthCoordinator: ObservableObject {
     @Published private(set) var profiles: [FeedProfile] = []
     @Published private(set) var nextCursor: String?
     private var nextPostId: String?
-    private var feedGeneration = 0
+    @Published private(set) var feedGeneration = 0
     private var feedRefreshPending = false
     @Published private(set) var isLoadingMore = false
     @Published private(set) var connectionGeneration = 0
@@ -653,6 +653,24 @@ final class AuthCoordinator: ObservableObject {
             let page = try await read { [api] token in try await api.personPosts(accessToken: token, id: id, before: before) }
             guard generation == feedGeneration, !relationshipDeniedIds.contains(id) else { throw CancellationError() }
             guard page.posts.allSatisfy({ $0.author_id == id && $0.kind == "post" }) else { throw APIError.invalidResponse }
+            connectionRecovered()
+            return page
+        } catch {
+            guard requestEpoch == epoch else { throw CancellationError() }
+            if !(error is CancellationError) { handleFeedError(error) }
+            throw error
+        }
+    }
+
+    func postComments(post: FeedPost, before: CommentCursor?) async throws -> PostCommentsPage {
+        let requestEpoch = epoch
+        let generation = feedGeneration
+        guard !relationshipDeniedIds.contains(post.author_id) else { throw CancellationError() }
+        do {
+            let page = try await read { [api] token in
+                try await api.postComments(accessToken: token, id: post.id, before: before)
+            }
+            guard requestEpoch == epoch, generation == feedGeneration else { throw CancellationError() }
             connectionRecovered()
             return page
         } catch {
