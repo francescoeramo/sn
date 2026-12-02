@@ -9,9 +9,16 @@ export async function nativeAlbum({ db, user }: Identity, id: string, before?: A
   );
   if (!album) throw new ApiError('Album non disponibile.', 404);
 
+  const owner = album.owner_id === user.id;
+  const closed = album.album_closed_at !== null;
+  const membership = !closed && !owner ? checked(
+    await db.from('collaborators').select('can_media')
+      .eq('post_id', id).eq('user_id', user.id).eq('status', 'active').maybeSingle(),
+  ) : null;
+
   let query = db
     .from('album_items')
-    .select('id,media_path,caption,created_at')
+    .select('id,media_path,caption,created_at,added_by')
     .eq('post_id', id)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
@@ -25,9 +32,12 @@ export async function nativeAlbum({ db, user }: Identity, id: string, before?: A
   const items = rows.slice(0, 40);
   const last = items.at(-1);
   return {
-    closed: album.album_closed_at !== null,
-    canClose: album.album_closed_at === null && album.owner_id === user.id,
-    items,
+    closed,
+    canClose: !closed && owner,
+    canContribute: !closed && (owner || membership?.can_media === true),
+    items: items.map(({ added_by, ...item }) => ({
+      ...item, canRemove: owner || added_by === user.id,
+    })),
     nextCursor: rows.length > 40 && last
       ? { created_at: last.created_at, item_id: last.id }
       : null,

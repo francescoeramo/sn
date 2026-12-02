@@ -1,4 +1,19 @@
 import SwiftUI
+import UIKit
+
+enum SNAppearance {
+    static let accent = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.96, green: 0.69, blue: 0.55, alpha: 1)
+            : UIColor(red: 0.56, green: 0.25, blue: 0.17, alpha: 1)
+    })
+    static let paper = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.12, green: 0.10, blue: 0.09, alpha: 1)
+            : UIColor(red: 0.99, green: 0.97, blue: 0.93, alpha: 1)
+    })
+}
+
 
 struct RootView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
@@ -16,6 +31,7 @@ struct RootView: View {
                 }
             }
         }
+        .tint(SNAppearance.accent)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { coordinator.retrySessionStorage() }
         }

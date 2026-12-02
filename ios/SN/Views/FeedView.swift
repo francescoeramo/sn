@@ -32,6 +32,7 @@ struct FeedView: View {
                         }
                     }
                     StoriesSection(onCompose: { composing = .story }, onSelect: { storySelection = $0 })
+                        .listRowBackground(SNAppearance.paper)
                     if coordinator.homePosts.isEmpty {
                         ContentUnavailableView {
                             Label(coordinator.offline ? "Connessione assente" : "Il tuo feed è ancora vuoto", systemImage: coordinator.offline ? "cable.connector.slash" : "text.bubble")
@@ -42,6 +43,7 @@ struct FeedView: View {
                     ForEach(coordinator.homePosts) { post in
                         PostRow(post: post, author: coordinator.profiles.first { $0.id == post.author_id })
                             .listRowInsets(EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20))
+                            .listRowBackground(SNAppearance.paper)
                     }
                     if coordinator.nextCursor != nil {
                         Button {
@@ -59,13 +61,23 @@ struct FeedView: View {
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .background(SNAppearance.paper)
+                .toolbarBackground(SNAppearance.paper, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
                 .refreshable {
                     await coordinator.probe()
                     await coordinator.loadStories(refresh: true)
                 }
                 .navigationDestination(for: String.self) { PersonProfileView(id: $0) }
                 .navigationTitle("SN")
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Text("SN")
+                            .font(.system(.title2, design: .serif).weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         NavigationLink { PostSearchView() } label: {
                             Text("Cerca")

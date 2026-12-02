@@ -24,6 +24,24 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testAlbumContributionUsesExistingUploadAndExplicitItemCommands() async throws {
+        let coordinator = M1HTTPFixture.coordinator(screen: "album-contribute")
+        await coordinator.restore()
+        let post = try XCTUnwrap(coordinator.homePosts.first)
+        let before = try await coordinator.album(post: post, before: nil)
+        XCTAssertEqual(before.canContribute, true)
+        let uploaded = try await coordinator.uploadPhoto(jpeg: Data([0xff, 0xd8, 0xff]), uploaded: nil)
+        let path = try XCTUnwrap(uploaded)
+        try await coordinator.addAlbumItem(post: post, path: path, caption: "Contributo sintetico")
+        let updated = try await coordinator.album(post: post, before: nil)
+        let item = try XCTUnwrap(updated.items.first)
+        XCTAssertEqual(item.canRemove, true)
+        try await coordinator.removeAlbumItem(id: item.id)
+        let after = try await coordinator.album(post: post, before: nil)
+        XCTAssertEqual(after.items.map(\.id), before.items.map(\.id))
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testAlbumCloseSendsOneBearerWriteAndKeepsExistingPhotos() async throws {
         let coordinator = M1HTTPFixture.coordinator(screen: "album-close")
         await coordinator.restore()

@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "scope": "Synthetic collaborative album UI",
+  "checks": [
+    {
+      "name": "light-album-contribute_target_condiviso",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_target_aggiungi",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_target_sintetica",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_target_aggiungi",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_photo_added",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_target_rimuovi",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_target_rimuovi",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_photo_removed",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-album-contribute_one_upload_add_remove",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "album-contribute"
+  ]
+}

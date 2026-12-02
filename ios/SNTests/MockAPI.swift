@@ -14,6 +14,9 @@ actor MockAPI: APIClientProtocol {
     }
     func publishComment(accessToken: String, postId: String, text: String) async throws {}
 
+    func addAlbumItem(accessToken: String, postId: String, path: String, caption: String) async throws {}
+    func removeAlbumItem(accessToken: String, itemId: String) async throws {}
+
     func closeAlbum(accessToken: String, postId: String) async throws {}
 
     func album(accessToken: String, postId: String, before: AlbumCursor?) async throws -> AlbumPage { AlbumPage(closed: false, items: [], nextCursor: nil) }

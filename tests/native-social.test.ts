@@ -883,6 +883,7 @@ it('reads only a visible album and validates its contiguous page cursor', async 
   const page = await response.json();
   expect(page.closed).toBe(false);
   expect(page.canClose).toBe(true);
+  expect(page.canContribute).toBe(true);
   fixture.albumOwner = 'someone-else';
   expect((await (await get(route, 'Bearer valid')).json()).canClose).toBe(false);
   expect(page.items).toHaveLength(40);
@@ -903,4 +904,20 @@ it('passes an explicit album close only to the authenticated owner-gated command
   expect(mutate).not.toHaveBeenCalled();
   expect((await post(route, 'Bearer valid', { post_id })).status).toBe(200);
   expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'close-album', post_id }, false, fixture.identity);
+});
+
+
+it('passes only explicit album contributions to the existing permission-gated commands', async () => {
+  const post_id = fixture.story!.id;
+  const add = { post_id, media_path: 'fixture/photo.jpg', caption: '  Foto  ' };
+  expect((await post('native/post/album/add', undefined, add)).status).toBe(401);
+  expect((await post('native/post/album/add', 'Bearer valid', { ...add, added_by: post_id })).status).toBe(400);
+  expect((await post('native/post/album/add', 'Bearer valid', add)).status).toBe(200);
+  expect(mutate).toHaveBeenLastCalledWith({
+    type: 'add-album-item', ...add, caption: 'Foto',
+  }, false, fixture.identity);
+  expect((await post('native/post/album/remove', 'Bearer valid', { item_id: post_id })).status).toBe(200);
+  expect(mutate).toHaveBeenLastCalledWith({
+    type: 'remove-album-item', item_id: post_id,
+  }, false, fixture.identity);
 });

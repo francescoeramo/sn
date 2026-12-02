@@ -198,11 +198,13 @@ struct AlbumItem: Decodable, Identifiable, Sendable {
     let id: String
     let media_path: String
     let caption: String
+    var canRemove: Bool? = nil
 }
 
 struct AlbumPage: Decodable, Sendable {
     let closed: Bool
     var canClose: Bool? = nil
+    var canContribute: Bool? = nil
     let items: [AlbumItem]
     let nextCursor: AlbumCursor?
 }

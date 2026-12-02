@@ -50,7 +50,8 @@ async def run(args):
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
                     if args.album:
-                        cases = [('light', 'album-close' if args.close_album else 'album')]
+                        album_mode = 'album-contribute' if args.contribute_album else 'album-close' if args.close_album else 'album'
+                        cases = [('light', album_mode)]
                         report['scope'] = 'Synthetic collaborative album UI'
                     if args.search:
                         cases = [('light', 'search')]
@@ -96,7 +97,7 @@ async def run(args):
                                     data = (await screen.capture_screenshot())['image']
                                 width, height = struct.unpack('>II', data[16:24])
                                 ocr_data = data
-                                if name in ('before-scrivi', 'after-send', 'before-testo'):
+                                if name in ('before-scrivi', 'after-send', 'before-testo', 'before-aggiungi', 'before-rimuovi'):
                                     ocr_data = subprocess.run(
                                         ['magick', 'png:-', '-colorspace', 'gray', '-threshold', '94%', '-strip', 'PNG24:-'],
                                         input=data, capture_output=True, check=True, timeout=10,
@@ -118,11 +119,12 @@ async def run(args):
                             report['marker_signals'] = {token: token in signal for token in ['collaudo', 'dati', 'locali', 'persona', '085']}
                             raise ValueError('Fixture portrait marker missing; screenshot discarded, no touches.')
 
-                        async def tap_word(word, below_banner=False, last=False):
-                            _, words, width, height = await snapshot('before-' + word)
+                        async def tap_word(word, below_banner=False, last=False, dialog=False):
+                            _, words, width, height = await snapshot(('confirm-' if dialog else 'before-') + word)
                             aliases = {'segui': {'segui', 'segqui'}}.get(word, {word})
                             matches = [w for w in words if w['text'].strip().lower() in aliases
-                                       and (not below_banner or int(w['top']) > height * .17)]
+                                       and (not below_banner or int(w['top']) > height * .17)
+                                       and (not dialog or height * .36 < int(w['top']) < height * .60)]
                             check(prefix + '_target_' + word, bool(matches))
                             target = (max if last else min)(matches, key=lambda w: int(w['top']))
                             x = round((int(target['left']) + int(target['width']) / 2) * 65535 / width)
@@ -167,6 +169,23 @@ async def run(args):
                         if args.album:
                             await tap_word('condiviso')
                             text, _, _, _ = await snapshot('album-first')
+                            if args.contribute_album:
+                                await tap_word('aggiungi')
+                                await tap_word('sintetica')
+                                await tap_word('aggiungi', last=True)
+                                text = await scroll_to('contributo sintetico', 'after-add')
+                                check(prefix + '_photo_added', 'contributo sintetico' in text)
+                                await tap_word('rimuovi')
+                                await tap_word('rimuovi', dialog=True)
+                                text, _, _, _ = await snapshot('after-removal')
+                                check(prefix + '_photo_removed', 'contributo sintetico' not in text and 'prima foto sintetica' in text)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                paths = network['requests']
+                                check(prefix + '_current_run', network.get('run_id') == run_id)
+                                check(prefix + '_one_upload_add_remove', all(paths.count(path) == 1 for path in
+                                      ['/api/native/upload', '/api/native/post/album/add', '/api/native/post/album/remove']))
+                                continue
                             if args.close_album:
                                 check(prefix + '_open', 'prima foto sintetica' in text and 'chiudi album' in text)
                                 await tap_word('chiudi')
@@ -448,10 +467,12 @@ if __name__ == '__main__':
     parser.add_argument('--write-comment', action='store_true', help='Also send one comment to the local fixture')
     mode.add_argument('--relationships', action='store_true', help='Exercise synthetic follow/request/block flows instead of read-only profiles')
     parser.add_argument('--output', type=Path, default=Path('.impeccable/review/person-profile'))
-    parser.add_argument('--close-album', action='store_true', help='Also exercise owner-only album closure in the fixture')
+    album_action = parser.add_mutually_exclusive_group()
+    album_action.add_argument('--contribute-album', action='store_true', help='Exercise adding and removing a local fixture image')
+    album_action.add_argument('--close-album', action='store_true', help='Also exercise owner-only album closure in the fixture')
     args = parser.parse_args()
     if args.write_comment and not args.comments:
         parser.error('--write-comment requires --comments')
-    if args.close_album and not args.album:
-        parser.error('--close-album requires --album')
+    if (args.close_album or args.contribute_album) and not args.album:
+        parser.error('Album actions require --album')
     asyncio.run(run(args))

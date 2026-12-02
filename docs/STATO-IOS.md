@@ -8,6 +8,22 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.3 — contributi fotografici e prima personalizzazione iOS
+
+Autore e collaboratori con il permesso media possono aggiungere foto a un
+album aperto, con didascalia facoltativa. L’autore e chi ha aggiunto una foto
+possono rimuoverla. Il server riusa le RPC, le quote e l’upload esistenti.
+Dopo un esito ambiguo l’app rilegge l’album e sospende l’invio corrente.
+
+Il Feed ha fondo carta adattivo, accento terracotta e titolo SN in serif
+di sistema. I controlli usano le convenzioni SwiftUI e Dynamic Type.
+
+258 test server, 118 XCTest Linux e build web/Darwin riusciti. Installazione
+USB Verifying 100%. Dieci controlli iPhone in chiaro superati con foto
+sintetica, upload, aggiunta, rimozione e ripristino dell’avvio normale.
+Esecuzione `scripts/check-ios-person.py --album --contribute-album`.
+[Rapporto UI](evidence/ios-album-contributions-2026-12-02.json).
+
 ## M3.3 — chiusura dell’album da parte dell’autore
 
 L’autore può chiudere l’album dopo conferma esplicita. Le foto già presenti

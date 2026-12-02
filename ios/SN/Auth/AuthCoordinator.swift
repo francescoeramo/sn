@@ -662,6 +662,19 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func addAlbumItem(post: FeedPost, path: String, caption: String) async throws {
+        guard !relationshipDeniedIds.contains(post.author_id) else { throw CancellationError() }
+        try await write { [api] token in
+            try await api.addAlbumItem(accessToken: token, postId: post.id, path: path, caption: caption)
+        }
+    }
+
+    func removeAlbumItem(id: String) async throws {
+        try await write { [api] token in
+            try await api.removeAlbumItem(accessToken: token, itemId: id)
+        }
+    }
+
     @Published private(set) var closingAlbumIds: Set<String> = []
 
     func closeAlbum(post: FeedPost) async throws {

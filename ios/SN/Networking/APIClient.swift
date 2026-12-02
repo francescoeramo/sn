@@ -101,6 +101,25 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func addAlbumItem(accessToken: String, postId: String, path: String, caption: String) async throws {
+        struct Input: Encodable { let post_id: String; let media_path: String; let caption: String }
+        try await changeAlbumItem("/api/native/post/album/add", token: accessToken,
+                                  input: Input(post_id: postId, media_path: path, caption: caption))
+    }
+
+    func removeAlbumItem(accessToken: String, itemId: String) async throws {
+        struct Input: Encodable { let item_id: String }
+        try await changeAlbumItem("/api/native/post/album/remove", token: accessToken,
+                                  input: Input(item_id: itemId))
+    }
+
+    private struct AlbumItemReceipt: Decodable { let ok: Bool }
+
+    private func changeAlbumItem(_ path: String, token: String, input: some Encodable) async throws {
+        let bytes = try await request(path: path, method: "POST", token: token, body: encoder.encode(input))
+        guard try decode(AlbumItemReceipt.self, from: bytes).ok else { throw APIError.invalidResponse }
+    }
+
     func closeAlbum(accessToken: String, postId: String) async throws {
         struct Input: Encodable { let post_id: String }
         struct Receipt: Decodable { let ok: Bool }

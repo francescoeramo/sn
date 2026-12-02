@@ -36,6 +36,8 @@ import {
   profileTextInput,
   commentInput,
   bookmarkInput,
+  albumItemInput,
+  albumItemIdInput,
   reactionInput,
   storyViewInput,
 } from '@/lib/core/rules';
@@ -525,6 +527,8 @@ export async function POST(request: NextRequest, { params }: Context) {
       route === 'native/relationship' ||
       route === 'native/saved' ||
       route === 'native/post/album/close' ||
+      route === 'native/post/album/add' ||
+      route === 'native/post/album/remove' ||
       route === 'native/post/poll' ||
       route === 'native/post/reaction' ||
       route === 'native/post/comments' ||
@@ -559,6 +563,15 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (value.saved) await requireNativePost(nativeIdentity!, value.post_id);
       await setBookmark(nativeIdentity!, value);
       return json({ ok: true });
+    }
+    if (route === 'native/post/album/add') {
+      const value = albumItemInput.extend({ media_path: z.string().min(1).max(1024) }).strict()
+        .parse(await body(request));
+      return json(await mutate({ type: 'add-album-item', ...value }, false, nativeIdentity));
+    }
+    if (route === 'native/post/album/remove') {
+      const value = albumItemIdInput.strict().parse(await body(request));
+      return json(await mutate({ type: 'remove-album-item', ...value }, false, nativeIdentity));
     }
     if (route === 'native/post/album/close') {
       const { post_id } = z.strictObject({ post_id: userId }).parse(await body(request));

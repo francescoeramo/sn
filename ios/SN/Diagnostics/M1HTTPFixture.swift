@@ -18,7 +18,8 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
         control.setPollFixture(screen == "poll-vote")
-        control.setAlbumFixture(screen == "album" || screen == "album-close", closed: screen != "album-close")
+        let albumOpen = screen == "album-close" || screen == "album-contribute"
+        control.setAlbumFixture(screen == "album" || albumOpen, closed: !albumOpen)
         control.setStoriesFixture(screen == "stories" || screen == "story-compose" || (screen?.hasPrefix("video") ?? false))
         control.setVideoFixture((screen?.hasPrefix("video") ?? false))
         control.setOffscreenFixture(screen == "video-offscreen")
@@ -103,6 +104,10 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         var bookmarks: Set<String> { lock.withLock { bookmarked } }
         private var showAlbum = false
         private var albumClosed = true
+        private var addedPhoto: String?
+        func addAlbumPhoto(path: String) { lock.withLock { addedPhoto = path } }
+        func removeAlbumPhoto() { lock.withLock { addedPhoto = nil } }
+        var albumPhoto: String? { lock.withLock { addedPhoto } }
         func setAlbumFixture(_ value: Bool, closed: Bool) {
             lock.withLock { showAlbum = value; albumClosed = closed }
         }
@@ -126,7 +131,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; showAlbum = false; albumClosed = true; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; showAlbum = false; albumClosed = true; addedPhoto = nil; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -278,6 +283,20 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/post/album/add" {
+                struct Input: Decodable { let post_id: String; let media_path: String; let caption: String }
+                let input = try JSONDecoder().decode(Input.self, from: Self.requestBody(request))
+                guard request.httpMethod == "POST", input.media_path.hasPrefix("fixture-photo-"),
+                      !Self.control.albumIsClosed else { throw URLError(.badServerResponse) }
+                Self.control.addAlbumPhoto(path: input.media_path)
+                payload = ["ok": true]
+            } else if url.path == "/api/native/post/album/remove" {
+                struct Input: Decodable { let item_id: String }
+                let input = try JSONDecoder().decode(Input.self, from: Self.requestBody(request))
+                guard request.httpMethod == "POST", input.item_id.hasSuffix("023"),
+                      Self.control.albumPhoto != nil else { throw URLError(.badServerResponse) }
+                Self.control.removeAlbumPhoto()
+                payload = ["ok": true]
             } else if url.path == "/api/native/post/album/close" {
                 struct Close: Decodable { let post_id: String }
                 let close = try JSONDecoder().decode(Close.self, from: Self.requestBody(request))
@@ -290,10 +309,17 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
             } else if url.path == "/api/native/post/album" {
                 let first = params["item_id"] == nil
                 let id = first ? "00000000-0000-4000-8000-000000000022" : "00000000-0000-4000-8000-000000000021"
-                payload = ["closed": Self.control.albumIsClosed, "canClose": !Self.control.albumIsClosed, "items": [[
+                var items: [[String: Any]] = [[
                     "id": id, "media_path": first ? "album-fixture/first.png" : "album-fixture/next.png",
                     "caption": first ? "Prima foto sintetica" : "Seconda foto sintetica",
-                ]], "nextCursor": first ? ["created_at": Self.timestamp, "item_id": id] : NSNull()]
+                ]]
+                if first, let path = Self.control.albumPhoto {
+                    items.insert(["id": "00000000-0000-4000-8000-000000000023", "media_path": path,
+                                  "caption": "Contributo sintetico", "canRemove": true], at: 0)
+                }
+                payload = ["closed": Self.control.albumIsClosed, "canClose": !Self.control.albumIsClosed,
+                           "canContribute": !Self.control.albumIsClosed, "items": items,
+                           "nextCursor": first ? ["created_at": Self.timestamp, "item_id": id] : NSNull()]
             } else if url.path == "/api/native/search" {
                 let matches = params["q"] == "collaudo" || params["q"] == "collaudo + test"
                     ? rows.filter { ($0["id"] as! String) >= "00000000-0000-4000-8000-000000000083" }
