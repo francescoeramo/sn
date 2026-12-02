@@ -30,12 +30,14 @@ resta vincolata al percorso Linux. [Advisory Swift Crypto](https://github.com/ap
   Impostazione da valutare nel progetto prima di un rilascio.
   [Protezione password Supabase](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 - L’advisor identifica 58 funzioni `SECURITY DEFINER` richiamabili da
-  `authenticated`. I grant e le regressioni delle quattro RPC chat sono stati
-  controllati. Per completare la revisione serve classificare le altre
-  funzioni per ruolo, identità e risorse consentite.
+  `authenticated`. Tutte le 58 hanno `search_path` vuoto e il ruolo `anon`
+  non ha EXECUTE su nessuna. Le regressioni delle quattro RPC chat sono state
+  controllate. Resta la revisione dei controlli di autorizzazione interni
+  delle altre funzioni.
   [Advisor sulle funzioni privilegiate](https://supabase.com/docs/guides/observability/advisors?lint=0029_authenticated_security_definer_function_executable).
-- L’advisor riporta 17 tabelle con RLS attiva e senza policy. La segnalazione è
-  informativa. La classificazione per tabella resta aperta.
+- Le 17 tabelle segnalate senza policy hanno RLS attiva. Nove sono nello schema
+  `private` e otto in `public`. Nessuna concede SELECT, INSERT, UPDATE o
+  DELETE direttamente ad `anon` o `authenticated`.
   [Advisor RLS](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
 
 Restano la prova con due account su un ambiente Supabase dedicato, la
