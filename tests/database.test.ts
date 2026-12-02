@@ -2451,6 +2451,9 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
       'Accesso negato',
     );
 
+    await expect(asUser(bob, 'select public.close_album($1)', [postId])).rejects.toThrow(
+      'Accesso negato',
+    );
     await asUser(alice, 'select public.close_album($1)', [postId]);
     await expect(
       asUser(bob, 'select public.add_album_item($1,$2,$3)', [postId, paths.bob2, 'x']),

@@ -18,7 +18,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
         control.setPollFixture(screen == "poll-vote")
-        control.setAlbumFixture(screen == "album")
+        control.setAlbumFixture(screen == "album" || screen == "album-close", closed: screen != "album-close")
         control.setStoriesFixture(screen == "stories" || screen == "story-compose" || (screen?.hasPrefix("video") ?? false))
         control.setVideoFixture((screen?.hasPrefix("video") ?? false))
         control.setOffscreenFixture(screen == "video-offscreen")
@@ -102,8 +102,13 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         var bookmarks: Set<String> { lock.withLock { bookmarked } }
         private var showAlbum = false
-        func setAlbumFixture(_ value: Bool) { lock.withLock { showAlbum = value } }
+        private var albumClosed = true
+        func setAlbumFixture(_ value: Bool, closed: Bool) {
+            lock.withLock { showAlbum = value; albumClosed = closed }
+        }
+        func closeAlbum() { lock.withLock { albumClosed = true } }
         var albumFixture: Bool { lock.withLock { showAlbum } }
+        var albumIsClosed: Bool { lock.withLock { albumClosed } }
         private var showPoll = false
         private var voteValue: String?
         func setPollFixture(_ value: Bool) { lock.withLock { showPoll = value } }
@@ -121,7 +126,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; showAlbum = false; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; showAlbum = false; albumClosed = true; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -273,10 +278,19 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/post/album/close" {
+                struct Close: Decodable { let post_id: String }
+                let close = try JSONDecoder().decode(Close.self, from: Self.requestBody(request))
+                guard close.post_id == "00000000-0000-4000-8000-000000000085",
+                      request.httpMethod == "POST", !Self.control.albumIsClosed else {
+                    throw URLError(.badServerResponse)
+                }
+                Self.control.closeAlbum()
+                payload = ["ok": true]
             } else if url.path == "/api/native/post/album" {
                 let first = params["item_id"] == nil
                 let id = first ? "00000000-0000-4000-8000-000000000022" : "00000000-0000-4000-8000-000000000021"
-                payload = ["closed": true, "items": [[
+                payload = ["closed": Self.control.albumIsClosed, "canClose": !Self.control.albumIsClosed, "items": [[
                     "id": id, "media_path": first ? "album-fixture/first.png" : "album-fixture/next.png",
                     "caption": first ? "Prima foto sintetica" : "Seconda foto sintetica",
                 ]], "nextCursor": first ? ["created_at": Self.timestamp, "item_id": id] : NSNull()]

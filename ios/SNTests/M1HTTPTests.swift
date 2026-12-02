@@ -24,6 +24,21 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testAlbumCloseSendsOneBearerWriteAndKeepsExistingPhotos() async throws {
+        let coordinator = M1HTTPFixture.coordinator(screen: "album-close")
+        await coordinator.restore()
+        let post = try XCTUnwrap(coordinator.homePosts.first)
+        let before = try await coordinator.album(post: post, before: nil)
+        XCTAssertEqual(before.canClose, true)
+        try await coordinator.closeAlbum(post: post)
+        let after = try await coordinator.album(post: post, before: nil)
+        XCTAssertTrue(after.closed)
+        XCTAssertEqual(after.canClose, false)
+        XCTAssertEqual(before.items.map(\.id), after.items.map(\.id))
+        XCTAssertEqual(M1HTTPFixture.control.requests.filter { $0 == "/api/native/post/album/close" }.count, 1)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testCollaborativeAlbumUsesBearerAndItsOwnCompositeCursor() async throws {
         let coordinator = M1HTTPFixture.coordinator(screen: "album")
         await coordinator.restore()

@@ -202,6 +202,7 @@ struct AlbumItem: Decodable, Identifiable, Sendable {
 
 struct AlbumPage: Decodable, Sendable {
     let closed: Bool
+    var canClose: Bool? = nil
     let items: [AlbumItem]
     let nextCursor: AlbumCursor?
 }

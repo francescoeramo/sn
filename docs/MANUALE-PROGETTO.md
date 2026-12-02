@@ -1,5 +1,16 @@
 # SN — manuale operativo del progetto
 
+## Interazioni e album nativi — 2 dicembre 2026
+
+Il client iOS supporta commenti, salvati, reazioni private, voto nei sondaggi,
+ricerca testuale e lettura degli album collaborativi. Le API usano il bearer
+con identità verificata e le autorizzazioni Postgres esistenti. I salvataggi,
+le reazioni e il voto passano dalle regole usate anche dal sito. Lo stato
+dell’album e le foto sono letti con paginazione e media privati. L’autore
+può chiudere l’album con conferma esplicita.
+Build, prove iPhone e prossimo incremento in [STATO-IOS.md](STATO-IOS.md).
+Il collaudo Supabase multi-account resta aperto.
+
 ## Rifinitura web e dipendenze — 28 novembre 2026
 
 Applicata Unslop alla Home e agli stili condivisi: testo e metadati più leggibili,

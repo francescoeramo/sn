@@ -662,6 +662,18 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    @Published private(set) var closingAlbumIds: Set<String> = []
+
+    func closeAlbum(post: FeedPost) async throws {
+        guard post.author_id == currentUserId,
+              closingAlbumIds.insert(post.id).inserted else { throw CancellationError() }
+        let requestEpoch = epoch
+        defer { if requestEpoch == epoch { closingAlbumIds.remove(post.id) } }
+        try await write { [api] token in
+            try await api.closeAlbum(accessToken: token, postId: post.id)
+        }
+    }
+
     func album(post: FeedPost, before: AlbumCursor?) async throws -> AlbumPage {
         let generation = feedGeneration
         guard !relationshipDeniedIds.contains(post.author_id) else { throw CancellationError() }
@@ -943,6 +955,7 @@ final class AuthCoordinator: ObservableObject {
         currentUserId = nil
         savingProfile = false
         changingRelationships = []
+        closingAlbumIds = []
         votingPollIds = []
         updatingReactions = []
         updatingBookmarks = []

@@ -8,6 +8,20 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.3 — chiusura dell’album da parte dell’autore
+
+L’autore può chiudere l’album dopo conferma esplicita. Le foto già presenti
+restano leggibili. La RPC esistente verifica il proprietario e impedisce
+nuovi contributi. Il client effettua un solo invio e rilegge lo stato dopo
+qualsiasi esito, senza ritentare la scrittura.
+
+257 test server, inclusa la chiusura negata al collaboratore in PGlite,
+117 XCTest Linux, lint, typecheck e build web/Darwin riusciti. Installazione
+USB Verifying 100%. Sette controlli sintetici su iPhone superati, inclusi
+conferma, invio singolo, rilettura e foto conservata. Tema e avvio normale
+ripristinati. Esecuzione `scripts/check-ios-person.py --album --close-album`.
+[Rapporto UI](evidence/ios-album-close-2026-12-02.json).
+
 ## M3.3 — lettura degli album collaborativi
 
 I post collaborativi visibili aprono un album nativo con stato di chiusura,

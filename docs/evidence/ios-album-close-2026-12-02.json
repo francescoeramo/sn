@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "scope": "Synthetic collaborative album UI",
+  "checks": [
+    {
+      "name": "light-album-close_target_condiviso",
+      "passed": true
+    },
+    {
+      "name": "light-album-close_open",
+      "passed": true
+    },
+    {
+      "name": "light-album-close_target_chiudi",
+      "passed": true
+    },
+    {
+      "name": "light-album-close_target_definitivamente",
+      "passed": true
+    },
+    {
+      "name": "light-album-close_closed_with_existing_photo",
+      "passed": true
+    },
+    {
+      "name": "light-album-close_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-album-close_one_close_and_reread",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "album-close"
+  ]
+}

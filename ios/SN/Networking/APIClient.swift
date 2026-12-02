@@ -101,6 +101,14 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func closeAlbum(accessToken: String, postId: String) async throws {
+        struct Input: Encodable { let post_id: String }
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/post/album/close", method: "POST", token: accessToken,
+                                     body: encoder.encode(Input(post_id: postId)))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func album(accessToken: String, postId: String, before: AlbumCursor?) async throws -> AlbumPage {
         var components = URLComponents()
         components.path = "/api/native/post/album"

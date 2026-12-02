@@ -3,9 +3,9 @@ import { ApiError, checked, type identityFrom } from '@/lib/server/supabase';
 type Identity = Awaited<ReturnType<typeof identityFrom>>;
 type AlbumCursor = { created_at: string; item_id: string };
 
-export async function nativeAlbum({ db }: Identity, id: string, before?: AlbumCursor) {
+export async function nativeAlbum({ db, user }: Identity, id: string, before?: AlbumCursor) {
   const album = checked(
-    await db.from('collaborative_posts').select('album_closed_at').eq('post_id', id).maybeSingle(),
+    await db.from('collaborative_posts').select('album_closed_at,owner_id').eq('post_id', id).maybeSingle(),
   );
   if (!album) throw new ApiError('Album non disponibile.', 404);
 
@@ -26,6 +26,7 @@ export async function nativeAlbum({ db }: Identity, id: string, before?: AlbumCu
   const last = items.at(-1);
   return {
     closed: album.album_closed_at !== null,
+    canClose: album.album_closed_at === null && album.owner_id === user.id,
     items,
     nextCursor: rows.length > 40 && last
       ? { created_at: last.created_at, item_id: last.id }

@@ -50,7 +50,7 @@ async def run(args):
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
                     if args.album:
-                        cases = [('light', 'album')]
+                        cases = [('light', 'album-close' if args.close_album else 'album')]
                         report['scope'] = 'Synthetic collaborative album UI'
                     if args.search:
                         cases = [('light', 'search')]
@@ -137,13 +137,14 @@ async def run(args):
 
                             await snapshot('before-typing')
                             keyboard = await hid.create_keyboard_service()
+                            await asyncio.sleep(.35)
                             try:
                                 for letter in value:
                                     usage, _ = ASCII_TO_HID[letter]
                                     await hid.send_keyboard(keyboard, [usage])
-                                    await asyncio.sleep(.05)
+                                    await asyncio.sleep(.1)
                                     await hid.send_keyboard(keyboard)
-                                    await asyncio.sleep(.05)
+                                    await asyncio.sleep(.1)
                             finally:
                                 await hid.send_keyboard(keyboard)
 
@@ -166,6 +167,20 @@ async def run(args):
                         if args.album:
                             await tap_word('condiviso')
                             text, _, _, _ = await snapshot('album-first')
+                            if args.close_album:
+                                check(prefix + '_open', 'prima foto sintetica' in text and 'chiudi album' in text)
+                                await tap_word('chiudi')
+                                await tap_word('definitivamente')
+                                text, _, _, _ = await snapshot('after-close')
+                                check(prefix + '_closed_with_existing_photo', 'album chiuso' in text and 'prima foto sintetica' in text)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                paths = network['requests']
+                                endpoint = '/api/native/post/album/close'
+                                check(prefix + '_current_run', network.get('run_id') == run_id)
+                                check(prefix + '_one_close_and_reread', paths.count(endpoint) == 1
+                                      and any(path.startswith('/api/native/post/album?id=') for path in paths[paths.index(endpoint) + 1:]))
+                                continue
                             check(prefix + '_first_and_closed', 'prima foto sintetica' in text and 'album chiuso' in text)
                             await tap_word('carica')
                             text = await scroll_to('seconda foto sintetica', 'album-next')
@@ -183,6 +198,11 @@ async def run(args):
                             await tap_word('cerca')
                             await tap_word('testo')
                             await type_fixture_text('collaudo')
+                            _, words, _, height = await snapshot('search-draft')
+                            check(prefix + '_query_entered', any(
+                                word['text'].strip().lower().rstrip('|') == 'collaudo' and
+                                height * .17 < int(word['top']) < height * .5 for word in words
+                            ))
                             await tap_word('cerca', last=True)
                             text, _, _, _ = await snapshot('search-results')
                             check(prefix + '_results', 'post collaudo 085' in text)
@@ -428,7 +448,10 @@ if __name__ == '__main__':
     parser.add_argument('--write-comment', action='store_true', help='Also send one comment to the local fixture')
     mode.add_argument('--relationships', action='store_true', help='Exercise synthetic follow/request/block flows instead of read-only profiles')
     parser.add_argument('--output', type=Path, default=Path('.impeccable/review/person-profile'))
+    parser.add_argument('--close-album', action='store_true', help='Also exercise owner-only album closure in the fixture')
     args = parser.parse_args()
     if args.write_comment and not args.comments:
         parser.error('--write-comment requires --comments')
+    if args.close_album and not args.album:
+        parser.error('--close-album requires --album')
     asyncio.run(run(args))

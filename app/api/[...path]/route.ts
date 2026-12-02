@@ -522,7 +522,17 @@ export async function POST(request: NextRequest, { params }: Context) {
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
     const nativeWrite =
-      route === 'native/relationship' || route === 'native/saved' || route === 'native/post/poll' || route === 'native/post/reaction' || route === 'native/post/comments' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
+      route === 'native/relationship' ||
+      route === 'native/saved' ||
+      route === 'native/post/album/close' ||
+      route === 'native/post/poll' ||
+      route === 'native/post/reaction' ||
+      route === 'native/post/comments' ||
+      route === 'native/profile' ||
+      route === 'native/post' ||
+      route === 'native/story' ||
+      route === 'native/story/view' ||
+      route === 'native/upload';
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
@@ -549,6 +559,10 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (value.saved) await requireNativePost(nativeIdentity!, value.post_id);
       await setBookmark(nativeIdentity!, value);
       return json({ ok: true });
+    }
+    if (route === 'native/post/album/close') {
+      const { post_id } = z.strictObject({ post_id: userId }).parse(await body(request));
+      return json(await mutate({ type: 'close-album', post_id }, false, nativeIdentity));
     }
     if (route === 'native/post/poll') {
       const value = nativeVoteInput.parse(await body(request));

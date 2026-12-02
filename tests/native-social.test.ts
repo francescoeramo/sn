@@ -5,6 +5,7 @@ const fixture = vi.hoisted(() => ({
   mfa: false,
   personAvailable: true,
   albumAvailable: true,
+  albumOwner: 'native-user',
   queryTable: '',
   story: { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' } as {
     id: string;
@@ -41,7 +42,7 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
               }
             : null
           : fixture.queryTable === 'collaborative_posts'
-            ? fixture.albumAvailable ? { album_closed_at: null } : null
+            ? fixture.albumAvailable ? { album_closed_at: null, owner_id: fixture.albumOwner } : null
             : fixture.queryTable === 'posts'
             ? fixture.story
             : fixture.queryTable === 'reactions' ? { emoji: '👍' } : fixture.asset,
@@ -151,6 +152,7 @@ beforeEach(() => {
   fixture.mfa = false;
   fixture.personAvailable = true;
   fixture.albumAvailable = true;
+  fixture.albumOwner = 'native-user';
   fixture.story = { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' };
   fixture.asset = { path: 'native-user/photo', mime: 'image/jpeg' };
   fixture.calls.length = 0;
@@ -378,6 +380,7 @@ it('native stories requires bearer/MFA even with cookies and rejects incomplete 
   fixture.mfa = false;
   fixture.personAvailable = true;
   fixture.albumAvailable = true;
+  fixture.albumOwner = 'native-user';
   for (const query of [
     'before=bad',
     'post_id=00000000-0000-4000-8000-000000000001',
@@ -475,6 +478,7 @@ it('viewer list is owner gated, private, finite and validates the complete curso
   fixture.mfa = false;
   fixture.personAvailable = true;
   fixture.albumAvailable = true;
+  fixture.albumOwner = 'native-user';
   for (const query of ['&before=bad', '&viewer_id=bad', '&before=2026-11-21T00:00:00Z']) {
     expect((await get(route + query, 'Bearer valid')).status).toBe(400);
   }
@@ -878,8 +882,25 @@ it('reads only a visible album and validates its contiguous page cursor', async 
   expect(response.headers.get('cache-control')).toContain('no-store');
   const page = await response.json();
   expect(page.closed).toBe(false);
+  expect(page.canClose).toBe(true);
+  fixture.albumOwner = 'someone-else';
+  expect((await (await get(route, 'Bearer valid')).json()).canClose).toBe(false);
   expect(page.items).toHaveLength(40);
   expect(page.nextCursor).toEqual({ created_at: date, item_id: fixture.rows[39].id });
   fixture.albumAvailable = false;
   expect((await get(route, 'Bearer valid')).status).toBe(404);
+});
+
+
+it('passes an explicit album close only to the authenticated owner-gated command', async () => {
+  const route = 'native/post/album/close';
+  const post_id = fixture.story!.id;
+  expect((await post(route, undefined, { post_id })).status).toBe(401);
+  fixture.mfa = true;
+  expect((await post(route, 'Bearer valid', { post_id })).status).toBe(403);
+  fixture.mfa = false;
+  expect((await post(route, 'Bearer valid', { post_id, owner_id: post_id })).status).toBe(400);
+  expect(mutate).not.toHaveBeenCalled();
+  expect((await post(route, 'Bearer valid', { post_id })).status).toBe(200);
+  expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'close-album', post_id }, false, fixture.identity);
 });

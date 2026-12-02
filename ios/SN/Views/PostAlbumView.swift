@@ -17,6 +17,11 @@ private struct PostAlbumList: View {
     @State private var items: [AlbumItem] = []
     @State private var cursor: AlbumCursor?
     @State private var closed = false
+    @State private var canClose = false
+    @State private var confirmsClose = false
+    @State private var closeMessage: String?
+
+    private var closing: Bool { coordinator.closingAlbumIds.contains(post.id) }
     @State private var loading = true
     @State private var failed = false
     @State private var request = 0
@@ -25,6 +30,12 @@ private struct PostAlbumList: View {
         List {
             if scenePhase == .active {
                 if closed { Text("Album chiuso") }
+                if let closeMessage { Text(closeMessage).font(.footnote) }
+                if canClose {
+                    Button("Chiudi album", role: .destructive) { confirmsClose = true }
+                        .disabled(closing)
+                }
+                if closing { ProgressView("Chiusura album…") }
                 ForEach(items) { item in
                     VStack(alignment: .leading, spacing: 8) {
                         PrivatePostImage(path: item.media_path, alt: item.caption.isEmpty ? "Foto dell’album" : item.caption)
@@ -55,26 +66,48 @@ private struct PostAlbumList: View {
                 items.append(contentsOf: page.items.filter { !existing.contains($0.id) })
                 cursor = page.nextCursor
                 closed = page.closed
+                canClose = page.canClose == true && !page.closed
                 loading = false
             } catch {
                 guard !Task.isCancelled else { return }
                 items = []
                 closed = false
+                canClose = false
                 cursor = nil
                 loading = false
                 failed = true
             }
         }
         .onChange(of: scenePhase) { _, _ in reload() }
-        .toolbar {
-            Button("Aggiorna album", systemImage: "arrow.clockwise") { reload() }
+        .confirmationDialog("Chiudere l’album?", isPresented: $confirmsClose, titleVisibility: .visible) {
+            Button("Chiudi definitivamente", role: .destructive) { Task { await close() } }
+        } message: {
+            Text("I contributi già presenti restano visibili. Non sarà più possibile aggiungerne.")
         }
+        .toolbar {
+            Button("Aggiorna album", systemImage: "arrow.clockwise") { reload() }.disabled(closing)
+        }
+    }
+
+    private func close() async {
+        closeMessage = nil
+        do {
+            try await coordinator.closeAlbum(post: post)
+        } catch is CancellationError {
+            return
+        } catch let error as APIError where error.mayHaveCommitted {
+            closeMessage = "Esito incerto. Verifica lo stato dell’album."
+        } catch {
+            closeMessage = "Non riesco a chiudere l’album."
+        }
+        reload()
     }
 
     private func reload() {
         items = []
         cursor = nil
         closed = false
+        canClose = false
         loading = true
         failed = false
         request += 1
