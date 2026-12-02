@@ -721,6 +721,20 @@ final class AuthCoordinator: ObservableObject {
         return data
     }
 
+    func setChatTemporary(other: String, ttl: Int) async throws {
+        guard mutualContactIds.contains(other) else { throw CancellationError() }
+        try await write { [api] token in
+            try await api.setChatTemporary(accessToken: token, other: other, ttl: ttl)
+        }
+    }
+
+    func deleteChatMessage(other: String, id: String, everyone: Bool) async throws {
+        guard mutualContactIds.contains(other) else { throw CancellationError() }
+        try await write { [api] token in
+            try await api.deleteChatMessage(accessToken: token, other: other, id: id, everyone: everyone)
+        }
+    }
+
     func sendChatText(other: String, encryptedMessage: Data) async throws {
         guard mutualContactIds.contains(other) else { throw CancellationError() }
         try await write { [api] token in

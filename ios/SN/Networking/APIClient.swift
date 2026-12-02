@@ -133,6 +133,20 @@ struct APIClient: APIClientProtocol {
         return try await request(path: path, method: "GET", token: accessToken, body: nil)
     }
 
+    func setChatTemporary(accessToken: String, other: String, ttl: Int) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/chat/settings", method: "POST", token: accessToken,
+                                     body: JSONSerialization.data(withJSONObject: ["user_id": other, "temporary": ttl > 0, "duration": ttl == 0 ? 86400 : ttl]))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
+    func deleteChatMessage(accessToken: String, other: String, id: String, everyone: Bool) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/chat/delete", method: "POST", token: accessToken,
+                                     body: JSONSerialization.data(withJSONObject: ["user_id": other, "message_id": id, "everyone": everyone]))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func sendChatText(accessToken: String, encryptedMessage: Data) async throws {
         struct Receipt: Decodable { let ok: Bool }
         let bytes = try await request(path: "/api/native/chat/thread", method: "POST",

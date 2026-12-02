@@ -15,6 +15,8 @@ protocol APIClientProtocol: Sendable {
     func publishComment(accessToken: String, postId: String, text: String) async throws
     func readChatMessages(accessToken: String, other: String, receipts: [DirectChatReadReceipt]) async throws
     func chatThread(accessToken: String, other: String, before: PostCursor?) async throws -> Data
+    func setChatTemporary(accessToken: String, other: String, ttl: Int) async throws
+    func deleteChatMessage(accessToken: String, other: String, id: String, everyone: Bool) async throws
     func sendChatText(accessToken: String, encryptedMessage: Data) async throws
     func registerChatDevice(accessToken: String, publicDevice: Data) async throws
     func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage

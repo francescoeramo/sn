@@ -29,6 +29,8 @@ import {
   LIMITS,
   fileKind,
   chatFileKind,
+  chatSettingsInput,
+  deleteMessageInput,
   userId,
   publicDeviceInput,
   encryptedMessageInput,
@@ -595,6 +597,8 @@ export async function POST(request: NextRequest, { params }: Context) {
       route === 'native/profile' ||
       route === 'native/chat/device' ||
       route === 'native/chat/thread' ||
+      route === 'native/chat/settings' ||
+      route === 'native/chat/delete' ||
       route === 'native/chat/receipts' ||
       route === 'native/chat/groups' ||
       route === 'native/circles' ||
@@ -614,6 +618,22 @@ export async function POST(request: NextRequest, { params }: Context) {
       }).parse(await body(request));
       await markNativeChatRead(nativeIdentity!, value.user_id, value.receipts);
       return json({ ok: true });
+    }
+    if (route === 'native/chat/settings') {
+      const value = chatSettingsInput.strict().parse(await body(request));
+      await requireNativeChatContact(nativeIdentity!, value.user_id);
+      return json(await mutate({ type: 'chat-settings', ...value }, false, nativeIdentity));
+    }
+    if (route === 'native/chat/delete') {
+      const value = deleteMessageInput.extend({ user_id: userId }).strict().parse(await body(request));
+      const subject = nativeIdentity!;
+      await requireNativeChatContact(subject, value.user_id);
+      const state = checked(await subject.db.from('message_states').select('id')
+        .eq('id', value.message_id).eq('retention', 'synced')
+        .or(`and(sender_id.eq.${subject.user.id},recipient_id.eq.${value.user_id}),and(sender_id.eq.${value.user_id},recipient_id.eq.${subject.user.id})`)
+        .maybeSingle());
+      if (!state) throw new ApiError('Messaggio non disponibile.', 404);
+      return json(await mutate({ type: 'delete-message', ...value }, false, subject));
     }
     if (route === 'native/chat/thread') {
       const value = encryptedMessageInput.omit({ media_path: true }).strict().parse(await body(request));

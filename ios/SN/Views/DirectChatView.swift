@@ -20,6 +20,10 @@ struct DirectChatView: View {
     @State private var trusted: Set<String> = []
     @State private var codes: [String] = []
     @State private var devices: [ChatDevice] = []
+    @State private var changing = false
+    @State private var deletion: ThreadRow?
+    private static let durations = [0, 3600, 10800, 86400, 172800, 604800, 2592000]
+    private static let durationLabels = ["Disattivati", "1 ora", "3 ore", "1 giorno", "2 giorni", "1 settimana", "30 giorni"]
     @State private var draft = ""
     @State private var loading = true
     @State private var sending = false
@@ -113,6 +117,12 @@ struct DirectChatView: View {
                                             .foregroundStyle(delivery == .read ? SNAppearance.accent : .secondary)
                                         }
                                     }
+                                    .contextMenu {
+                                        Button("Elimina messaggio…", systemImage: "trash", role: .destructive) {
+                                            deletion = row
+                                        }
+                                        .disabled(changing || sending || loading)
+                                    }
                                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                                         messageFrames[row.id] = $0
                                     }
@@ -126,13 +136,32 @@ struct DirectChatView: View {
                             .disabled(loading || sending)
                     }
                 }
+                if canRead, let ttl = page?.ttl {
+                    Menu {
+                        ForEach(Array(Self.durations.indices), id: \.self) { index in
+                            let duration = Self.durations[index]
+                            Button {
+                                Task { await updateTemporary(duration) }
+                            } label: {
+                                Label(Self.durationLabels[index], systemImage: duration == ttl ? "checkmark.circle.fill" : "circle")
+                            }
+                            .disabled(duration == ttl)
+                        }
+                    } label: {
+                        Label("Messaggi temporanei", systemImage: "timer")
+                    }
+                    .disabled(changing || loading || sending || uncertain != nil)
+                    if let index = Self.durations.firstIndex(of: ttl) {
+                        Text("Nuovi messaggi · \(Self.durationLabels[index])").font(.footnote)
+                    }
+                }
                 if canSend {
                     TextField("Messaggio", text: $draft, axis: .vertical)
                         .lineLimit(1...4)
                         .disabled(sending || uncertain != nil)
                     if text.utf16.count > 2000 { Text("Usa al massimo 2000 caratteri.") }
                     Button("Invia") { Task { await send() } }
-                        .disabled(sending || loading || uncertain != nil || text.isEmpty || text.utf16.count > 2000)
+                        .disabled(changing || sending || loading || uncertain != nil || text.isEmpty || text.utf16.count > 2000)
                 }
                 if loading || sending { ProgressView(sending ? "Invio…" : "Caricamento…") }
                 if let message { Text(message).font(.footnote) }
@@ -143,7 +172,16 @@ struct DirectChatView: View {
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            Button("Aggiorna", systemImage: "arrow.clockwise") { request += 1 }.disabled(sending)
+            Button("Aggiorna", systemImage: "arrow.clockwise") { request += 1 }.disabled(sending || changing)
+        }
+        .confirmationDialog("Eliminare il messaggio?", isPresented: Binding(
+            get: { deletion != nil },
+            set: { if !$0 { deletion = nil } }
+        ), titleVisibility: .visible, presenting: deletion) { row in
+            Button("Elimina per me", role: .destructive) { Task { await delete(row, everyone: false) } }
+            if row.sender_id == local.device.user_id {
+                Button("Elimina per tutti", role: .destructive) { Task { await delete(row, everyone: true) } }
+            }
         }
         .task(id: request) { await load(older: false) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { viewport = $0 }
@@ -211,9 +249,38 @@ struct DirectChatView: View {
         }
     }
 
+    private func updateTemporary(_ ttl: Int) async {
+        guard canShow, canRead, !changing, !sending, !loading, uncertain == nil else { return }
+        changing = true
+        defer { changing = false }
+        do {
+            try await coordinator.setChatTemporary(other: contact.id, ttl: ttl)
+            await load(older: false)
+        } catch {
+            await load(older: false)
+            message = "Aggiornamento dei messaggi temporanei da verificare."
+        }
+    }
+
+    private func delete(_ row: ThreadRow, everyone: Bool) async {
+        guard canShow, canRead, !changing, !sending, !loading, rows.contains(where: { $0.id == row.id }) else { return }
+        changing = true
+        defer { changing = false }
+        do {
+            try await coordinator.deleteChatMessage(other: contact.id, id: row.id, everyone: everyone)
+            rows.removeAll { $0.id == row.id }
+            plaintext[row.id] = nil
+            clearImages()
+            await load(older: false)
+        } catch {
+            await load(older: false)
+            message = "Eliminazione del messaggio da verificare."
+        }
+    }
+
     private func send() async {
-        guard canSend, !sending, !loading, uncertain == nil, !text.isEmpty, text.utf16.count <= 2000,
-              let ttl = page?.ttl, [0, 3600, 10800, 86400, 172800, 604800, 2592000].contains(ttl) else { return }
+        guard canShow, canSend, !changing, !sending, !loading, uncertain == nil, !text.isEmpty, text.utf16.count <= 2000,
+              let ttl = page?.ttl, Self.durations.contains(ttl) else { return }
         sending = true
         defer { sending = false }
         let id = UUID().uuidString.lowercased()
