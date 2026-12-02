@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
@@ -6,6 +7,7 @@ const fixture = vi.hoisted(() => ({
   personAvailable: true,
   albumAvailable: true,
   circleActive: true,
+  chatDevice: null as { public_key: object } | null,
   avatar: null as { jpeg: string } | null,
   albumOwner: 'native-user',
   queryTable: '',
@@ -26,6 +28,7 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
     select: () => query,
     upsert: (value: object) => {
       fixture.queryCalls.push(['upsert', value]);
+      if (fixture.queryTable === 'chat_devices') fixture.chatDevice = value as { public_key: object };
       return query;
     },
     delete: () => query,
@@ -49,7 +52,8 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
                 is_private: true,
               }
             : null
-          : fixture.queryTable === 'profile_avatars' ? fixture.avatar
+          : fixture.queryTable === 'chat_devices' ? fixture.chatDevice
+            : fixture.queryTable === 'profile_avatars' ? fixture.avatar
             : fixture.queryTable === 'circle_members' ? fixture.circleActive ? { circle_id: fixture.story!.id } : null
             : fixture.queryTable === 'collaborative_posts'
             ? fixture.albumAvailable ? { album_closed_at: null, owner_id: fixture.albumOwner } : null
@@ -164,6 +168,8 @@ beforeEach(() => {
   fixture.personAvailable = true;
   fixture.albumAvailable = true;
   fixture.circleActive = true;
+  fixture.chatDevice = null;
+  fixture.identity.user.id = 'native-user';
   fixture.avatar = null;
   fixture.albumOwner = 'native-user';
   fixture.story = { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' };
@@ -1029,4 +1035,22 @@ it('limits native group lists and writes to the authenticated caller', async () 
   expect(fixture.rpc).toHaveBeenLastCalledWith('create_chat_group', { group_name: 'Gruppo' });
   expect((await post(route, 'Bearer valid', { action: 'respond', groupId: id, accept: true })).status).toBe(200);
   expect(fixture.rpc).toHaveBeenLastCalledWith('respond_chat_group_invite', { target_group: id, accept_invite: true });
+});
+
+it('registers only the caller device and does not replace an existing public key', async () => {
+  const { publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const user_id = '00000000-0000-4000-8000-000000000075';
+  const id = '00000000-0000-4000-8000-000000000076';
+  const input = { id, user_id, label: 'Questo iPhone', public_key: publicKey.export({ format: 'jwk' }) };
+  const route = 'native/chat/device';
+  expect((await post(route, undefined, input)).status).toBe(401);
+  expect((await post(route, 'Bearer valid', input)).status).toBe(403);
+  fixture.identity.user.id = user_id;
+  expect((await post(route, 'Bearer valid', { ...input, private_key: 'forged' })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', input)).status).toBe(200);
+  expect((await post(route, 'Bearer valid', input)).status).toBe(200);
+  expect(fixture.queryCalls.filter(([op]) => op === 'upsert')).toHaveLength(1);
+  const other = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).publicKey.export({ format: 'jwk' });
+  expect((await post(route, 'Bearer valid', { ...input, public_key: other })).status).toBe(409);
+  expect(fixture.queryCalls.filter(([op]) => op === 'upsert')).toHaveLength(1);
 });

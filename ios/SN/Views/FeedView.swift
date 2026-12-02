@@ -113,6 +113,9 @@ struct FeedView: View {
                         NavigationLink("Inviti agli album", value: ProfileRoute.albumInvitations)
                         NavigationLink("Cerchie", value: ProfileRoute.circles)
                         NavigationLink("Gruppi chat", value: ProfileRoute.chatGroups)
+                        if let id = me?.id {
+                            NavigationLink("Messaggi") { ChatDeviceSetupView(userID: id) }
+                        }
                         Button("Foto profilo") { editingAvatar = true }
                     }
                     Section {

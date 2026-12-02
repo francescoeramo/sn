@@ -1,5 +1,18 @@
 # SN — manuale operativo del progetto
 
+## Feed a icone e avvio della chat nativa — 2 dicembre 2026
+
+Il Feed iOS usa icone per le azioni del post e la barra inferiore. Le foto
+profilo seguono la visibilità del profilo e sono disponibili come miniature
+private. I post con più allegati sono scorribili a pagine. Il carosello
+del post e l’album che accetta più collaboratori restano percorsi distinti.
+
+Da Profilo si accede alle Cerchie e ai Gruppi chat, con lettura e risposte
+agli inviti. I gruppi si possono anche creare. Per Messaggi il primo
+incremento registra una chiave pubblica col bearer e conserva la privata
+nel Portachiavi. Lettura e invio cifrati restano da collegare.
+[Implementazione e verifiche](STATO-IOS.md).
+
 ## Interazioni e album nativi — 2 dicembre 2026
 
 Il client iOS supporta commenti, salvati, reazioni private, voto nei sondaggi,

@@ -24,6 +24,23 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testChatDeviceRegistrationUsesBearerAndCurrentAccountOnly() async throws {
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let id = M1HTTPFixture.userId
+        let payload = try JSONSerialization.data(withJSONObject: [
+            "id": id, "user_id": id, "label": "Questo iPhone",
+            "public_key": ["kty": "EC", "crv": "P-256", "x": "fixture-x", "y": "fixture-y"],
+        ])
+        do {
+            try await coordinator.registerChatDevice(publicDevice: payload, userID: M1HTTPFixture.peerId)
+            XCTFail("Expected another account to be rejected")
+        } catch is CancellationError {}
+        try await coordinator.registerChatDevice(publicDevice: payload, userID: id)
+        XCTAssertEqual(M1HTTPFixture.control.requests.filter { $0 == "/api/native/chat/device" }.count, 1)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testNativeChatGroupsListCreatesAndAcceptsWithBearer() async throws {
         let coordinator = M1HTTPFixture.coordinator()
         await coordinator.restore()

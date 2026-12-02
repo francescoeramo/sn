@@ -8,6 +8,15 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Ripresa dopo la registrazione chat — 2 dicembre 2026
+
+Lo [stato iOS](STATO-IOS.md) contiene i checkpoint di Feed a icone, foto
+profilo, carosello, Cerchie, Gruppi chat e identità del dispositivo.
+Proseguire con una conversazione diretta cifrata usando la chiave locale e
+il contratto M0.5, poi estendere ai gruppi. Restano i collaudi reali
+multi-account e il selettore foto profilo, verificato con una fixture
+per la resa in app. Le sezioni sotto sono storiche.
+
 ## Ripresa dopo inviti e contributi agli album — 2 dicembre 2026
 
 Il checkpoint corrente è in [STATO-IOS.md](STATO-IOS.md). Su iPhone sono

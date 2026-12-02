@@ -377,6 +377,16 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/chat/device" {
+                let bytes = try Self.requestBody(request)
+                guard let device = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+                      Set(device.keys) == Set(["id", "user_id", "label", "public_key"]),
+                      device["user_id"] as? String == Self.userId,
+                      let key = device["public_key"] as? [String: String],
+                      Set(key.keys) == Set(["kty", "crv", "x", "y"]) else {
+                    throw URLError(.badServerResponse)
+                }
+                payload = ["ok": true]
             } else if url.path == "/api/native/chat/groups" {
                 if request.httpMethod == "POST" {
                     struct GroupAction: Decodable { let action: String; let name: String?; let accept: Bool? }

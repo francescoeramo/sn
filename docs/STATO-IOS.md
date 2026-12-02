@@ -8,6 +8,25 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Messaggi nativi — registrazione del dispositivo
+
+Profilo → Messaggi registra l’iPhone per la chat cifrata. La chiave privata
+P-256 rimane nel Portachiavi, su questo dispositivo e con separazione per
+account. L’API bearer riceve la chiave pubblica, verifica il punto P-256 e
+non sostituisce una chiave diversa per un ID già registrato. Ripetere la
+registrazione della stessa chiave è idempotente. Il protocollo delle buste
+cifrate rimane quello verificato in M0.5. Nessuna migrazione.
+
+265 test server, 123 XCTest Linux, 3 test del modulo crittografico, lint,
+typecheck e build web/Darwin riusciti. Installazione USB Verifying 100%.
+Cinque controlli iPhone superati, inclusa riapertura di una chiave sintetica
+nel Portachiavi e registrazione della sola parte pubblica. Tema e avvio
+normale ripristinati. Esecuzione `scripts/check-ios-person.py --chat-device`.
+[Rapporto UI](evidence/ios-chat-device-2026-12-02.json).
+
+Restano l’elenco delle conversazioni, la lettura delle buste e l’invio
+cifrato, prima per la chat 1:1 e poi per i gruppi.
+
 ## Gruppi chat nativi — elenco e inviti
 
 Profilo → Gruppi chat mostra i gruppi di cui si è membri e gli inviti ricevuti.

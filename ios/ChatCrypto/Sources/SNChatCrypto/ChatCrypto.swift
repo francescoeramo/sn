@@ -37,8 +37,7 @@ public struct ChatDevice: Codable, Equatable, Sendable {
     public let label: String
 }
 
-/// Private key material stays inside the crypto module. M0.5 uses in-memory test devices;
-/// persistent device registration and Keychain storage are part of the later chat integration.
+/// Private key material stays inside the crypto module.
 public struct ChatLocalDevice: Sendable {
     public let device: ChatDevice
     fileprivate let privateKey: P256.KeyAgreement.PrivateKey
@@ -48,6 +47,33 @@ public struct ChatLocalDevice: Sendable {
         privateKey = key
         device = ChatDevice(id: UUID().uuidString.lowercased(), user_id: userID,
                             public_key: ChatPublicKey(key.publicKey), label: label)
+    }
+
+    private struct Stored: Codable {
+        let id: String
+        let userID: String
+        let label: String
+        let material: Data
+    }
+
+    var storedRepresentation: Data {
+        get throws {
+            try JSONEncoder().encode(Stored(
+                id: device.id, userID: device.user_id, label: device.label,
+                material: privateKey.rawRepresentation
+            ))
+        }
+    }
+
+    init(storedRepresentation: Data, userID: String) throws {
+        let stored = try JSONDecoder().decode(Stored.self, from: storedRepresentation)
+        guard stored.userID == userID, let id = UUID(uuidString: stored.id),
+              id.uuidString.lowercased() == stored.id, !stored.label.isEmpty,
+              stored.label.utf16.count <= 60 else { throw ChatCryptoError.invalidPacket }
+        let key = try P256.KeyAgreement.PrivateKey(rawRepresentation: stored.material)
+        privateKey = key
+        device = ChatDevice(id: stored.id, user_id: userID, public_key: ChatPublicKey(key.publicKey),
+                            label: stored.label)
     }
 
     #if DEBUG

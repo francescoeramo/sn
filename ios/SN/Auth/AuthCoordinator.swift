@@ -703,6 +703,11 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func registerChatDevice(publicDevice: Data, userID: String) async throws {
+        guard userID == currentUserId else { throw CancellationError() }
+        try await write { [api] token in try await api.registerChatDevice(accessToken: token, publicDevice: publicDevice) }
+    }
+
     func chatGroups(invites: Bool, after: String?) async throws -> NativeChatGroupsPage {
         let generation = feedGeneration
         let page = try await read { [api] token in try await api.chatGroups(accessToken: token, invites: invites, after: after) }

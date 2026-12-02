@@ -114,6 +114,12 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func registerChatDevice(accessToken: String, publicDevice: Data) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/chat/device", method: "POST", token: accessToken, body: publicDevice)
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage {
         var components = URLComponents()
         components.path = "/api/native/chat/groups"

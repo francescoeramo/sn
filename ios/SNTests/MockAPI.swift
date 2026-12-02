@@ -14,6 +14,8 @@ actor MockAPI: APIClientProtocol {
     }
     func publishComment(accessToken: String, postId: String, text: String) async throws {}
 
+    func registerChatDevice(accessToken: String, publicDevice: Data) async throws {}
+
     func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage { NativeChatGroupsPage(items: [], nextCursor: nil) }
     func createChatGroup(accessToken: String, name: String) async throws {}
     func respondToChatGroup(accessToken: String, id: String, accept: Bool) async throws {}

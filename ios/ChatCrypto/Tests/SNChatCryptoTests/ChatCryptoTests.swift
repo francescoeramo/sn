@@ -11,6 +11,16 @@ final class ChatCryptoTests: XCTestCase {
         XCTAssertGreaterThanOrEqual((value["checks"] as? [String])?.count ?? 0, 30)
     }
 
+    func testStoredDeviceRetainsIdentityAndRejectsCrossAccountRestore() throws {
+        let original = ChatLocalDevice(userID: "alice")
+        let bytes = try original.storedRepresentation
+        let restored = try ChatLocalDevice(storedRepresentation: bytes, userID: "alice")
+        XCTAssertEqual(restored.device, original.device)
+        XCTAssertEqual(try ChatCrypto.fingerprint(restored.device), try ChatCrypto.fingerprint(original.device))
+        XCTAssertThrowsError(try ChatLocalDevice(storedRepresentation: bytes, userID: "bob"))
+        XCTAssertThrowsError(try ChatLocalDevice(storedRepresentation: Data(), userID: "alice"))
+    }
+
     func testNewDeviceHasValidPublicKeyAndDifferentIdentity() throws {
         let a = ChatLocalDevice(userID: "alice"), b = ChatLocalDevice(userID: "alice")
         XCTAssertNotEqual(a.device.id, b.device.id)

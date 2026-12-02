@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "scope": "Synthetic Keychain identity and public chat device registration UI",
+  "checks": [
+    {
+      "name": "light-chat-device_target_messaggi",
+      "passed": true
+    },
+    {
+      "name": "light-chat-device_target_registra",
+      "passed": true
+    },
+    {
+      "name": "light-chat-device_registered",
+      "passed": true
+    },
+    {
+      "name": "light-chat-device_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-chat-device_one_public_registration",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "chat-device"
+  ]
+}

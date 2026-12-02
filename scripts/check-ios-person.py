@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.chat_device:
+                        cases = [('light', 'chat-device')]
+                        report['scope'] = 'Synthetic Keychain identity and public chat device registration UI'
                     if args.chat_groups:
                         cases = [('light', 'chat-groups')]
                         report['scope'] = 'Synthetic chat group creation and invitation UI'
@@ -203,6 +206,18 @@ async def run(args):
                             return text
 
                         await snapshot('feed')
+                        if args.chat_device:
+                            await tap_profile_tab()
+                            await scroll_to('messaggi', 'before-messages')
+                            await tap_word('messaggi')
+                            await tap_word('registra', last=True)
+                            text, _, _, _ = await snapshot('registered-device')
+                            check(prefix + '_registered', 'iphone registrato' in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_one_public_registration', network['requests'].count('/api/native/chat/device') == 1)
+                            continue
                         if args.chat_groups:
                             await tap_profile_tab()
                             await tap_word('gruppi')
@@ -594,6 +609,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--chat-device', action='store_true', help='Exercise the protected synthetic chat identity')
     mode.add_argument('--chat-groups', action='store_true', help='Exercise synthetic group creation and invitations')
     mode.add_argument('--circles', action='store_true', help='Exercise synthetic circle invitations and posts')
     mode.add_argument('--feed-ui', action='store_true', help='Exercise the icon toolbar, avatar and carousel')

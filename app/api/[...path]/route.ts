@@ -1,3 +1,4 @@
+import { registerNativeChatDevice } from '@/lib/server/native-chat-device';
 import { nativeChatGroups } from '@/lib/server/native-chat-groups';
 import { nativeCircles, nativeCirclePosts } from '@/lib/server/native-circles';
 import { nativeAvatar, setNativeAvatar, removeNativeAvatar } from '@/lib/server/native-avatar';
@@ -579,6 +580,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       route === 'native/post/reaction' ||
       route === 'native/post/comments' ||
       route === 'native/profile' ||
+      route === 'native/chat/device' ||
       route === 'native/chat/groups' ||
       route === 'native/circles' ||
       route === 'native/avatar' ||
@@ -590,6 +592,10 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/chat/device') {
+      await registerNativeChatDevice(nativeIdentity!, await body(request));
+      return json({ ok: true });
+    }
     if (route === 'native/chat/groups') {
       const value = z.discriminatedUnion('action', [
         z.strictObject({ action: z.literal('create'), name: z.string().trim().min(1).max(60) }),
