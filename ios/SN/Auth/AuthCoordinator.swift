@@ -703,6 +703,24 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func chatThread(other: String, before: PostCursor?) async throws -> Data {
+        guard mutualContactIds.contains(other) else { throw CancellationError() }
+        let generation = feedGeneration
+        let data = try await read { [api] token in
+            try await api.chatThread(accessToken: token, other: other, before: before)
+        }
+        guard generation == feedGeneration, mutualContactIds.contains(other) else { throw CancellationError() }
+        try Task.checkCancellation()
+        return data
+    }
+
+    func sendChatText(other: String, encryptedMessage: Data) async throws {
+        guard mutualContactIds.contains(other) else { throw CancellationError() }
+        try await write { [api] token in
+            try await api.sendChatText(accessToken: token, encryptedMessage: encryptedMessage)
+        }
+    }
+
     func registerChatDevice(publicDevice: Data, userID: String) async throws {
         guard userID == currentUserId else { throw CancellationError() }
         try await write { [api] token in try await api.registerChatDevice(accessToken: token, publicDevice: publicDevice) }

@@ -162,6 +162,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 return groups
             }
         }
+        private var directThread: Data?
+        func seedDirectThread(_ data: Data) { lock.withLock { directThread = data } }
+        var chatThread: Data? { lock.withLock { directThread } }
         private var paths: [String] = []
         private var publications: [[String: Any]] = []
         private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
@@ -175,6 +178,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
 
         func reset() {
             lock.withLock {
+                directThread = nil
                 groupInvited = true
                 groupJoined = false
                 groupCreated = nil
@@ -310,6 +314,15 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         do {
             try Self.control.receive(request)
             let url = request.url!
+            if url.path == "/api/native/chat/thread", request.httpMethod == "GET",
+               let thread = Self.control.chatThread {
+                let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                    headerFields: ["Content-Type": "application/json"])!
+                client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+                client?.urlProtocol(self, didLoad: thread)
+                client?.urlProtocolDidFinishLoading(self)
+                return
+            }
             if url.path == "/api/native/avatar", request.httpMethod == "GET" {
                 let avatar = Self.control.avatar
                 let response = HTTPURLResponse(url: url, statusCode: avatar == nil ? 204 : 200,
@@ -377,6 +390,19 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/chat/thread" {
+                guard request.httpMethod == "POST", let stored = Self.control.chatThread,
+                      var thread = try JSONSerialization.jsonObject(with: stored) as? [String: Any],
+                      var messages = thread["messages"] as? [[String: Any]],
+                      let input = try JSONSerialization.jsonObject(with: Self.requestBody(request)) as? [String: Any],
+                      Set(input.keys) == Set(["id", "user_id", "encrypted", "ttl"]),
+                      let id = input["id"] as? String, let packet = input["encrypted"],
+                      input["user_id"] as? String == Self.peerId else { throw URLError(.badServerResponse) }
+                messages.insert(["id": id, "sender_id": Self.userId, "recipient_id": Self.peerId,
+                                 "expires_at": NSNull(), "encrypted": packet], at: 0)
+                thread["messages"] = messages
+                Self.control.seedDirectThread(try JSONSerialization.data(withJSONObject: thread))
+                payload = ["ok": true]
             } else if url.path == "/api/native/chat/device" {
                 let bytes = try Self.requestBody(request)
                 guard let device = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
@@ -584,7 +610,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     "me": ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1"],
                     "profiles": [["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"]],
                     "posts": page, "nextCursor": Self.timestamp, "nextPostId": page.last!["id"]!]
-                if ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "advanced-collaboration" {
+                if ["advanced-collaboration", "chat-thread"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
                     payload["profiles"] = [
                         ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"],
                         ["id": Self.peerId, "username": "persona", "display_name": "Persona di collaudo", "bio": "Contatto sintetico"]]

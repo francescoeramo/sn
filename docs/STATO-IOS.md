@@ -8,6 +8,29 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Chat diretta nativa — testo cifrato
+
+Profilo → Messaggi permette di aprire una conversazione tra contatti
+reciproci, confrontare i codici dei dispositivi, leggere le buste
+sincronizzate e inviare testo cifrato con il protocollo M0.5. Le chiavi
+accettate valgono per la schermata corrente. Una variazione dei codici
+richiede una nuova conferma. Il passaggio in background cancella i
+messaggi aperti dalla vista. Il testo in chiaro rimane in memoria.
+
+Le API bearer riusano RLS, impostazioni di scadenza, convalida del database
+e inserimenti del web. Lettura paginata con cursore composto; messaggi
+nascosti, legacy e in modalità solo dispositivo esclusi. In caso di esito
+incerto l’app rilegge senza reinviare. Nessuna migrazione.
+
+267 test server, 123 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Installazione USB Verifying 100%. Dieci controlli iPhone sintetici superati,
+inclusi testo nascosto prima della conferma, decifratura, un solo invio e
+rilettura. Tema e avvio normale ripristinati. Esecuzione
+`scripts/check-ios-person.py --chat-thread`.
+[Rapporto UI](evidence/ios-direct-chat-2026-12-02.json).
+Restano allegati, ricevute, storico legacy, conservazione solo dispositivo,
+chat di gruppo cifrata e collaudo Supabase con due account reali.
+
 ## Messaggi nativi — registrazione del dispositivo
 
 Profilo → Messaggi registra l’iPhone per la chat cifrata. La chiave privata
@@ -24,8 +47,7 @@ nel Portachiavi e registrazione della sola parte pubblica. Tema e avvio
 normale ripristinati. Esecuzione `scripts/check-ios-person.py --chat-device`.
 [Rapporto UI](evidence/ios-chat-device-2026-12-02.json).
 
-Restano l’elenco delle conversazioni, la lettura delle buste e l’invio
-cifrato, prima per la chat 1:1 e poi per i gruppi.
+L’incremento di chat diretta è descritto nella sezione precedente.
 
 ## Gruppi chat nativi — elenco e inviti
 

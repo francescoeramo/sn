@@ -10,7 +10,8 @@ del post e l’album che accetta più collaboratori restano percorsi distinti.
 Da Profilo si accede alle Cerchie e ai Gruppi chat, con lettura e risposte
 agli inviti. I gruppi si possono anche creare. Per Messaggi il primo
 incremento registra una chiave pubblica col bearer e conserva la privata
-nel Portachiavi. Lettura e invio cifrati restano da collegare.
+nel Portachiavi. La chat 1:1 legge e invia testo cifrato sincronizzato dopo la conferma
+dei codici dei dispositivi.
 [Implementazione e verifiche](STATO-IOS.md).
 
 ## Interazioni e album nativi — 2 dicembre 2026

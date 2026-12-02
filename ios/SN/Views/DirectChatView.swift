@@ -1,0 +1,226 @@
+import SNChatCrypto
+import SwiftUI
+
+struct DirectChatView: View {
+    @EnvironmentObject private var coordinator: AuthCoordinator
+    @Environment(\.scenePhase) private var scenePhase
+    let contact: FeedProfile
+    let local: ChatLocalDevice
+    @State private var page: ThreadPage?
+    @State private var rows: [ThreadRow] = []
+    @State private var plaintext: [String: String] = [:]
+    @State private var trusted: Set<String> = []
+    @State private var codes: [String] = []
+    @State private var devices: [ChatDevice] = []
+    @State private var draft = ""
+    @State private var loading = true
+    @State private var sending = false
+    @State private var message: String?
+    @State private var uncertain: String?
+    @State private var request = 0
+    @State private var loadID = UUID()
+
+    private struct ThreadPage: Decodable {
+        let messages: [ThreadRow]
+        let devices: [ChatDevice]
+        let ttl: Int
+        let nextCursor: PostCursor?
+    }
+
+    private struct ThreadRow: Decodable, Identifiable {
+        let id: String
+        let sender_id: String
+        let recipient_id: String
+        let expires_at: String?
+        let encrypted: ChatPacket
+    }
+
+    private var name: String { contact.display_name.isEmpty ? contact.username : contact.display_name }
+    private var text: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var canShow: Bool { scenePhase == .active && coordinator.mutualContactIds.contains(contact.id) }
+    private var canRead: Bool { !trusted.isEmpty && trusted == Set(codes) }
+    private var canSend: Bool { canRead && devices.contains(local.device) && page != nil }
+
+    var body: some View {
+        List {
+            if canShow {
+                if !codes.isEmpty && !canRead {
+                    Section {
+                        Text("Confronta questi codici con il contatto prima di continuare.")
+                        ForEach(codes, id: \.self) { Text($0).font(.footnote.monospaced()).textSelection(.enabled) }
+                        Button("Conferma i codici") {
+                            trusted = Set(codes)
+                            openCurrentMessages()
+                        }
+                    }
+                }
+                if canRead {
+                    TimelineView(.periodic(from: .now, by: 1)) { tick in
+                        VStack(alignment: .leading, spacing: 16) {
+                            ForEach(rows.reversed()) { row in
+                                if row.expires_at == nil || date(row.expires_at).map({ $0 > tick.date }) == true {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(row.sender_id == local.device.user_id ? "Tu" : name)
+                                            .font(.caption).foregroundStyle(.secondary)
+                                        Text(plaintext[row.id] ?? "Messaggio non decifrabile su questo dispositivo.").textSelection(.enabled)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if page?.nextCursor != nil {
+                        Button("Carica messaggi precedenti") { Task { await load(older: true) } }
+                            .disabled(loading || sending)
+                    }
+                }
+                if canSend {
+                    TextField("Messaggio", text: $draft, axis: .vertical)
+                        .lineLimit(1...4)
+                        .disabled(sending || uncertain != nil)
+                    if text.utf16.count > 2000 { Text("Usa al massimo 2000 caratteri.") }
+                    Button("Invia") { Task { await send() } }
+                        .disabled(sending || loading || uncertain != nil || text.isEmpty || text.utf16.count > 2000)
+                }
+                if loading || sending { ProgressView(sending ? "Invio…" : "Caricamento…") }
+                if let message { Text(message).font(.footnote) }
+            } else if scenePhase == .active {
+                Text("Conversazione non disponibile.")
+            }
+        }
+        .navigationTitle(name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button("Aggiorna", systemImage: "arrow.clockwise") { request += 1 }.disabled(sending)
+        }
+        .task(id: request) { await load(older: false) }
+        .onDisappear {
+            loadID = UUID()
+            clear()
+            draft = ""
+        }
+        .onChange(of: coordinator.feedGeneration) { _, _ in
+            loadID = UUID()
+            clear()
+            request += 1
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                loadID = UUID()
+                clear()
+            }
+            request += 1
+        }
+    }
+
+    private func load(older: Bool) async {
+        guard canShow else { return }
+        let ticket = UUID()
+        loadID = ticket
+        loading = true
+        defer { if loadID == ticket { loading = false } }
+        do {
+            let data = try await coordinator.chatThread(other: contact.id, before: older ? page?.nextCursor : nil)
+            try Task.checkCancellation()
+            guard canShow, loadID == ticket else { return }
+            let incoming = try JSONDecoder().decode(ThreadPage.self, from: data)
+            let currentCodes = try Set(incoming.devices.map(ChatCrypto.fingerprint)).sorted()
+            guard incoming.devices.count <= 10,
+                  Set(incoming.devices.map(\.id)).count == incoming.devices.count,
+                  incoming.devices.allSatisfy({ [contact.id, local.device.user_id].contains($0.user_id) }),
+                  incoming.devices.contains(where: { $0.user_id == contact.id }) else {
+                clear()
+                message = "Il contatto deve configurare un dispositivo per la chat."
+                return
+            }
+            if currentCodes != codes {
+                trusted = []
+                rows = []
+            }
+            codes = currentCodes
+            devices = incoming.devices
+            page = incoming
+            let known = older ? Set(rows.map(\.id)) : []
+            let newRows = incoming.messages.filter { !known.contains($0.id) }
+            if older { rows.append(contentsOf: newRows) } else { rows = newRows }
+            openCurrentMessages()
+            if let uncertain, rows.contains(where: { $0.id == uncertain }) {
+                self.uncertain = nil
+                draft = ""
+            }
+            message = uncertain == nil ? nil : "Invio in verifica. Aggiorna per controllare se è arrivato."
+        } catch {
+            guard !Task.isCancelled, loadID == ticket else { return }
+            clear()
+            message = "Non riesco a leggere la conversazione."
+        }
+    }
+
+    private func send() async {
+        guard canSend, !sending, !loading, uncertain == nil, !text.isEmpty, text.utf16.count <= 2000,
+              let ttl = page?.ttl, [0, 3600, 10800, 86400, 172800, 604800, 2592000].contains(ttl) else { return }
+        sending = true
+        defer { sending = false }
+        let id = UUID().uuidString.lowercased()
+        do {
+            let expiry = ttl > 0 ? ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(ttl))) : nil
+            let context = ChatContext(id: id, senderID: local.device.user_id, recipientID: contact.id, expiresAt: expiry)
+            let packet = try ChatCrypto.seal(sender: local, devices: devices, context: context, body: text).sealed
+            struct SendText: Encodable {
+                let id: String
+                let user_id: String
+                let encrypted: ChatPacket
+                let ttl: Int
+            }
+            let data = try JSONEncoder().encode(SendText(id: id, user_id: contact.id, encrypted: packet, ttl: ttl))
+            try await coordinator.sendChatText(other: contact.id, encryptedMessage: data)
+            draft = ""
+            await load(older: false)
+        } catch is CancellationError {
+            return
+        } catch let error as APIError where error.mayHaveCommitted {
+            uncertain = id
+            await load(older: false)
+        } catch {
+            message = "Non riesco a inviare il messaggio. Aggiorna e riprova."
+        }
+    }
+
+    private func openCurrentMessages() {
+        var opened: [String: String] = [:]
+        if canRead {
+            let now = Date()
+            for row in rows where row.expires_at == nil || date(row.expires_at).map({ $0 > now }) == true {
+                opened[row.id] = clearText(row, now: now)
+            }
+        }
+        plaintext = opened
+    }
+
+    private func clearText(_ row: ThreadRow, now: Date) -> String {
+        let context = row.encrypted.context
+        guard context.id == row.id, context.sender_id == row.sender_id, context.recipient_id == row.recipient_id,
+              Set([row.sender_id, row.recipient_id]) == Set([local.device.user_id, contact.id]),
+              context.retention == "synced", date(context.expires_at) == date(row.expires_at),
+              let fingerprint = try? ChatCrypto.fingerprint(row.encrypted.sender),
+              trusted.contains(fingerprint),
+              let clear = try? ChatCrypto.unseal(device: local, context: context, packet: row.encrypted, now: now)
+        else { return "Messaggio non decifrabile su questo dispositivo." }
+        return clear.media == nil ? clear.body : "Allegato cifrato. Aprilo dal web."
+    }
+
+    private func date(_ value: String?) -> Date? {
+        guard let value else { return nil }
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions.insert(.withFractionalSeconds)
+        return parser.date(from: value) ?? ISO8601DateFormatter().date(from: value)
+    }
+
+    private func clear() {
+        page = nil
+        rows = []
+        plaintext = [:]
+        devices = []
+        codes = []
+        trusted = []
+    }
+}

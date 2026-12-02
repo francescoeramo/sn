@@ -26,6 +26,7 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/lib/server/supabase')>();
   const query = {
     select: () => query,
+    not: () => query,
     upsert: (value: object) => {
       fixture.queryCalls.push(['upsert', value]);
       if (fixture.queryTable === 'chat_devices') fixture.chatDevice = value as { public_key: object };
@@ -1053,4 +1054,51 @@ it('registers only the caller device and does not replace an existing public key
   const other = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).publicKey.export({ format: 'jwk' });
   expect((await post(route, 'Bearer valid', { ...input, public_key: other })).status).toBe(409);
   expect(fixture.queryCalls.filter(([op]) => op === 'upsert')).toHaveLength(1);
+});
+
+it('limits native direct threads to mutual contacts and excludes plaintext and local-only packets', async () => {
+  const other = fixture.story!.id;
+  const route = `native/chat/thread?user=${other}`;
+  expect((await get(route, '')).status).toBe(401);
+  expect((await get(route, 'Bearer valid')).status).toBe(404);
+  const local = { id: other, created_at: '2026-12-02T18:00:00Z' };
+  fixture.rows = [
+    Object.assign({ ...local }, { follower_id: 'native-user', following_id: other }),
+    Object.assign({ ...local }, { follower_id: other, following_id: 'native-user',
+      encrypted: { context: { retention: 'device' } } }),
+  ];
+  const response = await get(route, 'Bearer valid');
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect((await response.json()).messages).toEqual([]);
+  expect((await post('native/chat/thread', 'Bearer valid', { user_id: other, body: 'plaintext' })).status).toBe(400);
+  expect(mutate).not.toHaveBeenCalled();
+});
+
+it('accepts a bounded encrypted text packet with the authenticated context', async () => {
+  const sender = '00000000-0000-4000-8000-000000000075';
+  const other = '00000000-0000-4000-8000-000000000076';
+  const id = '00000000-0000-4000-8000-000000000077';
+  fixture.identity.user.id = sender;
+  const row = { id, created_at: '2026-12-02T18:00:00Z' };
+  fixture.rows = [
+    { ...row, ...{ follower_id: sender, following_id: other } },
+    { ...row, ...{ follower_id: other, following_id: sender } },
+  ];
+  const encrypted = {
+    version: 1,
+    context: { id, sender_id: sender, recipient_id: other, expires_at: null, retention: 'synced' },
+    sender: { id: sender, user_id: sender, label: 'Fixture',
+      public_key: { kty: 'EC', crv: 'P-256', x: 'a'.repeat(43), y: 'b'.repeat(43) } },
+    salt: 'a'.repeat(44),
+    iv: 'a'.repeat(16),
+    ciphertext: 'aaaa',
+    keys: { [sender]: { iv: 'aaaa', ciphertext: 'aaaa' }, [other]: { iv: 'aaaa', ciphertext: 'aaaa' } },
+  };
+  const payload = { id, user_id: other, encrypted, ttl: 0 };
+  expect((await post('native/chat/thread', 'Bearer valid', {
+    ...payload, encrypted: { ...encrypted, context: { ...encrypted.context, sender_id: other } },
+  })).status).toBe(400);
+  expect((await post('native/chat/thread', 'Bearer valid', payload)).status).toBe(200);
+  expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'message', ...payload }, false, fixture.identity);
 });

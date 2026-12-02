@@ -8,6 +8,14 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Ripresa dopo la chat diretta — 2 dicembre 2026
+
+Il testo sincronizzato tra contatti reciproci viene letto e inviato con
+E2EE M0.5. Le prove locali e i dieci controlli iPhone sono in
+[STATO-IOS.md](STATO-IOS.md). Il prossimo incremento può applicare le
+ricevute a una revisione visibile, poi collegare allegati e chat cifrata
+di gruppo. Il collaudo con due account Supabase resta da eseguire.
+
 ## Ripresa dopo la registrazione chat — 2 dicembre 2026
 
 Lo [stato iOS](STATO-IOS.md) contiene i checkpoint di Feed a icone, foto

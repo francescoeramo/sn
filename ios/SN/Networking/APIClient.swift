@@ -114,6 +114,26 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func chatThread(accessToken: String, other: String, before: PostCursor?) async throws -> Data {
+        var components = URLComponents()
+        components.path = "/api/native/chat/thread"
+        var items = [URLQueryItem(name: "user", value: other)]
+        if let before {
+            items += [URLQueryItem(name: "before", value: before.created_at),
+                      URLQueryItem(name: "post_id", value: before.post_id)]
+        }
+        components.queryItems = items
+        let path = components.string!.replacingOccurrences(of: "+", with: "%2B")
+        return try await request(path: path, method: "GET", token: accessToken, body: nil)
+    }
+
+    func sendChatText(accessToken: String, encryptedMessage: Data) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let bytes = try await request(path: "/api/native/chat/thread", method: "POST",
+                                      token: accessToken, body: encryptedMessage)
+        guard try decode(Receipt.self, from: bytes).ok else { throw APIError.invalidResponse }
+    }
+
     func registerChatDevice(accessToken: String, publicDevice: Data) async throws {
         struct Receipt: Decodable { let ok: Bool }
         let data = try await request(path: "/api/native/chat/device", method: "POST", token: accessToken, body: publicDevice)

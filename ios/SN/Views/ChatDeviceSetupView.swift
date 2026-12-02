@@ -9,6 +9,7 @@ struct ChatDeviceSetupView: View {
     let userID: String
     @State private var activating = false
     @State private var registered = false
+    @State private var device: ChatLocalDevice?
     @State private var message: String?
 
     var body: some View {
@@ -24,8 +25,36 @@ struct ChatDeviceSetupView: View {
                 }
                 if let message { Text(message).font(.footnote) }
             }
+            if let device {
+                Section("Contatti") {
+                    let contacts = coordinator.profiles.filter { coordinator.mutualContactIds.contains($0.id) }
+                    if contacts.isEmpty { Text("Le conversazioni sono disponibili tra contatti reciproci.") }
+                    ForEach(contacts) { contact in
+                        NavigationLink {
+                            DirectChatView(contact: contact, local: device)
+                        } label: {
+                            Label(contact.display_name.isEmpty ? contact.username : contact.display_name,
+                                  systemImage: "bubble.left")
+                        }
+                    }
+                }
+            }
         }
         .navigationTitle("Messaggi")
+        .task {
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
+                if ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "chat-thread" {
+                    device = try? seedThread()
+                    registered = device != nil
+                }
+                return
+            }
+            #endif
+            if let existing = try? ChatDeviceKeychain().loadExisting(userID: userID) {
+                device = existing
+            }
+        }
     }
 
     private func register() async {
@@ -38,6 +67,10 @@ struct ChatDeviceSetupView: View {
             let data = try JSONEncoder().encode(device)
             try await coordinator.registerChatDevice(publicDevice: data, userID: userID)
             registered = true
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" { return }
+            #endif
+            self.device = try ChatDeviceKeychain().loadExisting(userID: userID)
         } catch is CancellationError {
             return
         } catch let error as APIError where error.mayHaveCommitted {
@@ -46,6 +79,32 @@ struct ChatDeviceSetupView: View {
             message = "Non riesco a registrare questo iPhone."
         }
     }
+
+    #if DEBUG
+    private func seedThread() throws -> ChatLocalDevice {
+        let local = ChatLocalDevice(userID: userID)
+        let other = ChatLocalDevice(userID: M1HTTPFixture.peerId)
+        let devices = [local.device, other.device]
+        let id = UUID().uuidString.lowercased()
+        let context = ChatContext(id: id, senderID: other.device.user_id, recipientID: userID)
+        let packet = try ChatCrypto.seal(sender: other, devices: devices, context: context,
+                                        body: "Saluto cifrato di prova").sealed
+        struct FixtureRow: Encodable {
+            let id: String
+            let sender_id: String
+            let recipient_id: String
+            let encrypted: ChatPacket
+        }
+        struct FixturePage: Encodable {
+            let messages: [FixtureRow]
+            let devices: [ChatDevice]
+            let ttl = 0
+        }
+        let row = FixtureRow(id: id, sender_id: other.device.user_id, recipient_id: userID, encrypted: packet)
+        M1HTTPFixture.control.seedDirectThread(try JSONEncoder().encode(FixturePage(messages: [row], devices: devices)))
+        return local
+    }
+    #endif
 
     private func localDevice() throws -> ChatDevice {
         #if DEBUG

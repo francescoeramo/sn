@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "scope": "Synthetic direct encrypted conversation UI",
+  "checks": [
+    {
+      "name": "light-chat-thread_target_messaggi",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_target_persona",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_text_hidden_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_target_conferma",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_decrypted",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_target_messaggio",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_target_invia",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_sent_and_decrypted",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_sent_once_and_reread",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "chat-thread"
+  ]
+}

@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.chat_thread:
+                        cases = [('light', 'chat-thread')]
+                        report['scope'] = 'Synthetic direct encrypted conversation UI'
                     if args.chat_device:
                         cases = [('light', 'chat-device')]
                         report['scope'] = 'Synthetic Keychain identity and public chat device registration UI'
@@ -113,7 +116,7 @@ async def run(args):
                                     data = (await screen.capture_screenshot())['image']
                                 width, height = struct.unpack('>II', data[16:24])
                                 ocr_data = data
-                                if name in ('before-scrivi', 'after-send', 'before-testo', 'before-aggiungi', 'before-rimuovi', 'before-nome'):
+                                if name in ('before-scrivi', 'after-send', 'before-testo', 'before-aggiungi', 'before-rimuovi', 'before-nome', 'before-messaggio'):
                                     ocr_data = subprocess.run(
                                         ['magick', 'png:-', '-colorspace', 'gray', '-threshold', '94%', '-strip', 'PNG24:-'],
                                         input=data, capture_output=True, check=True, timeout=10,
@@ -206,6 +209,28 @@ async def run(args):
                             return text
 
                         await snapshot('feed')
+                        if args.chat_thread:
+                            await tap_profile_tab()
+                            await scroll_to('messaggi', 'before-messages')
+                            await tap_word('messaggi')
+                            await tap_word('persona')
+                            text, _, _, _ = await snapshot('untrusted-thread')
+                            check(prefix + '_text_hidden_before_confirmation', 'saluto cifrato' not in text)
+                            await tap_word('conferma')
+                            text, _, _, _ = await snapshot('trusted-thread')
+                            check(prefix + '_decrypted', 'saluto cifrato di prova' in text)
+                            await tap_word('messaggio')
+                            await type_fixture_text('ciao')
+                            await tap_word('invia')
+                            text, _, _, _ = await snapshot('sent-thread')
+                            check(prefix + '_sent_and_decrypted', 'ciao' in text and 'saluto cifrato' in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            paths = network['requests']
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_sent_once_and_reread', paths.count('/api/native/chat/thread') == 1
+                                  and sum(path.startswith('/api/native/chat/thread?') for path in paths) == 2)
+                            continue
                         if args.chat_device:
                             await tap_profile_tab()
                             await scroll_to('messaggi', 'before-messages')
@@ -609,6 +634,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--chat-thread', action='store_true', help='Exercise a synthetic direct encrypted thread')
     mode.add_argument('--chat-device', action='store_true', help='Exercise the protected synthetic chat identity')
     mode.add_argument('--chat-groups', action='store_true', help='Exercise synthetic group creation and invitations')
     mode.add_argument('--circles', action='store_true', help='Exercise synthetic circle invitations and posts')

@@ -16,6 +16,12 @@ public struct ChatDeviceKeychain: Sendable {
         self.service = service
     }
 
+    public func loadExisting(userID: String) throws -> ChatLocalDevice? {
+        guard let id = UUID(uuidString: userID) else { throw ChatDeviceStorageError.invalidAccount }
+        let account = id.uuidString.lowercased()
+        return try load(query(account), account: account)
+    }
+
     public func loadOrCreate(userID: String) throws -> ChatLocalDevice {
         guard let id = UUID(uuidString: userID) else { throw ChatDeviceStorageError.invalidAccount }
         let account = id.uuidString.lowercased()

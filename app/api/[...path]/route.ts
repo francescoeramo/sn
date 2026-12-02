@@ -1,3 +1,4 @@
+import { nativeChatThread, requireNativeChatContact } from '@/lib/server/native-chat-thread';
 import { registerNativeChatDevice } from '@/lib/server/native-chat-device';
 import { nativeChatGroups } from '@/lib/server/native-chat-groups';
 import { nativeCircles, nativeCirclePosts } from '@/lib/server/native-circles';
@@ -30,6 +31,7 @@ import {
   chatFileKind,
   userId,
   publicDeviceInput,
+  encryptedMessageInput,
   savedCursorInput,
   postCursorInput,
   passwordResetRequest,
@@ -182,6 +184,17 @@ export async function GET(request: NextRequest, { params }: Context) {
     if (route === 'auth/sessions') {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
+    }
+    if (route === 'native/chat/thread') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const other = userId.parse(request.nextUrl.searchParams.get('user'));
+      const before = request.nextUrl.searchParams.get('before');
+      const id = request.nextUrl.searchParams.get('post_id');
+      const cursor = before !== null || id !== null
+        ? postCursorInput.parse({ created_at: before, post_id: id })
+        : undefined;
+      return json(await nativeChatThread(subject, other, cursor));
     }
     if (route === 'native/chat/groups') {
       requireBearer(request);
@@ -581,6 +594,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       route === 'native/post/comments' ||
       route === 'native/profile' ||
       route === 'native/chat/device' ||
+      route === 'native/chat/thread' ||
       route === 'native/chat/groups' ||
       route === 'native/circles' ||
       route === 'native/avatar' ||
@@ -592,6 +606,16 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/chat/thread') {
+      const value = encryptedMessageInput.omit({ media_path: true }).strict().parse(await body(request));
+      const { context } = value.encrypted;
+      if (context.id !== value.id || context.sender_id !== nativeIdentity!.user.id ||
+          context.recipient_id !== value.user_id || context.retention !== 'synced') {
+        throw new ApiError('Contesto cifrato non valido.', 400);
+      }
+      await requireNativeChatContact(nativeIdentity!, value.user_id);
+      return json(await mutate({ type: 'message', ...value }, false, nativeIdentity));
+    }
     if (route === 'native/chat/device') {
       await registerNativeChatDevice(nativeIdentity!, await body(request));
       return json({ ok: true });
