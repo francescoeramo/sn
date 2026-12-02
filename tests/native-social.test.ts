@@ -5,6 +5,7 @@ const fixture = vi.hoisted(() => ({
   mfa: false,
   personAvailable: true,
   albumAvailable: true,
+  circleActive: true,
   avatar: null as { jpeg: string } | null,
   albumOwner: 'native-user',
   queryTable: '',
@@ -49,6 +50,7 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
               }
             : null
           : fixture.queryTable === 'profile_avatars' ? fixture.avatar
+            : fixture.queryTable === 'circle_members' ? fixture.circleActive ? { circle_id: fixture.story!.id } : null
             : fixture.queryTable === 'collaborative_posts'
             ? fixture.albumAvailable ? { album_closed_at: null, owner_id: fixture.albumOwner } : null
             : fixture.queryTable === 'posts'
@@ -161,6 +163,7 @@ beforeEach(() => {
   fixture.mfa = false;
   fixture.personAvailable = true;
   fixture.albumAvailable = true;
+  fixture.circleActive = true;
   fixture.avatar = null;
   fixture.albumOwner = 'native-user';
   fixture.story = { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' };
@@ -993,4 +996,21 @@ it('writes only the caller avatar and returns a private JPEG or an empty respons
   expect(response.headers.get('cache-control')).toContain('no-store');
   expect(response.headers.get('content-type')).toBe('image/jpeg');
   expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+});
+
+it('limits native circles to the caller membership and requires an active membership for posts', async () => {
+  const id = fixture.story!.id;
+  expect((await get('native/circles', '')).status).toBe(401);
+  expect((await get('native/circles', 'Bearer valid')).status).toBe(200);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'user_id', 'native-user']);
+  fixture.circleActive = false;
+  expect((await get(`native/circles/posts?id=${id}`, 'Bearer valid')).status).toBe(404);
+  fixture.circleActive = true;
+  expect((await get(`native/circles/posts?id=${id}`, 'Bearer valid')).status).toBe(200);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'status', 'active']);
+  const payload = { circle_id: id, accept: true };
+  expect((await post('native/circles', undefined, payload)).status).toBe(401);
+  expect((await post('native/circles', 'Bearer valid', { ...payload, role: 'admin' })).status).toBe(400);
+  expect((await post('native/circles', 'Bearer valid', payload)).status).toBe(200);
+  expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'respond-circle', ...payload }, false, fixture.identity);
 });

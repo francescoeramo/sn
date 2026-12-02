@@ -24,6 +24,20 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testCircleInvitationUnlocksTheCirclePosts() async throws {
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let invited = try await coordinator.circles(after: nil)
+        let membership = try XCTUnwrap(invited.items.first)
+        XCTAssertEqual(membership.status, "invited")
+        try await coordinator.respondToCircle(id: membership.id, accept: true)
+        let accepted = try await coordinator.circles(after: nil)
+        XCTAssertEqual(accepted.items.first?.status, "active")
+        let page = try await coordinator.circlePosts(id: membership.id, before: nil)
+        XCTAssertEqual(page.posts.first?.body, "Post riservato ai membri")
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testAvatarRefreshesThePrivateCacheAfterReplacementAndRemoval() async throws {
         let coordinator = M1HTTPFixture.coordinator()
         let id = M1HTTPFixture.userId

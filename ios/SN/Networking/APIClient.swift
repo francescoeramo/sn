@@ -114,6 +114,35 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func circles(accessToken: String, after: String?) async throws -> NativeCirclesPage {
+        let path = "/api/native/circles"
+        let url = after.map { query(path, name: "before", value: $0) } ?? path
+        let data = try await request(path: url, method: "GET", token: accessToken, body: nil)
+        return try decode(NativeCirclesPage.self, from: data)
+    }
+
+    func circlePosts(accessToken: String, id: String, before: PostCursor?) async throws -> ProfilePostsPage {
+        var components = URLComponents()
+        components.path = "/api/native/circles/posts"
+        var items = [URLQueryItem(name: "id", value: id)]
+        if let before {
+            items += [URLQueryItem(name: "before", value: before.created_at),
+                      URLQueryItem(name: "post_id", value: before.post_id)]
+        }
+        components.queryItems = items
+        let path = components.string!.replacingOccurrences(of: "+", with: "%2B")
+        let data = try await request(path: path, method: "GET", token: accessToken, body: nil)
+        return try decode(ProfilePostsPage.self, from: data)
+    }
+
+    func respondToCircle(accessToken: String, id: String, accept: Bool) async throws {
+        struct Input: Encodable { let circle_id: String; let accept: Bool }
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/circles", method: "POST", token: accessToken,
+                                     body: encoder.encode(Input(circle_id: id, accept: accept)))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func albumInvitations(accessToken: String, before: String?) async throws -> AlbumPeoplePage<AlbumInvitation> {
         let path = "/api/native/album-invitations"
         let url = before.map { query(path, name: "before", value: $0) } ?? path

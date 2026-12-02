@@ -1,3 +1,4 @@
+import { nativeCircles, nativeCirclePosts } from '@/lib/server/native-circles';
 import { nativeAvatar, setNativeAvatar, removeNativeAvatar } from '@/lib/server/native-avatar';
 import { nativeAlbumCollaborators, nativeAlbumInvitations, requireAlbumOwner } from '@/lib/server/native-collaboration';
 import { nativeAlbum } from '@/lib/server/native-albums';
@@ -40,6 +41,7 @@ import {
   bookmarkInput,
   albumItemInput,
   albumItemIdInput,
+  circleResponseInput,
   collaboratorInput,
   collaborationResponseInput,
   reactionInput,
@@ -178,6 +180,21 @@ export async function GET(request: NextRequest, { params }: Context) {
     if (route === 'auth/sessions') {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
+    }
+    if (route === 'native/circles' || route === 'native/circles/posts') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const before = request.nextUrl.searchParams.get('before');
+      if (route === 'native/circles') {
+        return json(await nativeCircles(subject, before === null ? undefined : userId.parse(before)));
+      }
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      const postId = request.nextUrl.searchParams.get('post_id');
+      const cursor =
+        before !== null || postId !== null
+          ? postCursorInput.parse({ created_at: before, post_id: postId })
+          : undefined;
+      return json(await nativeCirclePosts(subject, id, cursor));
     }
     if (route === 'native/avatar') {
       requireBearer(request);
@@ -554,6 +571,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       route === 'native/post/reaction' ||
       route === 'native/post/comments' ||
       route === 'native/profile' ||
+      route === 'native/circles' ||
       route === 'native/avatar' ||
       route === 'native/avatar/remove' ||
       route === 'native/post' ||
@@ -563,6 +581,10 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/circles') {
+      const value = circleResponseInput.strict().parse(await body(request));
+      return json(await mutate({ type: 'respond-circle', ...value }, false, nativeIdentity));
+    }
     if (route === 'native/avatar') {
       await setNativeAvatar(nativeIdentity!, request);
       return json({ ok: true });

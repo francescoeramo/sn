@@ -138,6 +138,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         private var avatarData: Data?
         func saveAvatar(_ data: Data?) { lock.withLock { avatarData = data } }
         var avatar: Data? { lock.withLock { avatarData } }
+        private var circleMembership: String? = "invited"
+        func respondToCircle(_ accept: Bool) { lock.withLock { circleMembership = accept ? "active" : nil } }
+        var circleStatus: String? { lock.withLock { circleMembership } }
         private var paths: [String] = []
         private var publications: [[String: Any]] = []
         private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
@@ -149,7 +152,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; avatarData = nil; invitationPending = true; collaboratorPresent = true; collaboratorCanAdd = true; showAlbum = false; albumClosed = true; addedPhoto = nil; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; avatarData = nil; circleMembership = "invited"; invitationPending = true; collaboratorPresent = true; collaboratorCanAdd = true; showAlbum = false; albumClosed = true; addedPhoto = nil; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -318,6 +321,28 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/circles" {
+                if request.httpMethod == "POST" {
+                    struct Response: Decodable { let circle_id: String; let accept: Bool }
+                    let response = try JSONDecoder().decode(Response.self, from: Self.requestBody(request))
+                    Self.control.respondToCircle(response.accept)
+                    payload = ["ok": true]
+                } else {
+                    let id = "00000000-0000-4000-8000-000000000075"
+                    let circle = ["id": id, "name": "Camminate", "description": "Cerchia sintetica"]
+                    let status = Self.control.circleStatus
+                    let items: [[String: Any]] = status.map { [
+                        "circle_id": id, "status": $0, "role": "member", "circle": circle,
+                    ] }.map { [$0] } ?? []
+                    payload = ["items": items, "nextCursor": NSNull()]
+                }
+            } else if url.path == "/api/native/circles/posts" {
+                guard Self.control.circleStatus == "active", let first = rows.first else {
+                    throw URLError(.badServerResponse)
+                }
+                var item = first
+                item["body"] = "Post riservato ai membri"
+                payload = ["posts": [item], "nextCursor": NSNull()]
             } else if url.path == "/api/native/avatar" {
                 Self.control.saveAvatar(try Self.requestBody(request))
                 payload = ["ok": true]

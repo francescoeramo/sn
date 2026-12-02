@@ -198,6 +198,26 @@ struct PostPollInput: Encodable, Sendable {
     }
 }
 
+struct NativeCircle: Decodable, Identifiable, Sendable {
+    let id: String
+    let name: String
+    let description: String
+    let archived_at: String?
+}
+
+struct NativeCircleMembership: Decodable, Identifiable, Sendable {
+    let circle_id: String
+    let role: String
+    let status: String
+    let circle: NativeCircle?
+    var id: String { circle_id }
+}
+
+struct NativeCirclesPage: Decodable, Sendable {
+    let items: [NativeCircleMembership]
+    let nextCursor: String?
+}
+
 struct PostCollaboration: Decodable, Sendable {
     let post_id: String
 }

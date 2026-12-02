@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "scope": "Synthetic circle membership and private timeline UI",
+  "checks": [
+    {
+      "name": "light-circles_target_cerchie",
+      "passed": true
+    },
+    {
+      "name": "light-circles_invited",
+      "passed": true
+    },
+    {
+      "name": "light-circles_target_accetta",
+      "passed": true
+    },
+    {
+      "name": "light-circles_target_camminate",
+      "passed": true
+    },
+    {
+      "name": "light-circles_private_post",
+      "passed": true
+    },
+    {
+      "name": "light-circles_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-circles_acceptance_and_posts",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "circles"
+  ]
+}

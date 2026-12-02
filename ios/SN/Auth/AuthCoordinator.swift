@@ -703,6 +703,28 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func circles(after: String?) async throws -> NativeCirclesPage {
+        let generation = feedGeneration
+        let page = try await read { [api] token in try await api.circles(accessToken: token, after: after) }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        return page
+    }
+
+    func circlePosts(id: String, before: PostCursor?) async throws -> ProfilePostsPage {
+        let generation = feedGeneration
+        let page = try await read { [api] token in try await api.circlePosts(accessToken: token, id: id, before: before) }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        return ProfilePostsPage(posts: page.posts.filter {
+            $0.kind == "post" && !relationshipDeniedIds.contains($0.author_id)
+        }, nextCursor: page.nextCursor)
+    }
+
+    func respondToCircle(id: String, accept: Bool) async throws {
+        try await write { [api] token in try await api.respondToCircle(accessToken: token, id: id, accept: accept) }
+    }
+
     func albumInvitations(before: String?) async throws -> AlbumPeoplePage<AlbumInvitation> {
         let generation = feedGeneration
         let page = try await read { [api] token in try await api.albumInvitations(accessToken: token, before: before) }

@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.circles:
+                        cases = [('light', 'circles')]
+                        report['scope'] = 'Synthetic circle membership and private timeline UI'
                     if args.feed_ui:
                         cases = [('dark', 'feed-avatar'), ('light', 'feed-carousel')]
                         report['scope'] = 'Synthetic icon toolbar, avatar and carousel UI'
@@ -197,6 +200,22 @@ async def run(args):
                             return text
 
                         await snapshot('feed')
+                        if args.circles:
+                            await tap_profile_tab()
+                            await tap_word('cerchie')
+                            text, _, _, _ = await snapshot('circle-invitation')
+                            check(prefix + '_invited', 'invito ricevuto' in text and 'camminate' in text)
+                            await tap_word('accetta')
+                            await tap_word('camminate')
+                            text, _, _, _ = await snapshot('circle-posts')
+                            check(prefix + '_private_post', 'post riservato ai membri' in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            paths = network['requests']
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_acceptance_and_posts', paths.count('/api/native/circles') == 3
+                                  and sum(path.startswith('/api/native/circles/posts?id=') for path in paths) == 1)
+                            continue
                         if args.feed_ui:
                             text, _, width, height = await snapshot('icon-feed')
                             check(prefix + '_no_text_actions', all(word not in text for word in
@@ -550,6 +569,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--circles', action='store_true', help='Exercise synthetic circle invitations and posts')
     mode.add_argument('--feed-ui', action='store_true', help='Exercise the icon toolbar, avatar and carousel')
     mode.add_argument('--collaboration', action='store_true', help='Exercise synthetic album invitations and permissions')
     mode.add_argument('--album', action='store_true', help='Exercise synthetic collaborative albums')

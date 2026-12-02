@@ -8,6 +8,18 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Cerchie native — primo incremento
+
+Da Profilo → Cerchie si possono vedere le cerchie e gli inviti ricevuti,
+rispondere agli inviti e leggere i post delle cerchie di cui si è membri.
+La lettura a pagine controlla l’appartenenza a ogni richiesta e usa RLS.
+La risposta riusa la RPC esistente. Nessuna migrazione.
+
+263 test server e 121 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Installazione USB Verifying 100%. Sette controlli iPhone superati per invito,
+accettazione e apertura del post riservato. Tema e avvio normale ripristinati.
+[Rapporto UI](evidence/ios-circles-2026-12-02.json).
+
 ## Feed a icone, carosello e foto profilo — 2 dicembre 2026
 
 Le azioni del post e la barra inferiore mostrano icone con etichette
