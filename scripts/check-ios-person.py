@@ -50,7 +50,7 @@ async def run(args):
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
                     if args.chat_thread:
-                        cases = [('light', 'chat-thread'), ('light', 'chat-image')]
+                        cases = [('light', 'chat-thread'), ('light', 'chat-image'), ('light', 'chat-compose')]
                         report['scope'] = 'Synthetic direct encrypted conversation UI'
                     if args.chat_device:
                         cases = [('light', 'chat-device')]
@@ -242,6 +242,20 @@ async def run(args):
                                     network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
                                 check(prefix + '_one_ciphertext_read', sum(
                                       path.startswith('/api/media?') for path in network['requests']) == 1)
+                                continue
+                            if mode == 'chat-compose':
+                                await scroll_to('campione', 'before-photo-compose')
+                                await tap_word('campione')
+                                await tap_word('invia')
+                                await scroll_to('riprova', 'before-send-retry')
+                                await tap_word('riprova')
+                                text, _, _, _ = await snapshot('retried-photo')
+                                check(prefix + '_photo_delivered', 'consegnato' in text)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                paths = network['requests']
+                                check(prefix + '_reused_uploaded_attachment', paths.count('/api/native/upload') == 1)
+                                check(prefix + '_retried_once', paths.count('/api/native/chat/thread') == 2)
                                 continue
                             await tap_word('messaggio')
                             await type_fixture_text('ciao')

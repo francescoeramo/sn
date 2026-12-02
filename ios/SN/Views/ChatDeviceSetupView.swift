@@ -46,7 +46,7 @@ struct ChatDeviceSetupView: View {
             #if DEBUG
             if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
                 let screen = ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]
-                if screen == "chat-thread" || screen == "chat-image" {
+                if ["chat-thread", "chat-image", "chat-compose"].contains(screen) {
                     device = try? seedThread(withImage: screen == "chat-image")
                     registered = device != nil
                 }
@@ -101,6 +101,7 @@ struct ChatDeviceSetupView: View {
             let id: String
             let sender_id: String
             let recipient_id: String
+            let created_at: String
             let encrypted: ChatPacket
             let media_path: String?
         }
@@ -109,7 +110,7 @@ struct ChatDeviceSetupView: View {
             let devices: [ChatDevice]
             let ttl = 0
         }
-        let row = FixtureRow(id: id, sender_id: other.device.user_id, recipient_id: userID, encrypted: sealed.sealed,
+        let row = FixtureRow(id: id, sender_id: other.device.user_id, recipient_id: userID, created_at: M1HTTPFixture.timestamp, encrypted: sealed.sealed,
                              media_path: attachment == nil ? nil : "encrypted-fixture")
         M1HTTPFixture.control.seedDirectThread(try JSONEncoder().encode(FixturePage(messages: [row], devices: devices)))
         return local

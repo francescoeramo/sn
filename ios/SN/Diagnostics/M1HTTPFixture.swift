@@ -164,6 +164,17 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var directThread: Data?
         private var directImage: Data?
+        private var pendingFixtureBody: Data?
+        func retryFixtureSend(_ body: Data) throws {
+            try lock.withLock {
+                if let original = pendingFixtureBody {
+                    guard original == body else { throw URLError(.badServerResponse) }
+                } else {
+                    pendingFixtureBody = body
+                    throw URLError(.networkConnectionLost)
+                }
+            }
+        }
         func seedDirectImage(_ data: Data?) { lock.withLock { directImage = data } }
         var chatImage: Data? { lock.withLock { directImage } }
         func seedDirectThread(_ data: Data) { lock.withLock { directThread = data } }
@@ -183,6 +194,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
             lock.withLock {
                 directThread = nil
                 directImage = nil
+                pendingFixtureBody = nil
                 groupInvited = true
                 groupJoined = false
                 groupCreated = nil
@@ -415,17 +427,30 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 else { throw URLError(.badServerResponse) }
                 payload = ["ok": true]
             } else if url.path == "/api/native/chat/thread" {
+                let body = try Self.requestBody(request)
                 guard request.httpMethod == "POST", let stored = Self.control.chatThread,
                       var thread = try JSONSerialization.jsonObject(with: stored) as? [String: Any],
                       var messages = thread["messages"] as? [[String: Any]],
-                      let input = try JSONSerialization.jsonObject(with: Self.requestBody(request)) as? [String: Any],
-                      Set(input.keys) == Set(["id", "user_id", "encrypted", "ttl"]),
-                      let id = input["id"] as? String, let packet = input["encrypted"],
+                      let input = try JSONSerialization.jsonObject(with: body) as? [String: Any],
+                      Set(input.keys).subtracting(["media_path"]) == Set(["id", "user_id", "encrypted", "ttl"]),
+                      let id = input["id"] as? String, let packet = input["encrypted"] as? [String: Any],
+                      let context = packet["context"] as? [String: Any],
                       input["user_id"] as? String == Self.peerId else { throw URLError(.badServerResponse) }
-                messages.insert(["id": id, "sender_id": Self.userId, "recipient_id": Self.peerId,
-                                 "expires_at": NSNull(), "encrypted": packet, "delivered_at": Self.timestamp], at: 0)
-                thread["messages"] = messages
-                Self.control.seedDirectThread(try JSONSerialization.data(withJSONObject: thread))
+                if ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "chat-compose" {
+                    guard input["media_path"] as? String == "encrypted-fixture", Self.control.chatImage != nil else {
+                        throw URLError(.badServerResponse)
+                    }
+                    try Self.control.retryFixtureSend(body)
+                }
+                if !messages.contains(where: { $0["id"] as? String == id }) {
+                    var row: [String: Any] = ["id": id, "sender_id": Self.userId, "recipient_id": Self.peerId,
+                                              "expires_at": context["expires_at"] ?? NSNull(), "encrypted": packet,
+                                              "created_at": Self.timestamp, "delivered_at": Self.timestamp]
+                    row["media_path"] = input["media_path"]
+                    messages.insert(row, at: 0)
+                    thread["messages"] = messages
+                    Self.control.seedDirectThread(try JSONSerialization.data(withJSONObject: thread))
+                }
                 payload = ["ok": true]
             } else if url.path == "/api/native/chat/device" {
                 let bytes = try Self.requestBody(request)
@@ -634,7 +659,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     "me": ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1"],
                     "profiles": [["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"]],
                     "posts": page, "nextCursor": Self.timestamp, "nextPostId": page.last!["id"]!]
-                if ["advanced-collaboration", "chat-thread", "chat-image"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
+                if ["advanced-collaboration", "chat-thread", "chat-image", "chat-compose"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
                     payload["profiles"] = [
                         ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"],
                         ["id": Self.peerId, "username": "persona", "display_name": "Persona di collaudo", "bio": "Contatto sintetico"]]
@@ -679,7 +704,21 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     payload = ["stories": items, "nextCursor": NSNull()]
                 }
             } else if url.path == "/api/native/upload" {
-                payload = ["path": "fixture-photo-\(Self.control.requests.count)", "mime": "image/jpeg"]
+                if ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "chat-compose" {
+                    let body = try Self.requestBody(request)
+                    guard let header = request.value(forHTTPHeaderField: "Content-Type"),
+                          let boundary = header.components(separatedBy: "boundary=").last,
+                          body.range(of: Data("encrypted-chat".utf8)) != nil,
+                          let start = body.range(of: Data("Content-Type: application/octet-stream\r\n\r\n".utf8)),
+                          let end = body.range(of: Data("\r\n--\(boundary)--\r\n".utf8)),
+                          start.upperBound < end.lowerBound else { throw URLError(.badServerResponse) }
+                    let ciphertext = body.subdata(in: start.upperBound..<end.lowerBound)
+                    guard !ciphertext.starts(with: [0xff, 0xd8]) else { throw URLError(.badServerResponse) }
+                    Self.control.seedDirectImage(ciphertext)
+                    payload = ["path": "encrypted-fixture", "mime": "application/octet-stream"]
+                } else {
+                    payload = ["path": "fixture-photo-\(Self.control.requests.count)", "mime": "image/jpeg"]
+                }
             } else if url.path == "/api/native/story" || url.path == "/api/native/story/view" || url.path == "/api/native/post" || url.path == "/api/native/auth/logout" {
                 if url.path == "/api/native/post", ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "advanced-lost" {
                     throw URLError(.networkConnectionLost)

@@ -32,7 +32,16 @@ struct DirectChatView: View {
     @State private var loading = true
     @State private var sending = false
     @State private var message: String?
-    @State private var uncertain: String?
+    @State private var uncertain: PendingSend?
+    @State private var confirmAbandon = false
+
+    private struct PendingSend {
+        let id: String
+        let data: Data
+        let codes: Set<String>
+        let ttl: Int
+        let retryUntil: Date
+    }
     @State private var request = 0
     @State private var loadID = UUID()
 
@@ -164,6 +173,18 @@ struct DirectChatView: View {
                         Label("Allega foto", systemImage: "photo.badge.plus")
                     }
                     .disabled(preparingPhoto || changing || sending || loading || uncertain != nil)
+                    #if DEBUG
+                    if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1",
+                       ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "chat-compose" {
+                        Button("Carica campione") {
+                            photo = UIGraphicsImageRenderer(size: CGSize(width: 80, height: 80)).image { painter in
+                                UIColor.systemGreen.setFill()
+                                painter.fill(CGRect(x: 0, y: 0, width: 80, height: 80))
+                            }.jpegData(compressionQuality: 0.8)
+                        }
+                        .disabled(sending || uncertain != nil)
+                    }
+                    #endif
                     if preparingPhoto { ProgressView("Preparazione foto…") }
                     if photo != nil {
                         Button("Rimuovi foto", systemImage: "xmark.circle") { clearPhoto() }
@@ -175,6 +196,16 @@ struct DirectChatView: View {
                     if text.utf16.count > 2000 { Text("Usa al massimo 2000 caratteri.") }
                     Button("Invia") { Task { await send() } }
                         .disabled(changing || sending || loading || uncertain != nil || preparingPhoto || (text.isEmpty && photo == nil) || text.utf16.count > 2000)
+                }
+                if canRead, let pending = uncertain {
+                    TimelineView(.periodic(from: .now, by: 1)) { tick in
+                        Button("Riprova lo stesso invio", systemImage: "arrow.clockwise") {
+                            Task { await retry(pending) }
+                        }
+                        .disabled(sending || loading || changing || !canRetry(pending, now: tick.date))
+                    }
+                    Button("Chiudi verifica") { confirmAbandon = true }
+                        .disabled(sending || loading)
                 }
                 if loading || sending { ProgressView(sending ? "Invio…" : "Caricamento…") }
                 if let message { Text(message).font(.footnote) }
@@ -196,6 +227,17 @@ struct DirectChatView: View {
                 Button("Elimina per tutti", role: .destructive) { Task { await delete(row, everyone: true) } }
             }
         }
+        .alert("Chiudere la verifica?", isPresented: $confirmAbandon) {
+            Button("Chiudi verifica", role: .destructive) {
+                uncertain = nil
+                draft = ""
+                clearPhoto()
+                message = nil
+            }
+            Button("Annulla", role: .cancel) {}
+        } message: {
+            Text("Il messaggio potrebbe essere già arrivato. Aggiorna la conversazione prima di inviarlo di nuovo.")
+        }
         .task(id: selection) { await preparePhoto(selection) }
         .task(id: request) { await load(older: false) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { viewport = $0 }
@@ -203,11 +245,14 @@ struct DirectChatView: View {
         .onDisappear {
             loadID = UUID()
             clear()
+            uncertain = nil
             draft = ""
         }
         .onChange(of: coordinator.feedGeneration) { _, _ in
             loadID = UUID()
             clear()
+            uncertain = nil
+            draft = ""
             request += 1
         }
         .onChange(of: scenePhase) { _, phase in
@@ -251,7 +296,7 @@ struct DirectChatView: View {
             let newRows = incoming.messages.filter { !known.contains($0.id) }
             if older { rows.append(contentsOf: newRows) } else { rows = newRows }
             openCurrentMessages()
-            if let uncertain, rows.contains(where: { $0.id == uncertain }) {
+            if let uncertain, rows.contains(where: { $0.id == uncertain.id }) {
                 self.uncertain = nil
                 draft = ""
                 clearPhoto()
@@ -300,9 +345,10 @@ struct DirectChatView: View {
         defer { sending = false }
         let id = UUID().uuidString.lowercased()
         let ticket = loadID
-        var submitted = false
+        let sentAt = Date()
+        let fingerprints = trusted
         do {
-            let expiry = ttl > 0 ? ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(ttl))) : nil
+            let expiry = ttl > 0 ? ISO8601DateFormatter().string(from: sentAt.addingTimeInterval(Double(ttl))) : nil
             let context = ChatContext(id: id, senderID: local.device.user_id, recipientID: contact.id, expiresAt: expiry)
             let sealed = try ChatCrypto.seal(sender: local, devices: devices, context: context,
                                              body: text, attachment: photo, mime: "image/jpeg")
@@ -321,18 +367,48 @@ struct DirectChatView: View {
                 let media_path: String?
             }
             let data = try JSONEncoder().encode(SendText(id: id, user_id: contact.id, encrypted: sealed.sealed, ttl: ttl, media_path: path))
-            submitted = true
-            try await coordinator.sendChatText(other: contact.id, encryptedMessage: data)
+            let pending = PendingSend(id: id, data: data, codes: fingerprints, ttl: ttl,
+                                      retryUntil: sentAt.addingTimeInterval(ttl == 0 ? 45 * 60 : 25))
+            await submit(pending, retrying: false)
+        } catch is CancellationError {
+            return
+        } catch {
+            message = "Non riesco a preparare l’invio. Aggiorna e riprova."
+        }
+    }
+
+    private func canRetry(_ pending: PendingSend, now: Date) -> Bool {
+        canShow && canSend && trusted == pending.codes && page?.ttl == pending.ttl && now < pending.retryUntil
+    }
+
+    private func retry(_ pending: PendingSend) async {
+        guard uncertain?.id == pending.id, canRetry(pending, now: Date()),
+              !sending, !loading, !changing else { return }
+        sending = true
+        defer { sending = false }
+        await submit(pending, retrying: true)
+    }
+
+    private func submit(_ pending: PendingSend, retrying: Bool) async {
+        let generation = coordinator.feedGeneration
+        do {
+            try await coordinator.sendChatText(other: contact.id, encryptedMessage: pending.data)
+            guard coordinator.feedGeneration == generation else { return }
+            uncertain = nil
             draft = ""
             clearPhoto()
             await load(older: false)
         } catch is CancellationError {
             return
-        } catch let error as APIError where submitted && error.mayHaveCommitted {
-            uncertain = id
-            await load(older: false)
         } catch {
-            message = "Non riesco a inviare il messaggio. Aggiorna e riprova."
+            guard coordinator.feedGeneration == generation else { return }
+            if retrying || (error as? APIError)?.mayHaveCommitted == true {
+                uncertain = pending
+                clearPhoto()
+                await load(older: false)
+            } else {
+                message = "Non riesco a inviare il messaggio. Aggiorna e riprova."
+            }
         }
     }
 

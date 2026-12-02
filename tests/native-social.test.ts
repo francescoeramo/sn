@@ -1101,6 +1101,35 @@ it('accepts a bounded encrypted text packet with the authenticated context', asy
   })).status).toBe(400);
   expect((await post('native/chat/thread', 'Bearer valid', payload)).status).toBe(200);
   expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'message', ...payload }, false, fixture.identity);
+  expect((await post('native/chat/thread', 'Bearer valid', { ...payload, media_path: `${other}/${id}` })).status).toBe(400);
+  const photo = { ...payload, media_path: `${sender}/${id}` };
+  expect((await post('native/chat/thread', 'Bearer valid', photo)).status).toBe(200);
+  expect(mutate).toHaveBeenLastCalledWith({ type: 'message', ...photo }, false, fixture.identity);
+
+});
+
+it('limits native timer changes and message deletions to the intended direct thread', async () => {
+  const other = fixture.story!.id;
+  const id = '00000000-0000-4000-8000-000000000022';
+  const settings = { user_id: other, temporary: true, duration: 3600 };
+  const deletion = { user_id: other, message_id: id, everyone: false };
+  expect((await post('native/chat/settings', undefined, settings)).status).toBe(401);
+  expect((await post('native/chat/delete', undefined, deletion)).status).toBe(401);
+  expect((await post('native/chat/settings', 'Bearer valid', settings)).status).toBe(404);
+  const row = { id, created_at: '2026-12-02T18:00:00Z' };
+  fixture.rows = [
+    { ...row, ...{ follower_id: 'native-user', following_id: other } },
+    { ...row, ...{ follower_id: other, following_id: 'native-user' } },
+  ];
+  expect((await post('native/chat/settings', 'Bearer valid', { ...settings, duration: 42 })).status).toBe(400);
+  expect((await post('native/chat/settings', 'Bearer valid', settings)).status).toBe(200);
+  expect(mutate).toHaveBeenLastCalledWith({ type: 'chat-settings', ...settings }, false, fixture.identity);
+  fixture.asset = null;
+  expect((await post('native/chat/delete', 'Bearer valid', deletion)).status).toBe(404);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'retention', 'synced']);
+  fixture.asset = { path: id, mime: "application/octet-stream" };
+  expect((await post('native/chat/delete', 'Bearer valid', deletion)).status).toBe(200);
+  expect(mutate).toHaveBeenLastCalledWith({ type: 'delete-message', ...deletion }, false, fixture.identity);
 });
 
 it('acknowledges only current visible-thread revisions for the recipient', async () => {
