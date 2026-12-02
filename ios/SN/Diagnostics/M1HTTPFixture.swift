@@ -88,6 +88,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         private var showVideo = false
         private var pagedStories = false
         private var offscreenVideo = false
+        private var reactions: [String: String] = [:]
+        func reaction(_ id: String) -> String? { lock.withLock { reactions[id] } }
+        func setReaction(_ value: String?, id: String) { lock.withLock { reactions[id] = value } }
         private var bookmarked: Set<String> = []
         func setBookmark(_ id: String, saved: Bool) {
             lock.withLock {
@@ -107,7 +110,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -245,6 +248,18 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/post/reaction" {
+                if request.httpMethod == "POST" {
+                    let bytes = try Self.requestBody(request)
+                    guard let input = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+                          Set(input.keys) == Set(["post_id", "emoji"]),
+                          let postId = input["post_id"] as? String else { throw URLError(.badServerResponse) }
+                    Self.control.setReaction(input["emoji"] as? String, id: postId)
+                    payload = ["ok": true]
+                } else {
+                    guard let postId = params["id"] else { throw URLError(.badServerResponse) }
+                    payload = ["emoji": Self.control.reaction(postId).map { $0 as Any } ?? NSNull()]
+                }
             } else if url.path == "/api/native/saved" {
                 if request.httpMethod == "POST" {
                     struct Bookmark: Decodable { let post_id: String; let saved: Bool }

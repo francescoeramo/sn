@@ -8,6 +8,21 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.2 — reazioni private ai post
+
+La scheda di un post ordinario offre le otto reazioni già presenti sul web.
+Il client legge soltanto la reazione del chiamante. Scelta, sostituzione e
+rimozione usano un comando esplicito, con bearer, MFA e RLS. L’esito ambiguo
+richiede rilettura. L’avviso contenuto nasconde il controllo fino alla rivelazione.
+
+250 test server, 113 XCTest Linux e build web/Darwin riusciti. Installazione
+USB Verifying 100%. Nove controlli UI sintetici superati per selezione e
+rimozione, con tema e avvio normale ripristinati.
+[Rapporto UI](evidence/ios-reactions-2026-12-02.json).
+
+Prossimo incremento: voto e risultati dei sondaggi nativi.
+Il collaudo Supabase multi-account resta aperto.
+
 ## M3.2 — salvati nativi
 
 Dalla scheda del post si può salvare nella raccolta privata. Profilo → Salvati

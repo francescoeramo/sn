@@ -101,6 +101,29 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func postReaction(accessToken: String, postId: String) async throws -> PostReaction? {
+        let path = query("/api/native/post/reaction", name: "id", value: postId)
+        let data = try await request(path: path, method: "GET", token: accessToken, body: nil)
+        return try decode(PostReactionState.self, from: data).emoji
+    }
+
+    func setPostReaction(accessToken: String, postId: String, reaction: PostReaction?) async throws {
+        struct Input: Encodable {
+            let post_id: String
+            let emoji: PostReaction?
+            enum CodingKeys: String, CodingKey { case post_id, emoji }
+            func encode(to encoder: Encoder) throws {
+                var values = encoder.container(keyedBy: CodingKeys.self)
+                try values.encode(post_id, forKey: .post_id)
+                try values.encode(emoji, forKey: .emoji)
+            }
+        }
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/post/reaction", method: "POST", token: accessToken,
+                                     body: encoder.encode(Input(post_id: postId, emoji: reaction)))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func savedPosts(accessToken: String, before: PostCursor?) async throws -> ProfilePostsPage {
         var path = "/api/native/saved"
         if let before {

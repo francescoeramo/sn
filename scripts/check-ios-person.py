@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.reactions:
+                        cases = [('light', 'reactions')]
+                        report['scope'] = 'Synthetic private post reaction UI'
                     if args.saved:
                         cases = [('light', 'saved')]
                         report['scope'] = 'Synthetic saved-post UI'
@@ -121,6 +124,21 @@ async def run(args):
                             await asyncio.sleep(.5)
 
                         await snapshot('feed')
+                        if args.reactions:
+                            await tap_word('privata')
+                            await tap_word('scegli')
+                            await tap_word('cuore')
+                            content, _, _, _ = await snapshot('selected-reaction')
+                            check(prefix + '_selected', 'cuore' in content and 'scegli reazione' not in content)
+                            await tap_word('cuore')
+                            await tap_word('rimuovi')
+                            content, _, _, _ = await snapshot('removed-reaction')
+                            check(prefix + '_removed', 'scegli reazione' in content)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_two_writes', network['requests'].count('/api/native/post/reaction') == 2)
+                            continue
                         if args.saved:
                             await tap_word('salva')
                             async with await HouseArrestService.create(lockdown, bundle) as files:
@@ -314,6 +332,7 @@ async def run(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
+    parser.add_argument('--reactions', action='store_true', help='Exercise synthetic private post reactions')
     parser.add_argument('--saved', action='store_true', help='Exercise synthetic saved posts')
     parser.add_argument('--comments', action='store_true', help='Exercise synthetic post comments')
     parser.add_argument('--write-comment', action='store_true', help='Also send one comment to the local fixture')

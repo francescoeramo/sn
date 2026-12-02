@@ -24,6 +24,22 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testPrivateReactionLoadsReplacesAndRemovesWithExplicitNull() async throws {
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let post = try XCTUnwrap(coordinator.homePosts.first)
+        let empty = try await coordinator.postReaction(post: post)
+        XCTAssertNil(empty)
+        try await coordinator.setPostReaction(post: post, reaction: .heart)
+        try await coordinator.setPostReaction(post: post, reaction: .agree)
+        let selected = try await coordinator.postReaction(post: post)
+        XCTAssertEqual(selected, .agree)
+        try await coordinator.setPostReaction(post: post, reaction: nil)
+        let removed = try await coordinator.postReaction(post: post)
+        XCTAssertNil(removed)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testSavedPostsUseBearerAndExplicitIdempotentWrites() async throws {
         let coordinator = M1HTTPFixture.coordinator()
         await coordinator.restore()

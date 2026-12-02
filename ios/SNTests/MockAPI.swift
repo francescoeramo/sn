@@ -14,6 +14,9 @@ actor MockAPI: APIClientProtocol {
     }
     func publishComment(accessToken: String, postId: String, text: String) async throws {}
 
+    func postReaction(accessToken: String, postId: String) async throws -> PostReaction? { nil }
+    func setPostReaction(accessToken: String, postId: String, reaction: PostReaction?) async throws {}
+
     func savedPosts(accessToken: String, before: PostCursor?) async throws -> ProfilePostsPage {
         ProfilePostsPage(posts: [], nextCursor: nil)
     }

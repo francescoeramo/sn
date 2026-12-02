@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "scope": "Synthetic private post reaction UI",
+  "checks": [
+    {
+      "name": "light-reactions_target_privata",
+      "passed": true
+    },
+    {
+      "name": "light-reactions_target_scegli",
+      "passed": true
+    },
+    {
+      "name": "light-reactions_target_cuore",
+      "passed": true
+    },
+    {
+      "name": "light-reactions_selected",
+      "passed": true
+    },
+    {
+      "name": "light-reactions_target_cuore",
+      "passed": true
+    },
+    {
+      "name": "light-reactions_target_rimuovi",
+      "passed": true
+    },
+    {
+      "name": "light-reactions_removed",
+      "passed": true
+    },
+    {
+      "name": "light-reactions_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-reactions_two_writes",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "reactions"
+  ]
+}

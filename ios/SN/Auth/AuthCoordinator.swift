@@ -662,6 +662,30 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    @Published private(set) var updatingReactions: Set<String> = []
+
+    func postReaction(post: FeedPost) async throws -> PostReaction? {
+        let generation = feedGeneration
+        guard !relationshipDeniedIds.contains(post.author_id) else { throw CancellationError() }
+        let result = try await read { [api] token in
+            try await api.postReaction(accessToken: token, postId: post.id)
+        }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        connectionRecovered()
+        return result
+    }
+
+    func setPostReaction(post: FeedPost, reaction: PostReaction?) async throws {
+        guard !relationshipDeniedIds.contains(post.author_id),
+              updatingReactions.insert(post.id).inserted else { throw CancellationError() }
+        let requestEpoch = epoch
+        defer { if requestEpoch == epoch { updatingReactions.remove(post.id) } }
+        try await write { [api] token in
+            try await api.setPostReaction(accessToken: token, postId: post.id, reaction: reaction)
+        }
+    }
+
     @Published private(set) var updatingBookmarks: Set<String> = []
 
     func savedPosts(before: PostCursor?) async throws -> ProfilePostsPage {
@@ -870,6 +894,7 @@ final class AuthCoordinator: ObservableObject {
         currentUserId = nil
         savingProfile = false
         changingRelationships = []
+        updatingReactions = []
         updatingBookmarks = []
         publishingCommentIds = []
         uncertainCommentIds = []

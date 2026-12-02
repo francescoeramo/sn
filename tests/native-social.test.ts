@@ -41,7 +41,7 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
             : null
           : fixture.queryTable === 'posts'
             ? fixture.story
-            : fixture.asset,
+            : fixture.queryTable === 'reactions' ? { emoji: '👍' } : fixture.asset,
       error: null,
     }),
     lt: (key: string, value: string) => {
@@ -784,4 +784,25 @@ it('lists and updates native bookmarks only for the verified bearer', async () =
   expect((await post(route, 'Bearer valid', { post_id, saved: true })).status).toBe(404);
   expect((await post(route, 'Bearer valid', { post_id, saved: false })).status).toBe(200);
   expect(setBookmark).toHaveBeenLastCalledWith(fixture.identity, { post_id, saved: false });
+});
+
+
+it('reads and writes only the signed-in member’s reaction to a visible post', async () => {
+  const route = 'native/post/reaction';
+  const post_id = fixture.story!.id;
+  expect((await get(`${route}?id=${post_id}`, '')).status).toBe(401);
+  const reaction = await get(`${route}?id=${post_id}`, 'Bearer valid');
+  expect(reaction.headers.get('cache-control')).toContain('no-store');
+  expect(await reaction.json()).toEqual({ emoji: '👍' });
+  expect(fixture.queryCalls).toContainEqual(['eq', 'user_id', 'native-user']);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'target_type', 'post']);
+  expect((await post(route, undefined, { post_id, emoji: null })).status).toBe(401);
+  expect((await post(route, 'Bearer valid', { post_id, emoji: '👍', target_type: 'message' })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { post_id, emoji: 'invalid' })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { post_id, emoji: null })).status).toBe(200);
+  expect(mutate).toHaveBeenCalledExactlyOnceWith(
+    { type: 'react', target_type: 'post', target_id: post_id, emoji: null }, false, fixture.identity,
+  );
+  fixture.story = null;
+  expect((await get(`${route}?id=${post_id}`, 'Bearer valid')).status).toBe(404);
 });

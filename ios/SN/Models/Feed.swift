@@ -58,6 +58,37 @@ struct ProfilePostsPage: Decodable, Sendable {
     let nextCursor: PostCursor?
 }
 
+enum PostReaction: String, Codable, CaseIterable, Identifiable, Sendable {
+    case heart = "❤️", laugh = "😂", agree = "👍", disagree = "👎"
+    case angry = "😠", celebrate = "🎉", surprised = "😮", thanks = "🙏"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .heart: "Cuore"
+        case .laugh: "Risata"
+        case .agree: "Pollice su"
+        case .disagree: "Pollice giù"
+        case .angry: "Rabbia"
+        case .celebrate: "Festa"
+        case .surprised: "Sorpresa"
+        case .thanks: "Grazie"
+        }
+    }
+}
+
+struct PostReactionState: Decodable, Sendable {
+    let emoji: PostReaction?
+
+    private enum CodingKeys: String, CodingKey { case emoji }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        emoji = try values.decode(PostReaction?.self, forKey: .emoji)
+    }
+}
+
 struct PostComment: Decodable, Identifiable, Sendable {
     let id: String
     let author_id: String

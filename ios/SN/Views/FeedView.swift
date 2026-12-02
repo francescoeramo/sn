@@ -205,6 +205,7 @@ struct PostRow: View {
                 }
                 if post.kind == "post" {
                     PostCommentsDisclosure(post: post)
+                    PostReactionDisclosure(post: post)
                 }
             }
             if post.kind == "post" {
@@ -213,6 +214,99 @@ struct PostRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onChange(of: post.content_warning) { _, _ in revealed = false }
+    }
+}
+
+private struct PostReactionDisclosure: View {
+    @EnvironmentObject private var coordinator: AuthCoordinator
+    let post: FeedPost
+    @State private var expanded = false
+
+    var body: some View {
+        Button(expanded ? "Nascondi reazione" : "Reazione privata", systemImage: "face.smiling") {
+            expanded.toggle()
+        }
+        .buttonStyle(.borderless)
+        .disabled(coordinator.updatingReactions.contains(post.id))
+        .frame(minHeight: 44)
+        if expanded {
+            PostReactionPicker(post: post).id(coordinator.feedGeneration)
+        }
+    }
+}
+
+private struct PostReactionPicker: View {
+    @EnvironmentObject private var coordinator: AuthCoordinator
+    @Environment(\.scenePhase) private var scenePhase
+    let post: FeedPost
+    @State private var reaction: PostReaction?
+    @State private var loaded = false
+    @State private var error: String?
+    @State private var request = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if scenePhase == .active {
+                if loaded {
+                    Menu {
+                        ForEach(PostReaction.allCases) { choice in
+                            Button("\(choice.rawValue) \(choice.label)") { Task { await update(choice) } }
+                        }
+                        if reaction != nil {
+                            Button("Rimuovi reazione", role: .destructive) { Task { await update(nil) } }
+                        }
+                    } label: {
+                        Label(reaction.map { "Reazione: \($0.label)" } ?? "Scegli reazione",
+                              systemImage: "face.smiling")
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(coordinator.updatingReactions.contains(post.id))
+                } else if error == nil {
+                    ProgressView("Caricamento reazione…")
+                }
+                if let error {
+                    Text(error).font(.footnote)
+                    if !loaded {
+                        Button("Rileggi reazione") { reload() }.buttonStyle(.borderless)
+                    }
+                }
+            }
+        }
+        .task(id: request) {
+            guard scenePhase == .active else { return }
+            do {
+                reaction = try await coordinator.postReaction(post: post)
+                loaded = true
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.error = "Reazione non disponibile."
+            }
+        }
+        .onChange(of: scenePhase) { _, _ in reload() }
+    }
+
+    private func update(_ choice: PostReaction?) async {
+        error = nil
+        do {
+            try await coordinator.setPostReaction(post: post, reaction: choice)
+            reaction = choice
+        } catch is CancellationError {
+            return
+        } catch let error as APIError where error.mayHaveCommitted {
+            reaction = nil
+            loaded = false
+            self.error = "Esito incerto. Rileggi la reazione."
+        } catch {
+            self.error = "Non riesco ad aggiornare la reazione."
+        }
+    }
+
+    private func reload() {
+        reaction = nil
+        loaded = false
+        error = nil
+        request += 1
     }
 }
 

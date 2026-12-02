@@ -33,6 +33,7 @@ import {
   profileTextInput,
   commentInput,
   bookmarkInput,
+  reactionInput,
   storyViewInput,
 } from '@/lib/core/rules';
 import {
@@ -149,6 +150,7 @@ async function nativeAuth(route: string, request: NextRequest) {
   await activeAccountForToken(token);
   return json(await verifyNativeMfa(token, data.factor_id, data.code));
 }
+const nativeReactionInput = reactionInput.pick({ emoji: true }).extend({ post_id: userId }).strict();
 const nativeCommentInput = commentInput.pick({ post_id: true, body: true }).strict();
 
 async function requireNativePost({ db }: Awaited<ReturnType<typeof identityFrom>>, id: string) {
@@ -234,6 +236,17 @@ export async function GET(request: NextRequest, { params }: Context) {
           ? postCursorInput.parse({ created_at: before, post_id: postId })
           : undefined;
       return json(await nativeStoriesPage(subject, cursor));
+    }
+    if (route === 'native/post/reaction') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      await requireNativePost(subject, id);
+      const reaction = checked(
+        await subject.db.from('reactions').select('emoji')
+          .eq('user_id', subject.user.id).eq('target_type', 'post').eq('target_id', id).maybeSingle(),
+      );
+      return json({ emoji: reaction?.emoji ?? null });
     }
     if (route === 'native/post/comments') {
       requireBearer(request);
@@ -475,7 +488,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
     const nativeWrite =
-      route === 'native/relationship' || route === 'native/saved' || route === 'native/post/comments' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
+      route === 'native/relationship' || route === 'native/saved' || route === 'native/post/reaction' || route === 'native/post/comments' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
@@ -502,6 +515,13 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (value.saved) await requireNativePost(nativeIdentity!, value.post_id);
       await setBookmark(nativeIdentity!, value);
       return json({ ok: true });
+    }
+    if (route === 'native/post/reaction') {
+      const value = nativeReactionInput.parse(await body(request));
+      await requireNativePost(nativeIdentity!, value.post_id);
+      return json(await mutate({
+        type: 'react', target_type: 'post', target_id: value.post_id, emoji: value.emoji,
+      }, false, nativeIdentity));
     }
     if (route === 'native/post/comments') {
       const value = nativeCommentInput.parse(await body(request));
