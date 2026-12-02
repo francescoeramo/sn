@@ -2,6 +2,7 @@ import SNChatCrypto
 import SwiftUI
 #if DEBUG
 import Security
+import UIKit
 #endif
 
 struct ChatDeviceSetupView: View {
@@ -44,8 +45,9 @@ struct ChatDeviceSetupView: View {
         .task {
             #if DEBUG
             if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
-                if ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "chat-thread" {
-                    device = try? seedThread()
+                let screen = ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]
+                if screen == "chat-thread" || screen == "chat-image" {
+                    device = try? seedThread(withImage: screen == "chat-image")
                     registered = device != nil
                 }
                 return
@@ -81,26 +83,34 @@ struct ChatDeviceSetupView: View {
     }
 
     #if DEBUG
-    private func seedThread() throws -> ChatLocalDevice {
+    private func seedThread(withImage: Bool) throws -> ChatLocalDevice {
         let local = ChatLocalDevice(userID: userID)
         let other = ChatLocalDevice(userID: M1HTTPFixture.peerId)
         let devices = [local.device, other.device]
         let id = UUID().uuidString.lowercased()
         let context = ChatContext(id: id, senderID: other.device.user_id, recipientID: userID)
-        let packet = try ChatCrypto.seal(sender: other, devices: devices, context: context,
-                                        body: "Saluto cifrato di prova").sealed
+        let attachment = withImage ? UIGraphicsImageRenderer(size: CGSize(width: 240, height: 140)).image { painter in
+            UIColor(red: 0.1, green: 0.75, blue: 0.1, alpha: 1).setFill()
+            painter.fill(CGRect(x: 0, y: 0, width: 240, height: 140))
+        }.jpegData(compressionQuality: 0.8) : nil
+        let sealed = try ChatCrypto.seal(sender: other, devices: devices, context: context,
+                                       body: "Saluto cifrato di prova", attachment: attachment,
+                                       mime: attachment == nil ? nil : "image/jpeg")
+        M1HTTPFixture.control.seedDirectImage(sealed.attachment)
         struct FixtureRow: Encodable {
             let id: String
             let sender_id: String
             let recipient_id: String
             let encrypted: ChatPacket
+            let media_path: String?
         }
         struct FixturePage: Encodable {
             let messages: [FixtureRow]
             let devices: [ChatDevice]
             let ttl = 0
         }
-        let row = FixtureRow(id: id, sender_id: other.device.user_id, recipient_id: userID, encrypted: packet)
+        let row = FixtureRow(id: id, sender_id: other.device.user_id, recipient_id: userID, encrypted: sealed.sealed,
+                             media_path: attachment == nil ? nil : "encrypted-fixture")
         M1HTTPFixture.control.seedDirectThread(try JSONEncoder().encode(FixturePage(messages: [row], devices: devices)))
         return local
     }

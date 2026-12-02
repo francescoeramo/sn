@@ -11,7 +11,9 @@ Da Profilo si accede alle Cerchie e ai Gruppi chat, con lettura e risposte
 agli inviti. I gruppi si possono anche creare. Per Messaggi il primo
 incremento registra una chiave pubblica col bearer e conserva la privata
 nel Portachiavi. La chat 1:1 legge e invia testo cifrato sincronizzato dopo la conferma
-dei codici dei dispositivi.
+dei codici dei dispositivi. Mostra anche lo stato di consegna e lettura,
+invia la ricevuta per i messaggi decifrati e visibili e apre le immagini
+cifrate su richiesta.
 [Implementazione e verifiche](STATO-IOS.md).
 
 ## Interazioni e album nativi — 2 dicembre 2026

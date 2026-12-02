@@ -50,7 +50,7 @@ async def run(args):
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
                     if args.chat_thread:
-                        cases = [('light', 'chat-thread')]
+                        cases = [('light', 'chat-thread'), ('light', 'chat-image')]
                         report['scope'] = 'Synthetic direct encrypted conversation UI'
                     if args.chat_device:
                         cases = [('light', 'chat-device')]
@@ -140,7 +140,8 @@ async def run(args):
 
                         async def tap_word(word, below_banner=False, last=False, dialog=False, switch=False):
                             _, words, width, height = await snapshot(('confirm-' if dialog else 'before-') + word)
-                            aliases = {'segui': {'segui', 'segqui'}}.get(word, {word})
+                            aliases = {'segui': {'segui', 'segqui'},
+                                       'immagine': {'immagine', 'apriimmagine'}}.get(word, {word})
                             matches = [w for w in words if w['text'].strip().lower() in aliases
                                        and (not below_banner or int(w['top']) > height * .17)
                                        and (not dialog or height * .36 < int(w['top']) < height * .60)]
@@ -223,11 +224,31 @@ async def run(args):
                             await tap_word('conferma')
                             text, _, _, _ = await snapshot('trusted-thread')
                             check(prefix + '_decrypted', 'saluto cifrato di prova' in text)
+                            if mode == 'chat-image':
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                check(prefix + '_no_image_prefetch', not any(
+                                      path.startswith('/api/media?') for path in network['requests']))
+                                await tap_word('immagine')
+                                await snapshot('decrypted-image')
+                                screenshot = args.output / (prefix + '-decrypted-image.png')
+                                pixel = subprocess.run(
+                                    ['magick', str(screenshot), '-gravity', 'center', '-crop', '70%x55%+0+0',
+                                     '+repage', '-scale', '1x1!', '-format', '%[fx:g-r]', 'info:'],
+                                    capture_output=True, check=True, timeout=10,
+                                )
+                                check(prefix + '_rendered_image', float(pixel.stdout) > .08)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                check(prefix + '_one_ciphertext_read', sum(
+                                      path.startswith('/api/media?') for path in network['requests']) == 1)
+                                continue
                             await tap_word('messaggio')
                             await type_fixture_text('ciao')
                             await tap_word('invia')
                             text, _, _, _ = await snapshot('sent-thread')
                             check(prefix + '_sent_and_decrypted', 'ciao' in text and 'saluto cifrato' in text)
+                            check(prefix + '_delivery_shown', 'consegnato' in text)
                             async with await HouseArrestService.create(lockdown, bundle) as files:
                                 network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
                             paths = network['requests']

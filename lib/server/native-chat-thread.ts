@@ -20,7 +20,7 @@ export async function nativeChatThread(subject: Identity, other: string, before?
   await requireNativeChatContact(subject, other);
   const { db, user } = subject;
   const [a, b] = [user.id, other].sort();
-  let query = db.from('messages').select('id,sender_id,recipient_id,created_at,expires_at,encrypted')
+  let query = db.from('messages').select('id,sender_id,recipient_id,created_at,expires_at,encrypted,media_path')
     .or(`and(sender_id.eq.${user.id},recipient_id.eq.${other}),and(sender_id.eq.${other},recipient_id.eq.${user.id})`)
     .not('encrypted', 'is', null)
     .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)

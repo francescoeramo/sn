@@ -8,6 +8,24 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Chat diretta — stati, ricevute e apertura delle immagini
+
+I messaggi in uscita mostrano Inviato, Consegnato o Letto. Alla rilettura
+della chat lo stato viene associato alla revisione corrente. L’app invia
+la ricevuta di lettura soltanto dopo la decifratura e quando almeno il 60%
+dell’area utile del messaggio resta visibile per 300 ms. La RPC esistente
+verifica destinatario, revisione e validità del messaggio.
+
+Nelle conversazioni sincronizzate si possono aprire immagini JPEG, PNG
+e WebP. L’app scarica la busta media al tocco, autentica e decifra l’immagine
+in memoria e la scarta alla chiusura o in background. Nessuna migrazione.
+
+269 test server, 125 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Installazione USB Verifying 100%. Ventitré controlli sintetici su iPhone
+superati per testo, stati, ricevuta visibile e immagine decifrata su richiesta.
+Tema e avvio normale ripristinati.
+[Rapporto UI](evidence/ios-direct-chat-receipts-images-2026-12-02.json).
+
 ## Chat diretta nativa — testo cifrato
 
 Profilo → Messaggi permette di aprire una conversazione tra contatti
@@ -28,8 +46,9 @@ inclusi testo nascosto prima della conferma, decifratura, un solo invio e
 rilettura. Tema e avvio normale ripristinati. Esecuzione
 `scripts/check-ios-person.py --chat-thread`.
 [Rapporto UI](evidence/ios-direct-chat-2026-12-02.json).
-Restano allegati, ricevute, storico legacy, conservazione solo dispositivo,
-chat di gruppo cifrata e collaudo Supabase con due account reali.
+Restano invio di allegati, apertura audio e video, storico legacy,
+conservazione solo dispositivo, chat di gruppo cifrata e collaudo Supabase
+con due account reali.
 
 ## Messaggi nativi — registrazione del dispositivo
 

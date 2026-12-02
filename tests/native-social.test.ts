@@ -1121,3 +1121,21 @@ it('acknowledges only current visible-thread revisions for the recipient', async
     message_id: id, expected_revision: 3, was_read: true,
   });
 });
+
+it('returns receipt timestamps only for the current encrypted revision', async () => {
+  const other = fixture.story!.id;
+  const id = '00000000-0000-4000-8000-000000000022';
+  const date = '2026-12-02T18:00:00Z';
+  const row = {
+    id, created_at: date, follower_id: 'native-user', following_id: other,
+    encrypted: { context: { revision: 1, retention: 'synced' } },
+    revision: 1, delivered_at: date, read_at: date,
+  };
+  fixture.rows = [row, { id: other, created_at: date, ...{ follower_id: other, following_id: 'native-user' } }];
+  const route = `native/chat/thread?user=${other}`;
+  const current = await (await get(route, 'Bearer valid')).json();
+  expect(current.messages).toEqual([expect.objectContaining({ id, delivered_at: date, read_at: date })]);
+  row.revision = 2;
+  const stale = await (await get(route, 'Bearer valid')).json();
+  expect(stale.messages).toEqual([]);
+});

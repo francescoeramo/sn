@@ -163,6 +163,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
             }
         }
         private var directThread: Data?
+        private var directImage: Data?
+        func seedDirectImage(_ data: Data?) { lock.withLock { directImage = data } }
+        var chatImage: Data? { lock.withLock { directImage } }
         func seedDirectThread(_ data: Data) { lock.withLock { directThread = data } }
         var chatThread: Data? { lock.withLock { directThread } }
         private var paths: [String] = []
@@ -179,6 +182,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         func reset() {
             lock.withLock {
                 directThread = nil
+                directImage = nil
                 groupInvited = true
                 groupJoined = false
                 groupCreated = nil
@@ -332,6 +336,15 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 client?.urlProtocolDidFinishLoading(self)
                 return
             }
+            if url.path == "/api/media", url.query?.contains("encrypted-fixture") == true,
+               let encrypted = Self.control.chatImage {
+                let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                    headerFields: ["Content-Type": "application/octet-stream"])!
+                client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+                client?.urlProtocol(self, didLoad: encrypted)
+                client?.urlProtocolDidFinishLoading(self)
+                return
+            }
             if url.path == "/api/media" {
                 let data = Self.control.videoFixture ? StoryVideoFixture.playerClip : Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=")!
                 let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
@@ -410,7 +423,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                       let id = input["id"] as? String, let packet = input["encrypted"],
                       input["user_id"] as? String == Self.peerId else { throw URLError(.badServerResponse) }
                 messages.insert(["id": id, "sender_id": Self.userId, "recipient_id": Self.peerId,
-                                 "expires_at": NSNull(), "encrypted": packet], at: 0)
+                                 "expires_at": NSNull(), "encrypted": packet, "delivered_at": Self.timestamp], at: 0)
                 thread["messages"] = messages
                 Self.control.seedDirectThread(try JSONSerialization.data(withJSONObject: thread))
                 payload = ["ok": true]
@@ -621,7 +634,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     "me": ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1"],
                     "profiles": [["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"]],
                     "posts": page, "nextCursor": Self.timestamp, "nextPostId": page.last!["id"]!]
-                if ["advanced-collaboration", "chat-thread"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
+                if ["advanced-collaboration", "chat-thread", "chat-image"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
                     payload["profiles"] = [
                         ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"],
                         ["id": Self.peerId, "username": "persona", "display_name": "Persona di collaudo", "bio": "Contatto sintetico"]]

@@ -1,5 +1,6 @@
 import SNChatCrypto
 import SwiftUI
+import UIKit
 
 struct DirectChatView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
@@ -8,7 +9,11 @@ struct DirectChatView: View {
     let local: ChatLocalDevice
     @State private var page: ThreadPage?
     @State private var rows: [ThreadRow] = []
-    @State private var plaintext: [String: String] = [:]
+    @State private var plaintext: [String: ChatClearMessage] = [:]
+    @State private var images: [String: UIImage] = [:]
+    @State private var openingImages: Set<String> = []
+    @State private var failedImages: Set<String> = []
+    @State private var imageGeneration = UUID()
     @State private var messageFrames: [String: CGRect] = [:]
     @State private var viewport = CGRect.zero
     @State private var acknowledged: Set<DirectChatReadReceipt> = []
@@ -36,6 +41,7 @@ struct DirectChatView: View {
         let recipient_id: String
         let expires_at: String?
         let encrypted: ChatPacket
+        let media_path: String?
         let delivered_at: String?
         let read_at: String?
     }
@@ -80,12 +86,19 @@ struct DirectChatView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(row.sender_id == local.device.user_id ? "Tu" : name)
                                             .font(.caption).foregroundStyle(.secondary)
-                                        Text(plaintext[row.id] ?? "Messaggio non decifrabile su questo dispositivo.").textSelection(.enabled)
+                                        messageContent(row)
                                         if row.sender_id == local.device.user_id {
                                             let delivery = DirectChatDelivery(deliveredAt: row.delivered_at, readAt: row.read_at)
-                                            Label(delivery.label, systemImage: delivery == .sent ? "checkmark" : "checkmark.checkmark")
-                                                .font(.caption2)
-                                                .foregroundStyle(delivery == .read ? SNAppearance.accent : .secondary)
+                                            HStack(spacing: 4) {
+                                                HStack(spacing: -4) {
+                                                    Image(systemName: "checkmark")
+                                                    if delivery != .sent { Image(systemName: "checkmark") }
+                                                }
+                                                .accessibilityHidden(true)
+                                                Text(delivery.label)
+                                            }
+                                            .font(.caption2)
+                                            .foregroundStyle(delivery == .read ? SNAppearance.accent : .secondary)
                                         }
                                     }
                                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
@@ -169,6 +182,7 @@ struct DirectChatView: View {
             codes = currentCodes
             devices = incoming.devices
             page = incoming
+            clearImages()
             let known = older ? Set(rows.map(\.id)) : []
             let newRows = incoming.messages.filter { !known.contains($0.id) }
             if older { rows.append(contentsOf: newRows) } else { rows = newRows }
@@ -229,7 +243,7 @@ struct DirectChatView: View {
     }
 
     private func openCurrentMessages() {
-        var opened: [String: String] = [:]
+        var opened: [String: ChatClearMessage] = [:]
         if canRead {
             let now = Date()
             for row in rows where row.expires_at == nil || date(row.expires_at).map({ $0 > now }) == true {
@@ -239,7 +253,7 @@ struct DirectChatView: View {
         plaintext = opened
     }
 
-    private func clearText(_ row: ThreadRow, now: Date) -> String? {
+    private func clearText(_ row: ThreadRow, now: Date) -> ChatClearMessage? {
         let context = row.encrypted.context
         guard context.id == row.id, context.sender_id == row.sender_id, context.recipient_id == row.recipient_id,
               Set([row.sender_id, row.recipient_id]) == Set([local.device.user_id, contact.id]),
@@ -248,7 +262,60 @@ struct DirectChatView: View {
               trusted.contains(fingerprint),
               let clear = try? ChatCrypto.unseal(device: local, context: context, packet: row.encrypted, now: now)
         else { return nil }
-        return clear.media == nil ? clear.body : "Allegato cifrato. Aprilo dal web."
+        return clear
+    }
+
+    @ViewBuilder
+    private func messageContent(_ row: ThreadRow) -> some View {
+        if let clear = plaintext[row.id] {
+            if !clear.body.isEmpty { Text(clear.body).textSelection(.enabled) }
+            if let media = clear.media {
+                if let path = row.media_path, ["image/jpeg", "image/png", "image/webp"].contains(media.mime) {
+                    if let image = images[row.id] {
+                        Image(uiImage: image).resizable().scaledToFit()
+                            .frame(maxHeight: 360)
+                            .accessibilityLabel("Immagine cifrata del messaggio")
+                    } else if openingImages.contains(row.id) {
+                        ProgressView("Apertura immagine…")
+                    } else {
+                        Button(failedImages.contains(row.id) ? "Riprova immagine" : "Apri immagine",
+                               systemImage: "photo") {
+                            Task { await openImage(row, path: path, media: media) }
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                } else {
+                    Text("Allegato cifrato. Aprilo dal web.").font(.footnote)
+                }
+            }
+        } else {
+            Text("Messaggio non decifrabile su questo dispositivo.")
+        }
+    }
+
+    private func openImage(_ row: ThreadRow, path: String, media: ChatMedia) async {
+        guard canShow, canRead, openingImages.insert(row.id).inserted else { return }
+        let generation = imageGeneration
+        defer { if generation == imageGeneration { openingImages.remove(row.id) } }
+        failedImages.remove(row.id)
+        do {
+            let bytes = try await coordinator.image(path: path)
+            guard canShow, canRead, generation == imageGeneration,
+                  row.expires_at == nil || date(row.expires_at).map({ $0 > Date() }) == true else { return }
+            guard bytes.count <= 3 * 1024 * 1024 else { throw ChatCryptoError.invalidAttachment }
+            let clear = try ChatCrypto.openAttachment(context: row.encrypted.context, media: media, bytes: bytes)
+            guard let image = PhotoPreparation.thumbnail(data: clear) else { throw ChatCryptoError.invalidAttachment }
+            images[row.id] = image
+        } catch {
+            if generation == imageGeneration { failedImages.insert(row.id) }
+        }
+    }
+
+    private func clearImages() {
+        imageGeneration = UUID()
+        images = [:]
+        openingImages = []
+        failedImages = []
     }
 
     private func date(_ value: String?) -> Date? {
@@ -262,6 +329,7 @@ struct DirectChatView: View {
         page = nil
         rows = []
         plaintext = [:]
+        clearImages()
         messageFrames = [:]
         devices = []
         codes = []

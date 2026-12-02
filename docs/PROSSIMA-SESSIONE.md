@@ -8,6 +8,13 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Ripresa dopo ricevute e immagini — 2 dicembre 2026
+
+La chat nativa mostra gli stati, invia ricevute solo per i messaggi
+decifrati visibili e apre immagini cifrate su richiesta. Il prossimo
+incremento può aggiungere invio immagini o buste cifrate di gruppo.
+Restano le prove Supabase con due account reali. [Stato](STATO-IOS.md).
+
 ## Ripresa dopo la chat diretta — 2 dicembre 2026
 
 Il testo sincronizzato tra contatti reciproci viene letto e inviato con
