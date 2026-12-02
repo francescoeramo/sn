@@ -1,6 +1,6 @@
 # Revisione degli advisor Supabase — 2 dicembre 2026
 
-La migrazione `20261202195507_optimize_media_policy_and_foreign_keys.sql`
+La migrazione `20261202195752_optimize_media_policy_and_foreign_keys.sql`
 modifica la forma della policy `post_media_add` usando `(select auth.uid())`.
 Il ruolo e i controlli su autore del post, proprietario del media e stato
 dell’asset restano gli stessi. Aggiunge tre indici per le chiavi esterne di
@@ -28,10 +28,12 @@ l’uso di un asset altrui o l’inserimento da parte di un altro utente.
 
 ## Applicazione e ripristino
 
-La migrazione è verificata in locale. Per applicarla a `sndb` serve la
-decisione esplicita prevista dal manuale. Dopo l’applicazione controllare la
-definizione della policy, gli indici validi e gli advisor di performance
-aggiornati.
+Migrazione applicata a `sndb` il 2 dicembre 2026 con autorizzazione esplicita.
+Il catalogo cloud conferma la policy INSERT per `authenticated` e i tre indici
+validi. L’advisor aggiornato non riporta più l’avviso su `post_media_add` né
+quelli sulle tre chiavi esterne interessate. Il nome del file segue la versione
+`20261202195752` assegnata da Supabase. Il contenuto SQL è identico a quello
+verificato in locale.
 
 In caso di rollback, creare una migrazione successiva con il predicato
 originale di `post_media_add` e rimuovere soltanto i tre indici aggiunti.
