@@ -21,10 +21,14 @@ La chiusura o il passaggio in background elimina le pagine dalla vista.
 Il client conserva l’avviso contenuto e rilegge dopo le modifiche locali
 alle relazioni. Verifica: 248 test server e build web, 111 XCTest Linux e
 build Darwin. Il backend Wi-Fi risponde a `192.168.1.251:3000`.
-L’iPhone è rilevato via USB, ma entrambe le versioni di xtool richiedono
-nuovamente il login Apple. La prova iPhone è pronta con
-`scripts/check-ios-person.py --comments` nel venv pymobiledevice3.
-Restano il collaudo su iPhone e la prova multi-account Supabase.
+Dopo il login Apple, il primo provisioning ha restituito 409. Il secondo
+tentativo ha installato via USB con Verifying 100%. Quattordici controlli
+sintetici sono passati su iPhone, inclusi apertura, seconda pagina, chiusura,
+digitazione, un solo invio alla fixture, svuotamento della bozza e
+rilettura. Tema e avvio normale ripristinati. Esecuzione ripetibile con
+`scripts/check-ios-person.py --comments --write-comment` nel venv
+pymobiledevice3. [Rapporto UI](evidence/ios-comments-2026-12-02.json).
+Resta la prova multi-account Supabase.
 
 Il POST sullo stesso endpoint accetta solo ID del post e testo (1–1000
 unità UTF-16 dopo trim). Riusa la scrittura web e l’identità del chiamante.

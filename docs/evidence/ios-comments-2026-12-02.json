@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "scope": "Synthetic post comments UI",
+  "checks": [
+    {
+      "name": "light-comments_target_commenti",
+      "passed": true
+    },
+    {
+      "name": "light-comments_first_page",
+      "passed": true
+    },
+    {
+      "name": "light-comments_target_carica",
+      "passed": true
+    },
+    {
+      "name": "light-comments_target_nascondi",
+      "passed": true
+    },
+    {
+      "name": "light-comments_closed",
+      "passed": true
+    },
+    {
+      "name": "light-comments_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-comments_two_pages",
+      "passed": true
+    },
+    {
+      "name": "light-comments_target_commenti",
+      "passed": true
+    },
+    {
+      "name": "light-comments_target_scrivi",
+      "passed": true
+    },
+    {
+      "name": "light-comments_draft",
+      "passed": true
+    },
+    {
+      "name": "light-comments_target_invia",
+      "passed": true
+    },
+    {
+      "name": "light-comments_draft_cleared",
+      "passed": true
+    },
+    {
+      "name": "light-comments_one_write",
+      "passed": true
+    },
+    {
+      "name": "light-comments_reload_after_write",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "comments"
+  ]
+}

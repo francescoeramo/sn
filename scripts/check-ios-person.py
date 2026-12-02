@@ -80,7 +80,13 @@ async def run(args):
                                 async with ScreenCaptureService(rsd) as screen:
                                     data = (await screen.capture_screenshot())['image']
                                 width, height = struct.unpack('>II', data[16:24])
-                                result = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '11', 'tsv'], input=data,
+                                ocr_data = data
+                                if name in ('before-scrivi', 'after-send'):
+                                    ocr_data = subprocess.run(
+                                        ['magick', 'png:-', '-colorspace', 'gray', '-threshold', '94%', '-strip', 'PNG24:-'],
+                                        input=data, capture_output=True, check=True, timeout=10,
+                                    ).stdout
+                                result = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '11', 'tsv'], input=ocr_data,
                                                         capture_output=True, check=True, timeout=15)
                                 words = list(csv.DictReader(io.StringIO(result.stdout.decode()), delimiter='\t'))
                                 text = ' '.join(w['text'].strip().lower() for w in words if w['text'].strip())
@@ -125,6 +131,31 @@ async def run(args):
                             check(prefix + '_current_run', network.get('run_id') == run_id)
                             paths = [path for path in network['requests'] if path.startswith('/api/native/post/comments?')]
                             check(prefix + '_two_pages', len(paths) == 2 and 'comment_id=' in paths[1])
+                            if args.write_comment:
+                                from pymobiledevice3.remote.core_device.hid_service import ASCII_TO_HID
+
+                                await tap_word('commenti')
+                                await tap_word('scrivi')
+                                await snapshot('before-typing')
+                                keyboard = await hid.create_keyboard_service()
+                                try:
+                                    for letter in 'prova':
+                                        usage, _ = ASCII_TO_HID[letter]
+                                        await hid.send_keyboard(keyboard, [usage])
+                                        await hid.send_keyboard(keyboard)
+                                finally:
+                                    await hid.send_keyboard(keyboard)
+                                content, _, _, _ = await snapshot('draft')
+                                check(prefix + '_draft', 'prova' in content)
+                                await tap_word('invia')
+                                content, _, _, _ = await snapshot('after-send')
+                                check(prefix + '_draft_cleared', 'scrivi un commento' in content)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                paths = network['requests']
+                                endpoint = '/api/native/post/comments'
+                                check(prefix + '_one_write', paths.count(endpoint) == 1)
+                                check(prefix + '_reload_after_write', any(path.startswith(endpoint + '?id=') for path in paths[paths.index(endpoint) + 1:]))
                             continue
                         if args.relationships:
                             await snapshot('before-profile-tab')
@@ -263,6 +294,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     parser.add_argument('--comments', action='store_true', help='Exercise synthetic post comments')
+    parser.add_argument('--write-comment', action='store_true', help='Also send one comment to the local fixture')
     parser.add_argument('--relationships', action='store_true', help='Exercise synthetic follow/request/block flows instead of read-only profiles')
     parser.add_argument('--output', type=Path, default=Path('.impeccable/review/person-profile'))
-    asyncio.run(run(parser.parse_args()))
+    args = parser.parse_args()
+    if args.write_comment and not args.comments:
+        parser.error('--write-comment requires --comments')
+    asyncio.run(run(args))
