@@ -66,6 +66,19 @@ enum PostReaction: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    var symbol: String {
+        switch self {
+        case .heart: "heart.fill"
+        case .agree: "hand.thumbsup.fill"
+        case .disagree: "hand.thumbsdown.fill"
+        case .celebrate: "party.popper.fill"
+        case .thanks: "hands.clap.fill"
+        case .laugh: "face.smiling.inverse"
+        case .angry: "exclamationmark.circle.fill"
+        case .surprised: "exclamationmark.bubble.fill"
+        }
+    }
+
     var label: String {
         switch self {
         case .heart: "Cuore"

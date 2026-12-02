@@ -14,6 +14,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
     @MainActor
     static func coordinator(screen: String? = nil) -> AuthCoordinator {
         control.reset()
+        if screen == "feed-avatar" { control.saveAvatar(Data(base64Encoded: "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAwADADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAMF/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AmAFmKAAAAAAAAAAAAAAAA//Z")) }
         control.setRelationshipMode(screen?.hasPrefix("relationships") == true ? screen! : "")
         control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
@@ -134,6 +135,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                         "can_media": collaboratorCanAdd, "profile": ["username": "ospite", "display_name": "Ospite sintetico"]]
             }
         }
+        private var avatarData: Data?
+        func saveAvatar(_ data: Data?) { lock.withLock { avatarData = data } }
+        var avatar: Data? { lock.withLock { avatarData } }
         private var paths: [String] = []
         private var publications: [[String: Any]] = []
         private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
@@ -145,7 +149,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; invitationPending = true; collaboratorPresent = true; collaboratorCanAdd = true; showAlbum = false; albumClosed = true; addedPhoto = nil; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; avatarData = nil; invitationPending = true; collaboratorPresent = true; collaboratorCanAdd = true; showAlbum = false; albumClosed = true; addedPhoto = nil; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -207,6 +211,14 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
              "author_id": userId, "body": index == 85 && control.warningFixture ? "Testo sotto avviso" : String(format: "Post collaudo %03d", index),
              "kind": "post", "media_path": NSNull(), "media_type": NSNull(), "alt": "",
              "created_at": timestamp, "content_warning": index == 85 && control.warningFixture ? "Avviso di collaudo" : "", "media": [], "circle_links": []]
+            if index == 85 && ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "feed-carousel" {
+                post["media"] = [
+                    ["id": "photo-first", "media_path": "carousel-fixture/first.png", "media_type": "image/png",
+                     "alt": "Prima foto", "caption": "Didascalia uno", "position": 0],
+                    ["id": "photo-next", "media_path": "carousel-fixture/next.png", "media_type": "image/png",
+                     "alt": "Seconda foto", "caption": "Didascalia due", "position": 1],
+                ]
+            }
             if index == 85 && control.albumFixture {
                 post["collaboration"] = ["post_id": post["id"]!]
             }
@@ -239,6 +251,15 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         do {
             try Self.control.receive(request)
             let url = request.url!
+            if url.path == "/api/native/avatar", request.httpMethod == "GET" {
+                let avatar = Self.control.avatar
+                let response = HTTPURLResponse(url: url, statusCode: avatar == nil ? 204 : 200,
+                    httpVersion: nil, headerFields: ["Content-Type": "image/jpeg"])!
+                client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+                if let avatar { client?.urlProtocol(self, didLoad: avatar) }
+                client?.urlProtocolDidFinishLoading(self)
+                return
+            }
             if url.path == "/api/media" {
                 let data = Self.control.videoFixture ? StoryVideoFixture.playerClip : Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=")!
                 let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
@@ -297,6 +318,12 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/avatar" {
+                Self.control.saveAvatar(try Self.requestBody(request))
+                payload = ["ok": true]
+            } else if url.path == "/api/native/avatar/remove" {
+                Self.control.saveAvatar(nil)
+                payload = ["ok": true]
             } else if url.path == "/api/native/album-invitations" {
                 if request.httpMethod == "POST" {
                     struct Response: Decodable { let post_id: String; let accept: Bool }

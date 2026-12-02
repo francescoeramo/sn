@@ -1119,6 +1119,11 @@ export async function exportData() {
     profile,
     email: user.email,
   };
+  const avatar = await db.from('profile_avatars').select('jpeg').eq('profile_id', user.id).maybeSingle();
+  // Older database deployments omit this optional feature.
+  if (!['42P01', 'PGRST205'].includes(avatar.error?.code ?? '')) {
+    all.profile_avatar = checked(avatar);
+  }
   for (const [table, column] of [
     ['posts', 'author_id'],
     ['comments', 'author_id'],

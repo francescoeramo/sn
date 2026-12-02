@@ -479,8 +479,51 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    @Published private(set) var avatarGeneration = 0
+    private var avatarKeys: Set<String> = []
+
+    func avatar(id: String) async throws -> Data {
+        guard !relationshipDeniedIds.contains(id) else { throw CancellationError() }
+        let key = "avatar:" + id
+        avatarKeys.insert(key)
+        return try await cachedImage(path: key) { [api] token in
+            try await api.avatar(accessToken: token, id: id)
+        }
+    }
+
+    func updateAvatar(jpeg: Data?) async throws {
+        let requestEpoch = epoch
+        defer { if requestEpoch == epoch { invalidateOwnAvatar() } }
+        try await write { [api] token in try await api.updateAvatar(accessToken: token, jpeg: jpeg) }
+    }
+
+    private func invalidateOwnAvatar() {
+        guard let currentUserId else { return }
+        let path = "avatar:" + currentUserId
+        mediaRevisions[path, default: 0] += 1
+        imageTasks.removeValue(forKey: path)?.cancel()
+        imageCache.removeObject(forKey: path as NSString)
+        avatarGeneration += 1
+    }
+
+    func refreshAvatars() {
+        for path in avatarKeys {
+            mediaRevisions[path, default: 0] += 1
+            imageTasks.removeValue(forKey: path)?.cancel()
+            imageCache.removeObject(forKey: path as NSString)
+        }
+        avatarKeys.removeAll()
+        avatarGeneration += 1
+    }
+
     /// Private media are reused only in memory for this session, never on disk.
     func image(path: String) async throws -> Data {
+        try await cachedImage(path: path) { [api] token in
+            try await api.media(accessToken: token, path: path)
+        }
+    }
+
+    private func cachedImage(path: String, fetch: @escaping @Sendable (String) async throws -> Data) async throws -> Data {
         guard tokens != nil else { throw APIError.unauthorized(code: "session_invalid") }
         if let cached = imageCache.object(forKey: path as NSString) {
             return cached as Data // A cache hit is not evidence of recovered connectivity.
@@ -493,9 +536,7 @@ final class AuthCoordinator: ObservableObject {
         } else {
             task = Task { [weak self] in
                 guard let self else { throw CancellationError() }
-                return try await self.read { [api = self.api] token in
-                    try await api.media(accessToken: token, path: path)
-                }
+                return try await self.read(fetch)
             }
             imageTasks[path] = task
         }
@@ -789,6 +830,7 @@ final class AuthCoordinator: ObservableObject {
     }
 
     @Published private(set) var updatingBookmarks: Set<String> = []
+    @Published private(set) var confirmedBookmarks: Set<String> = []
 
     func savedPosts(before: PostCursor?) async throws -> ProfilePostsPage {
         let requestEpoch = epoch
@@ -818,6 +860,8 @@ final class AuthCoordinator: ObservableObject {
         try await write { [api] token in
             try await api.setBookmark(accessToken: token, postId: post.id, saved: saved)
         }
+        if saved { confirmedBookmarks.insert(post.id) }
+        else { confirmedBookmarks.remove(post.id) }
     }
 
     @Published private(set) var publishingCommentIds: Set<String> = []
@@ -982,6 +1026,7 @@ final class AuthCoordinator: ObservableObject {
     }
 
     private func clearFeed() {
+        avatarKeys.removeAll()
         isProbing = false
         isLoadingMore = false
         feedRefreshPending = false
@@ -1000,6 +1045,7 @@ final class AuthCoordinator: ObservableObject {
         votingPollIds = []
         updatingReactions = []
         updatingBookmarks = []
+        confirmedBookmarks = []
         publishingCommentIds = []
         uncertainCommentIds = []
         profiles = []

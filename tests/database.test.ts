@@ -226,6 +226,29 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
       await asUser('00000000-0000-4000-8000-000000000099', 'select * from public.posts'),
     ).toHaveLength(0);
   });
+  it('protegge la foto profilo con visibilità e proprietà del profilo', async () => {
+    await asUser(alice,
+      "insert into public.profile_avatars(profile_id,jpeg) values($1,decode('ffd8ffffd9','hex'))",
+      [alice],
+    );
+    expect(await asUser(bob, 'select profile_id from public.profile_avatars where profile_id=$1', [alice]))
+      .toEqual([{ profile_id: alice }]);
+    expect(await asUser(bob, 'delete from public.profile_avatars where profile_id=$1 returning profile_id', [alice]))
+      .toEqual([]);
+    await expect(asUser(bob,
+      "insert into public.profile_avatars(profile_id,jpeg) values($1,decode('ffd8ffffd9','hex'))",
+      [eve],
+    )).rejects.toThrow('row-level security');
+    await expect(asUser(alice,
+      "update public.profile_avatars set jpeg=decode('0000000000','hex') where profile_id=$1", [alice],
+    )).rejects.toThrow('check constraint');
+    await asUser(alice, 'insert into public.blocks(blocker_id,blocked_id) values($1,$2)', [alice, bob]);
+    expect(await asUser(bob, 'select profile_id from public.profile_avatars where profile_id=$1', [alice]))
+      .toEqual([]);
+    await asUser(alice, 'delete from public.blocks where blocker_id=$1 and blocked_id=$2', [alice, bob]);
+    await asUser(alice, 'delete from public.profile_avatars where profile_id=$1', [alice]);
+  });
+
   it('non mostra post privati a estranei', async () =>
     expect(await asUser(bob, 'select * from public.posts')).toHaveLength(0));
   it('una richiesta di follow resta in attesa', async () => {

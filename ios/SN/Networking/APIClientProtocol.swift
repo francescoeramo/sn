@@ -33,6 +33,8 @@ protocol APIClientProtocol: Sendable {
     func updateProfile(accessToken: String, text: ProfileText) async throws -> FeedProfile
     func profilePosts(accessToken: String, before: PostCursor?) async throws -> ProfilePostsPage
     func stories(accessToken: String, before: PostCursor?) async throws -> NativeStoriesPage
+    func avatar(accessToken: String, id: String) async throws -> Data
+    func updateAvatar(accessToken: String, jpeg: Data?) async throws
     func media(accessToken: String, path: String) async throws -> Data
     func upload(accessToken: String, jpeg: Data) async throws -> UploadedMedia
     func uploadVideo(accessToken: String, mp4: Data) async throws -> UploadedMedia

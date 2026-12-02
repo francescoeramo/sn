@@ -5,6 +5,7 @@ const fixture = vi.hoisted(() => ({
   mfa: false,
   personAvailable: true,
   albumAvailable: true,
+  avatar: null as { jpeg: string } | null,
   albumOwner: 'native-user',
   queryTable: '',
   story: { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' } as {
@@ -22,6 +23,11 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/lib/server/supabase')>();
   const query = {
     select: () => query,
+    upsert: (value: object) => {
+      fixture.queryCalls.push(['upsert', value]);
+      return query;
+    },
+    delete: () => query,
     update: (value: object) => {
       fixture.queryCalls.push(['update', value]);
       return query;
@@ -42,7 +48,8 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
                 is_private: true,
               }
             : null
-          : fixture.queryTable === 'collaborative_posts'
+          : fixture.queryTable === 'profile_avatars' ? fixture.avatar
+            : fixture.queryTable === 'collaborative_posts'
             ? fixture.albumAvailable ? { album_closed_at: null, owner_id: fixture.albumOwner } : null
             : fixture.queryTable === 'posts'
             ? fixture.story
@@ -154,6 +161,7 @@ beforeEach(() => {
   fixture.mfa = false;
   fixture.personAvailable = true;
   fixture.albumAvailable = true;
+  fixture.avatar = null;
   fixture.albumOwner = 'native-user';
   fixture.story = { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' };
   fixture.asset = { path: 'native-user/photo', mime: 'image/jpeg' };
@@ -964,4 +972,25 @@ it('limits collaborator management to the narrow album commands', async () => {
   expect(fixture.rpc).toHaveBeenCalledExactlyOnceWith('set_album_media_permission', {
     target_post: post_id, other: post_id, allow_media: false,
   });
+});
+
+it('writes only the caller avatar and returns a private JPEG or an empty response', async () => {
+  const id = fixture.story!.id;
+  const route = 'native/avatar';
+  expect((await get(`${route}?id=${id}`, '')).status).toBe(401);
+  expect((await get(`${route}?id=${id}`, 'Bearer valid')).status).toBe(204);
+  const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 0xff, 0xd9]);
+  const write = (value: Uint8Array<ArrayBuffer>) => POST(new NextRequest(`https://sn.test/api/${route}`, {
+    method: 'POST',
+    headers: { authorization: 'Bearer valid', 'content-type': 'image/jpeg' },
+    body: value,
+  }), { params: Promise.resolve({ path: route.split('/') }) });
+  expect((await write(Uint8Array.from([1, 2, 3]))).status).toBe(400);
+  expect((await write(bytes)).status).toBe(200);
+  expect(fixture.queryCalls).toContainEqual(['upsert', { profile_id: 'native-user', jpeg: '\\xffd8ffffd9' }]);
+  fixture.avatar = { jpeg: '\\xffd8ffffd9' };
+  const response = await get(`${route}?id=${id}`, 'Bearer valid');
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(response.headers.get('content-type')).toBe('image/jpeg');
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
 });

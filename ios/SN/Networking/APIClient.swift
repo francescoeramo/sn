@@ -60,6 +60,19 @@ struct APIClient: APIClientProtocol {
         return try decode(FeedPage.self, from: data)
     }
 
+    func avatar(accessToken: String, id: String) async throws -> Data {
+        let path = query("/api/native/avatar", name: "id", value: id)
+        return try await request(path: path, method: "GET", token: accessToken, body: nil)
+    }
+
+    func updateAvatar(accessToken: String, jpeg: Data?) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let path = jpeg == nil ? "/api/native/avatar/remove" : "/api/native/avatar"
+        let data = try await request(path: path, method: "POST", token: accessToken,
+                                     body: jpeg, contentType: "image/jpeg")
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func media(accessToken: String, path: String) async throws -> Data {
         try await request(path: query("/api/media", name: "path", value: path), method: "GET", token: accessToken, body: nil)
     }

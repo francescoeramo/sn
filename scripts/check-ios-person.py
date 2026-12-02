@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.feed_ui:
+                        cases = [('dark', 'feed-avatar'), ('light', 'feed-carousel')]
+                        report['scope'] = 'Synthetic icon toolbar, avatar and carousel UI'
                     if args.collaboration:
                         cases = [('dark', 'album-invitations'), ('light', 'album-invitations-reject'),
                                  ('light', 'album-permissions')]
@@ -139,6 +142,29 @@ async def run(args):
                             await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, y)
                             await asyncio.sleep(.5)
 
+                        async def tap_profile_tab():
+                            await snapshot('before-profile-tab')
+                            await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, 49151, 60800)
+                            await asyncio.sleep(.05)
+                            await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, 49151, 60800)
+                            await asyncio.sleep(.5)
+
+                        async def tap_post_action(action):
+                            _, words, width, height = await snapshot('before-' + action)
+                            anchors = [word for word in words if word['text'].strip() == '085']
+                            check(prefix + '_post_anchor_' + action, bool(anchors))
+                            x_ratio = {'comments': .108, 'reaction': .241, 'album': .374,
+                                       'bookmark': .894, 'reaction-menu': .108}[action]
+                            offset = .274 if action == 'reaction-menu' else .128
+                            y_pixel = int(anchors[0]['top']) + width * offset
+                            check(prefix + '_visible_' + action, height * .16 < y_pixel < height * .88)
+                            x = round(65535 * x_ratio)
+                            y = round(65535 * y_pixel / height)
+                            await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
+                            await asyncio.sleep(.05)
+                            await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, y)
+                            await asyncio.sleep(.5)
+
                         async def type_fixture_text(value):
                             from pymobiledevice3.remote.core_device.hid_service import ASCII_TO_HID
 
@@ -171,9 +197,40 @@ async def run(args):
                             return text
 
                         await snapshot('feed')
+                        if args.feed_ui:
+                            text, _, width, height = await snapshot('icon-feed')
+                            check(prefix + '_no_text_actions', all(word not in text for word in
+                                  ('mostra commenti', 'salva post', 'reazione privata')))
+                            if mode == 'feed-avatar':
+                                x, y = round(width * .75), round(height * .927)
+                                file = args.output / (prefix + '-icon-feed.png')
+                                pixel = subprocess.run(
+                                    ['magick', str(file), '-crop', f'6x6+{x - 3}+{y - 3}',
+                                     '+repage', '-scale', '1x1!', '-format', '%[fx:g-r]', 'info:'],
+                                    capture_output=True, check=True, timeout=10,
+                                )
+                                check(prefix + '_photo_in_tab', float(pixel.stdout) > .10)
+                                await tap_profile_tab()
+                                text, _, _, _ = await snapshot('own-profile')
+                                check(prefix + '_profile_tab_opens', 'foto profilo' in text)
+                            else:
+                                check(prefix + '_first_caption', 'didascalia uno' in text)
+                                await snapshot('before-carousel-swipe')
+                                y = round(65535 * .66)
+                                start, end = round(65535 * .82), round(65535 * .18)
+                                await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, start, y)
+                                for step in range(1, 13):
+                                    x = round(start + (end - start) * step / 12)
+                                    await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
+                                    await asyncio.sleep(.025)
+                                await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, end, y)
+                                await asyncio.sleep(.6)
+                                text, _, _, _ = await snapshot('carousel-second')
+                                check(prefix + '_next_caption', 'didascalia due' in text and 'didascalia uno' not in text)
+                            continue
                         if args.collaboration:
                             if mode.startswith('album-invitations'):
-                                await tap_word('profilo', last=True)
+                                await tap_profile_tab()
                                 await tap_word('album')
                                 text, _, _, _ = await snapshot('invitation')
                                 check(prefix + '_inviter', 'ospite sintetico' in text)
@@ -184,7 +241,7 @@ async def run(args):
                                 check(prefix + '_responded', response in text and 'non hai inviti' in text)
                                 endpoint = '/api/native/album-invitations'
                             else:
-                                await tap_word('condiviso')
+                                await tap_post_action('album')
                                 await tap_word('collaboratori')
                                 await tap_word('gestisci')
                                 await tap_word('permessi')
@@ -204,7 +261,7 @@ async def run(args):
                                        sum(path.startswith(endpoint + '?id=') for path in paths) == 2))
                             continue
                         if args.album:
-                            await tap_word('condiviso')
+                            await tap_post_action('album')
                             text, _, _, _ = await snapshot('album-first')
                             if args.contribute_album:
                                 await tap_word('aggiungi')
@@ -290,31 +347,29 @@ async def run(args):
                                   and any(path.startswith(endpoint + '?id=') for path in paths[paths.index(endpoint) + 1:]))
                             continue
                         if args.reactions:
-                            await tap_word('privata')
-                            await tap_word('scegli')
+                            await tap_post_action('reaction')
+                            await tap_post_action('reaction-menu')
                             await tap_word('cuore')
+                            await tap_post_action('reaction-menu')
                             content, _, _, _ = await snapshot('selected-reaction')
-                            check(prefix + '_selected', 'cuore' in content and 'scegli reazione' not in content)
-                            await tap_word('cuore')
+                            check(prefix + '_selected', 'rimuovi reazione' in content)
                             await tap_word('rimuovi')
-                            content, _, _, _ = await snapshot('removed-reaction')
-                            check(prefix + '_removed', 'scegli reazione' in content)
                             async with await HouseArrestService.create(lockdown, bundle) as files:
                                 network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
                             check(prefix + '_current_run', network.get('run_id') == run_id)
                             check(prefix + '_two_writes', network['requests'].count('/api/native/post/reaction') == 2)
                             continue
                         if args.saved:
-                            await tap_word('salva')
+                            await tap_post_action('bookmark')
                             async with await HouseArrestService.create(lockdown, bundle) as files:
                                 network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
                             check(prefix + '_save_requested', network.get('run_id') == run_id
                                   and network['requests'].count('/api/native/saved') == 1)
-                            await tap_word('profilo', last=True)
+                            await tap_profile_tab()
                             await tap_word('salvati')
                             content, _, _, _ = await snapshot('archive')
                             check(prefix + '_shows_post', 'post collaudo 085' in content)
-                            await tap_word('rimuovi')
+                            await tap_post_action('bookmark')
                             content, _, _, _ = await snapshot('after-remove')
                             check(prefix + '_empty', 'non hai ancora salvato post' in content)
                             async with await HouseArrestService.create(lockdown, bundle) as files:
@@ -323,11 +378,11 @@ async def run(args):
                             check(prefix + '_two_writes_and_two_reads', network['requests'].count('/api/native/saved') == 4)
                             continue
                         if args.comments:
-                            await tap_word('commenti')
+                            await tap_post_action('comments')
                             content, _, _, _ = await snapshot('comments-open')
                             check(prefix + '_first_page', 'commento sintetico' in content)
                             await tap_word('carica')
-                            await tap_word('nascondi')
+                            await tap_post_action('comments')
                             content, _, _, _ = await snapshot('comments-closed')
                             check(prefix + '_closed', 'commento sintetico' not in content)
                             async with await HouseArrestService.create(lockdown, bundle) as files:
@@ -336,7 +391,7 @@ async def run(args):
                             paths = [path for path in network['requests'] if path.startswith('/api/native/post/comments?')]
                             check(prefix + '_two_pages', len(paths) == 2 and 'comment_id=' in paths[1])
                             if args.write_comment:
-                                await tap_word('commenti')
+                                await tap_post_action('comments')
                                 await tap_word('scrivi')
                                 await type_fixture_text('prova')
                                 content, _, _, _ = await snapshot('draft')
@@ -438,7 +493,7 @@ async def run(args):
                             else:
                                 check(prefix + '_first_page', '003' in text and '002' in text and '001' not in text)
                                 await tap_word('carica')
-                                text, _, _, _ = await snapshot('all-posts')
+                                text = await scroll_to('tutti i post visibili', 'all-posts')
                                 check(prefix + '_next_page', '001' in text and 'tutti i post visibili' in text and 'precedenti' not in text)
                                 async with AccessibilityAudit(rsd) as ax:
                                     original_size = next(s.value for s in await ax.settings() if s.key == 'DYNAMIC_TYPE')
@@ -495,6 +550,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--feed-ui', action='store_true', help='Exercise the icon toolbar, avatar and carousel')
     mode.add_argument('--collaboration', action='store_true', help='Exercise synthetic album invitations and permissions')
     mode.add_argument('--album', action='store_true', help='Exercise synthetic collaborative albums')
     mode.add_argument('--search', action='store_true', help='Exercise synthetic post search')

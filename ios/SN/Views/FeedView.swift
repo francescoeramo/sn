@@ -10,11 +10,14 @@ private enum ComposerPresentation: String, Identifiable {
 enum ProfileRoute: Hashable { case requests, saved, albumInvitations, person(String) }
 
 struct FeedView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var coordinator: AuthCoordinator
     let me: Me?
     @State private var feedPath: [String] = []
     @State private var profilePath: [ProfileRoute] = []
     @State private var editingProfile = false
+    @State private var editingAvatar = false
+    @State private var tabAvatar: UIImage?
     @State private var composing: ComposerPresentation?
     @State private var storySelection: StorySelection?
 
@@ -66,6 +69,7 @@ struct FeedView: View {
                 .toolbarBackground(SNAppearance.paper, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .refreshable {
+                    coordinator.refreshAvatars()
                     await coordinator.probe()
                     await coordinator.loadStories(refresh: true)
                 }
@@ -89,13 +93,14 @@ struct FeedView: View {
                 }
                 .sheet(item: $composing) { ComposePostView(isStory: $0 == .story) }
             }
-            .tabItem { Label("Feed", systemImage: "house") }
+            .tabItem { Image(systemName: "house").accessibilityLabel("Feed") }
             NavigationStack(path: $profilePath) {
                 List {
                     if coordinator.sessionStorageNeedsRetry {
                         Section { SessionStorageNotice() }
                     }
                     Section {
+                        if let id = me?.id { ProfileAvatar(id: id, size: 64) }
                         Text(me?.displayName ?? me?.username ?? "Il tuo profilo").font(.title2.bold())
                         if let me { Text("@\(me.username)").foregroundStyle(.primary) }
                         if let bio = coordinator.profiles.first(where: { $0.id == me?.id })?.bio, !bio.isEmpty {
@@ -106,6 +111,7 @@ struct FeedView: View {
                         NavigationLink("Richieste di follow", value: ProfileRoute.requests)
                         NavigationLink("Salvati", value: ProfileRoute.saved)
                         NavigationLink("Inviti agli album", value: ProfileRoute.albumInvitations)
+                        Button("Foto profilo") { editingAvatar = true }
                     }
                     Section {
                         if let message = coordinator.profileError {
@@ -161,8 +167,27 @@ struct FeedView: View {
                     }
                 }
                 .sheet(isPresented: $editingProfile) { EditProfileView() }
+                .sheet(isPresented: $editingAvatar) {
+                    if let id = me?.id { ProfileAvatarEditor(id: id) }
+                }
             }
-            .tabItem { Label("Profilo", systemImage: "person.crop.circle") }
+            .tabItem {
+                if let tabAvatar {
+                    Image(uiImage: tabAvatar).renderingMode(.original).accessibilityLabel("Profilo")
+                } else {
+                    Image(systemName: "person.crop.circle").accessibilityLabel("Profilo")
+                }
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { coordinator.refreshAvatars() }
+        }
+        .task(id: "\(me?.id ?? "")-\(coordinator.avatarGeneration)-\(coordinator.connectionGeneration)") {
+            tabAvatar = nil
+            guard let id = me?.id, let bytes = try? await coordinator.avatar(id: id),
+                  !Task.isCancelled, let image = PhotoPreparation.thumbnail(data: bytes, maxPixelSize: 192)
+            else { return }
+            tabAvatar = circularTabAvatar(image)
         }
         .sheet(item: $storySelection, onDismiss: { coordinator.finishStoryPlayback() }) { selected in
             StoryPlayer(stories: selected.stories, selectedId: selected.selectedId)
@@ -174,15 +199,24 @@ struct PostRow: View {
     let post: FeedPost
     let author: FeedProfile?
     var onRemoveBookmark: (() -> Void)? = nil
+    @EnvironmentObject private var coordinator: AuthCoordinator
     @State private var revealed = false
+    @State private var showingComments = false
+    @State private var showingReaction = false
+    @State private var reaction: PostReaction?
+
+    private var contentVisible: Bool { post.content_warning?.isEmpty != false || revealed }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let author {
                 NavigationLink(value: author.id) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(author.display_name.isEmpty ? author.username : author.display_name).font(.headline)
-                        Text("@\(author.username)").font(.subheadline)
+                    HStack(spacing: 10) {
+                        ProfileAvatar(id: author.id, size: 36)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(author.display_name.isEmpty ? author.username : author.display_name).font(.headline)
+                            Text("@\(author.username)").font(.subheadline)
+                        }
                     }
                     .foregroundStyle(.primary)
                     .frame(minHeight: 44, alignment: .leading)
@@ -204,58 +238,77 @@ struct PostRow: View {
                 .buttonStyle(.borderless)
                 .accessibilityHint(revealed ? "Nasconde testo e foto del post." : "Mostra testo e foto del post.")
             }
-            if post.content_warning?.isEmpty != false || revealed {
+            if contentVisible {
                 if !post.body.isEmpty { Text(post.body).textSelection(.enabled) }
                 if let poll = post.poll {
                     PostPollView(post: post, poll: poll)
                 }
-                ForEach(post.attachments) { media in
-                    if media.media_type?.hasPrefix("image/") == true {
-                        PrivatePostImage(path: media.media_path, alt: media.alt)
-                        if let caption = media.caption, !caption.isEmpty { Text(caption).font(.subheadline) }
-                    } else {
-                        Label("Allegato non ancora disponibile nell’app", systemImage: "paperclip")
-                            .font(.footnote).foregroundStyle(.primary)
-                    }
-                }
-                if post.collaboration?.post_id == post.id {
-                    NavigationLink {
-                        PostAlbumView(post: post)
-                    } label: {
-                        Label("Album condiviso", systemImage: "photo.on.rectangle")
-                            .frame(minHeight: 44)
-                    }
-                    .buttonStyle(.borderless)
-                }
-                if post.kind == "post" {
-                    PostCommentsDisclosure(post: post)
-                    PostReactionDisclosure(post: post)
+                if !post.attachments.isEmpty {
+                    PostAttachmentsView(attachments: post.attachments)
                 }
             }
             if post.kind == "post" {
-                BookmarkButton(post: post, onRemove: onRemoveBookmark)
+                HStack(spacing: 8) {
+                    if contentVisible {
+                        Button { showingComments.toggle() } label: {
+                            PostActionIcon(symbol: showingComments ? "bubble.fill" : "bubble")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(showingComments ? "Nascondi commenti" : "Mostra commenti")
+                        .accessibilityIdentifier("post-comments")
+                        .disabled(coordinator.publishingCommentIds.contains(post.id))
+
+                        Button { showingReaction.toggle() } label: {
+                            PostActionIcon(symbol: reaction?.symbol ?? "face.smiling")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(reaction.map { "Reazione privata: \($0.label)" } ?? "Reazione privata")
+                        .accessibilityIdentifier("post-reaction")
+                        .disabled(coordinator.updatingReactions.contains(post.id))
+
+                        if post.collaboration?.post_id == post.id {
+                            NavigationLink {
+                                PostAlbumView(post: post)
+                            } label: {
+                                PostActionIcon(symbol: "photo.on.rectangle")
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel("Album condiviso")
+                            .accessibilityIdentifier("post-album")
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    BookmarkButton(post: post, onRemove: onRemoveBookmark)
+                }
+                if contentVisible && showingComments {
+                    PostCommentsList(post: post).id(coordinator.feedGeneration)
+                }
+                if contentVisible && showingReaction {
+                    PostReactionPicker(post: post, reaction: $reaction).id(coordinator.feedGeneration)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onChange(of: post.content_warning) { _, _ in revealed = false }
+        .onChange(of: contentVisible) { _, visible in
+            if !visible {
+                showingComments = false
+                showingReaction = false
+                reaction = nil
+            }
+        }
+        .onChange(of: coordinator.feedGeneration) { _, _ in reaction = nil }
     }
 }
 
-private struct PostReactionDisclosure: View {
-    @EnvironmentObject private var coordinator: AuthCoordinator
-    let post: FeedPost
-    @State private var expanded = false
+private struct PostActionIcon: View {
+    let symbol: String
 
     var body: some View {
-        Button(expanded ? "Nascondi reazione" : "Reazione privata", systemImage: "face.smiling") {
-            expanded.toggle()
-        }
-        .buttonStyle(.borderless)
-        .disabled(coordinator.updatingReactions.contains(post.id))
-        .frame(minHeight: 44)
-        if expanded {
-            PostReactionPicker(post: post).id(coordinator.feedGeneration)
-        }
+        Image(systemName: symbol)
+            .font(.body.weight(.medium))
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 }
 
@@ -263,7 +316,7 @@ private struct PostReactionPicker: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     @Environment(\.scenePhase) private var scenePhase
     let post: FeedPost
-    @State private var reaction: PostReaction?
+    @Binding var reaction: PostReaction?
     @State private var loaded = false
     @State private var error: String?
     @State private var request = 0
@@ -274,15 +327,16 @@ private struct PostReactionPicker: View {
                 if loaded {
                     Menu {
                         ForEach(PostReaction.allCases) { choice in
-                            Button("\(choice.rawValue) \(choice.label)") { Task { await update(choice) } }
+                            Button { Task { await update(choice) } } label: {
+                                Label(choice.label, systemImage: choice.symbol)
+                            }
                         }
                         if reaction != nil {
                             Button("Rimuovi reazione", role: .destructive) { Task { await update(nil) } }
                         }
                     } label: {
-                        Label(reaction.map { "Reazione: \($0.label)" } ?? "Scegli reazione",
-                              systemImage: "face.smiling")
-                            .frame(minHeight: 44)
+                        PostActionIcon(symbol: "ellipsis.circle")
+                            .accessibilityLabel("Scegli reazione")
                     }
                     .buttonStyle(.borderless)
                     .disabled(coordinator.updatingReactions.contains(post.id))
@@ -343,13 +397,13 @@ private struct BookmarkButton: View {
     var body: some View {
         let saving = coordinator.updatingBookmarks.contains(post.id)
         let remove = onRemove != nil
-        Button(remove ? "Rimuovi dai salvati" : "Salva post", systemImage: remove ? "bookmark.slash" : "bookmark") {
+        Button {
             Task {
                 message = nil
                 do {
                     try await coordinator.setBookmark(post: post, saved: !remove)
                     if remove { onRemove?() }
-                    message = remove ? "Post rimosso dai salvati." : "Post salvato."
+                    message = nil
                 } catch is CancellationError {
                     return
                 } catch let error as APIError where error.mayHaveCommitted {
@@ -358,10 +412,15 @@ private struct BookmarkButton: View {
                     message = "Non riesco ad aggiornare i salvati."
                 }
             }
+        } label: {
+            PostActionIcon(symbol: remove ? "bookmark.slash" :
+                            coordinator.confirmedBookmarks.contains(post.id) ? "bookmark.fill" : "bookmark")
         }
         .buttonStyle(.borderless)
+        .accessibilityLabel(remove ? "Rimuovi dai salvati" :
+                            coordinator.confirmedBookmarks.contains(post.id) ? "Post salvato" : "Salva post")
+        .accessibilityIdentifier("post-bookmark")
         .disabled(saving)
-        .frame(minHeight: 44)
         if let message { Text(message).font(.footnote) }
     }
 }
@@ -437,24 +496,6 @@ private struct SavedPostsList: View {
         loaded = false
         failed = false
         request += 1
-    }
-}
-
-private struct PostCommentsDisclosure: View {
-    @EnvironmentObject private var coordinator: AuthCoordinator
-    let post: FeedPost
-    @State private var expanded = false
-
-    var body: some View {
-        Button(expanded ? "Nascondi commenti" : "Mostra commenti", systemImage: "bubble") {
-            expanded.toggle()
-        }
-        .buttonStyle(.borderless)
-        .disabled(coordinator.publishingCommentIds.contains(post.id))
-        .frame(minHeight: 44)
-        if expanded {
-            PostCommentsList(post: post).id(coordinator.feedGeneration)
-        }
     }
 }
 
@@ -610,14 +651,14 @@ enum PhotoPreparation {
     enum PreparationError: Error { case invalidImage }
 
     /// Decode/re-encode away from SwiftUI's actor; only immutable JPEG bytes cross back.
-    static func prepareJPEG(data: Data) async throws -> Data {
+    static func prepareJPEG(data: Data, maxPixelSize: Int = 1600, maxBytes: Int = 3 * 1024 * 1024) async throws -> Data {
         try Task.checkCancellation()
         guard data.count <= 32 * 1024 * 1024 else { throw PreparationError.invalidImage }
         let worker = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
-            guard let image = thumbnail(data: data),
+            guard let image = thumbnail(data: data, maxPixelSize: maxPixelSize),
                   let jpeg = image.jpegData(compressionQuality: 0.8),
-                  jpeg.count <= 3 * 1024 * 1024 else {
+                  jpeg.count <= maxBytes else {
                 throw PreparationError.invalidImage
             }
             try Task.checkCancellation()
@@ -632,12 +673,12 @@ enum PhotoPreparation {
         }
     }
 
-    static func thumbnail(data: Data) -> UIImage? {
+    static func thumbnail(data: Data, maxPixelSize: Int = 1600) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
                 kCGImageSourceCreateThumbnailWithTransform: true,
-                kCGImageSourceThumbnailMaxPixelSize: 1600,
+                kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
                 kCGImageSourceShouldCacheImmediately: true,
               ] as CFDictionary) else { return nil }
         return UIImage(cgImage: cgImage)

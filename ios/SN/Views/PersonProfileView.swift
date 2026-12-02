@@ -13,6 +13,7 @@ struct PersonProfileView: View {
         List {
             if let profile = timeline.profile {
                 Section {
+                    ProfileAvatar(id: profile.id, size: 64)
                     Text(profile.display_name.isEmpty ? profile.username : profile.display_name)
                         .font(.title2.bold()).textSelection(.enabled)
                     Text("@\(profile.username)")

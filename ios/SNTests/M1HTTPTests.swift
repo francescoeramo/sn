@@ -24,6 +24,22 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testAvatarRefreshesThePrivateCacheAfterReplacementAndRemoval() async throws {
+        let coordinator = M1HTTPFixture.coordinator()
+        let id = M1HTTPFixture.userId
+        await coordinator.restore()
+        let empty = try await coordinator.avatar(id: id)
+        XCTAssertTrue(empty.isEmpty)
+        let bytes = Data([0xff, 0xd8, 0xff, 0xff, 0xd9])
+        try await coordinator.updateAvatar(jpeg: bytes)
+        let replacement = try await coordinator.avatar(id: id)
+        XCTAssertEqual(replacement, bytes)
+        try await coordinator.updateAvatar(jpeg: nil)
+        let removed = try await coordinator.avatar(id: id)
+        XCTAssertTrue(removed.isEmpty)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testAlbumInvitationsAndCollaboratorPermissionsUseBearer() async throws {
         let coordinator = M1HTTPFixture.coordinator(screen: "album-permissions")
         await coordinator.restore()

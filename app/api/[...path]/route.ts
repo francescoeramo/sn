@@ -1,3 +1,4 @@
+import { nativeAvatar, setNativeAvatar, removeNativeAvatar } from '@/lib/server/native-avatar';
 import { nativeAlbumCollaborators, nativeAlbumInvitations, requireAlbumOwner } from '@/lib/server/native-collaboration';
 import { nativeAlbum } from '@/lib/server/native-albums';
 import { nativeSearch } from '@/lib/server/native-search';
@@ -177,6 +178,12 @@ export async function GET(request: NextRequest, { params }: Context) {
     if (route === 'auth/sessions') {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
+    }
+    if (route === 'native/avatar') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      return await nativeAvatar(subject, id);
     }
     if (route === 'native/relationship') {
       requireBearer(request);
@@ -547,6 +554,8 @@ export async function POST(request: NextRequest, { params }: Context) {
       route === 'native/post/reaction' ||
       route === 'native/post/comments' ||
       route === 'native/profile' ||
+      route === 'native/avatar' ||
+      route === 'native/avatar/remove' ||
       route === 'native/post' ||
       route === 'native/story' ||
       route === 'native/story/view' ||
@@ -554,6 +563,14 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/avatar') {
+      await setNativeAvatar(nativeIdentity!, request);
+      return json({ ok: true });
+    }
+    if (route === 'native/avatar/remove') {
+      await removeNativeAvatar(nativeIdentity!);
+      return json({ ok: true });
+    }
     if (route === 'native/relationship') {
       const value = relationshipInput.parse(await body(request));
       return json(await changeNativeRelationship(nativeIdentity!, value));

@@ -237,6 +237,9 @@ actor MockAPI: APIClientProtocol {
         await withCheckedContinuation { mediaStarted = $0 }
     }
     func releaseMedia() { holdMedia = false; mediaGate?.resume(); mediaGate = nil }
+    func avatar(accessToken: String, id: String) async throws -> Data { Data() }
+    func updateAvatar(accessToken: String, jpeg: Data?) async throws {}
+
     func media(accessToken: String, path: String) async throws -> Data {
         mediaCount += 1
         let result = mediaResult

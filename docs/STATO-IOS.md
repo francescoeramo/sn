@@ -8,6 +8,28 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Feed a icone, carosello e foto profilo — 2 dicembre 2026
+
+Le azioni del post e la barra inferiore mostrano icone con etichette
+accessibili. I post con più allegati hanno un carosello a pagine, nominato
+Carosello per la lingua italiana e Carousel per l’inglese. L’album condiviso
+resta la raccolta collaborativa. Le didascalie seguono la pagina selezionata.
+
+La foto profilo si può impostare o rimuovere da Profilo → Foto profilo.
+Compare accanto all’autore, nei profili e nella barra personale. Il client
+riduce la foto a una miniatura JPEG da 192 pixel e la conserva solo in RAM
+durante la sessione. Il server include la foto in esportazione e la rimuove
+in cascata con il profilo. La migrazione `20261202185404_profile_avatars.sql`
+è stata applicata con autorizzazione a `sndb`. Il catalogo remoto conferma RLS,
+quattro policy e lettura anonima negata.
+
+262 test server, 120 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Sei controlli iPhone in chiaro e scuro superati per icone, foto nella barra,
+accesso al profilo e cambio di pagina del carosello. Tema e avvio normale
+ripristinati. Esecuzione `scripts/check-ios-person.py --feed-ui`.
+[Rapporto UI](evidence/ios-feed-icons-avatar-carousel-2026-12-02.json).
+Il picker reale e il flusso foto con più account restano da verificare.
+
 ## M3.3 — inviti e permesso di contribuire
 
 Profilo → Inviti agli album permette di accettare o rifiutare gli inviti

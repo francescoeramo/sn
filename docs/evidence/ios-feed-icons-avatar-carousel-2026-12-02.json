@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "scope": "Synthetic icon toolbar, avatar and carousel UI",
+  "checks": [
+    {
+      "name": "dark-feed-avatar_no_text_actions",
+      "passed": true
+    },
+    {
+      "name": "dark-feed-avatar_photo_in_tab",
+      "passed": true
+    },
+    {
+      "name": "dark-feed-avatar_profile_tab_opens",
+      "passed": true
+    },
+    {
+      "name": "light-feed-carousel_no_text_actions",
+      "passed": true
+    },
+    {
+      "name": "light-feed-carousel_first_caption",
+      "passed": true
+    },
+    {
+      "name": "light-feed-carousel_next_caption",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "feed-avatar",
+    "feed-carousel"
+  ]
+}
