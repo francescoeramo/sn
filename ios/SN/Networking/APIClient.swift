@@ -114,6 +114,12 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func readChatMessages(accessToken: String, other: String, receipts: [DirectChatReadReceipt]) async throws {
+        struct Input: Encodable { let user_id: String; let receipts: [DirectChatReadReceipt] }
+        let data = try encoder.encode(Input(user_id: other, receipts: receipts))
+        _ = try await request(path: "/api/native/chat/receipts", method: "POST", token: accessToken, body: data)
+    }
+
     func chatThread(accessToken: String, other: String, before: PostCursor?) async throws -> Data {
         var components = URLComponents()
         components.path = "/api/native/chat/thread"

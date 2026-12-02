@@ -9,6 +9,9 @@ struct DirectChatView: View {
     @State private var page: ThreadPage?
     @State private var rows: [ThreadRow] = []
     @State private var plaintext: [String: String] = [:]
+    @State private var messageFrames: [String: CGRect] = [:]
+    @State private var viewport = CGRect.zero
+    @State private var acknowledged: Set<DirectChatReadReceipt> = []
     @State private var trusted: Set<String> = []
     @State private var codes: [String] = []
     @State private var devices: [ChatDevice] = []
@@ -43,6 +46,19 @@ struct DirectChatView: View {
     private var canRead: Bool { !trusted.isEmpty && trusted == Set(codes) }
     private var canSend: Bool { canRead && devices.contains(local.device) && page != nil }
 
+    private var visibleReceipts: [DirectChatReadReceipt] {
+        guard canShow && canRead else { return [] }
+        return rows.compactMap { row in
+            guard row.recipient_id == local.device.user_id, row.read_at == nil,
+                  plaintext[row.id] != nil, let frame = messageFrames[row.id],
+                  DirectChatReadReceipt.visible(frame: frame, viewport: viewport),
+                  row.expires_at == nil || date(row.expires_at).map({ $0 > Date() }) == true
+            else { return nil }
+            let receipt = DirectChatReadReceipt(id: row.id, revision: row.encrypted.context.revision ?? 0)
+            return acknowledged.contains(receipt) ? nil : receipt
+        }
+    }
+
     var body: some View {
         List {
             if canShow {
@@ -72,6 +88,10 @@ struct DirectChatView: View {
                                                 .foregroundStyle(delivery == .read ? SNAppearance.accent : .secondary)
                                         }
                                     }
+                                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                                        messageFrames[row.id] = $0
+                                    }
+                                    .onDisappear { messageFrames[row.id] = nil }
                                 }
                             }
                         }
@@ -101,6 +121,8 @@ struct DirectChatView: View {
             Button("Aggiorna", systemImage: "arrow.clockwise") { request += 1 }.disabled(sending)
         }
         .task(id: request) { await load(older: false) }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { viewport = $0 }
+        .task(id: visibleReceipts) { await sendReadReceipts() }
         .onDisappear {
             loadID = UUID()
             clear()
@@ -193,6 +215,19 @@ struct DirectChatView: View {
         }
     }
 
+    private func sendReadReceipts() async {
+        guard !visibleReceipts.isEmpty else { return }
+        do {
+            try await Task.sleep(for: .milliseconds(300))
+            let batch = Array(visibleReceipts.prefix(30))
+            guard !batch.isEmpty else { return }
+            try await coordinator.readChatMessages(other: contact.id, receipts: batch)
+            acknowledged.formUnion(batch)
+        } catch {
+            // The same revision can be acknowledged on a subsequent appearance.
+        }
+    }
+
     private func openCurrentMessages() {
         var opened: [String: String] = [:]
         if canRead {
@@ -204,7 +239,7 @@ struct DirectChatView: View {
         plaintext = opened
     }
 
-    private func clearText(_ row: ThreadRow, now: Date) -> String {
+    private func clearText(_ row: ThreadRow, now: Date) -> String? {
         let context = row.encrypted.context
         guard context.id == row.id, context.sender_id == row.sender_id, context.recipient_id == row.recipient_id,
               Set([row.sender_id, row.recipient_id]) == Set([local.device.user_id, contact.id]),
@@ -212,7 +247,7 @@ struct DirectChatView: View {
               let fingerprint = try? ChatCrypto.fingerprint(row.encrypted.sender),
               trusted.contains(fingerprint),
               let clear = try? ChatCrypto.unseal(device: local, context: context, packet: row.encrypted, now: now)
-        else { return "Messaggio non decifrabile su questo dispositivo." }
+        else { return nil }
         return clear.media == nil ? clear.body : "Allegato cifrato. Aprilo dal web."
     }
 
@@ -227,6 +262,7 @@ struct DirectChatView: View {
         page = nil
         rows = []
         plaintext = [:]
+        messageFrames = [:]
         devices = []
         codes = []
         trusted = []

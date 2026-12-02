@@ -1102,3 +1102,22 @@ it('accepts a bounded encrypted text packet with the authenticated context', asy
   expect((await post('native/chat/thread', 'Bearer valid', payload)).status).toBe(200);
   expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'message', ...payload }, false, fixture.identity);
 });
+
+it('acknowledges only current visible-thread revisions for the recipient', async () => {
+  const other = fixture.story!.id;
+  const id = '00000000-0000-4000-8000-000000000022';
+  const date = '2026-12-02T18:00:00Z';
+  fixture.rows = [
+    { id, created_at: date, ...{ follower_id: 'native-user', following_id: other, revision: 3 } },
+    { id: other, created_at: date, ...{ follower_id: other, following_id: 'native-user' } },
+  ];
+  const route = 'native/chat/receipts';
+  expect((await post(route, undefined, { user_id: other, receipts: [{ id, revision: 3 }] })).status).toBe(401);
+  expect((await post(route, 'Bearer valid', { user_id: other, receipts: [{ id, revision: 3, read: false }] })).status).toBe(400);
+  const receipts = [{ id, revision: 2 }, { id, revision: 3 }, { id, revision: 3 }];
+  expect((await post(route, 'Bearer valid', { user_id: other, receipts })).status).toBe(200);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'recipient_id', 'native-user']);
+  expect(fixture.rpc).toHaveBeenCalledExactlyOnceWith('chat_receipt', {
+    message_id: id, expected_revision: 3, was_read: true,
+  });
+});

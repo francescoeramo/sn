@@ -1,4 +1,4 @@
-import { nativeChatThread, requireNativeChatContact } from '@/lib/server/native-chat-thread';
+import { markNativeChatRead, nativeChatThread, requireNativeChatContact } from '@/lib/server/native-chat-thread';
 import { registerNativeChatDevice } from '@/lib/server/native-chat-device';
 import { nativeChatGroups } from '@/lib/server/native-chat-groups';
 import { nativeCircles, nativeCirclePosts } from '@/lib/server/native-circles';
@@ -595,6 +595,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       route === 'native/profile' ||
       route === 'native/chat/device' ||
       route === 'native/chat/thread' ||
+      route === 'native/chat/receipts' ||
       route === 'native/chat/groups' ||
       route === 'native/circles' ||
       route === 'native/avatar' ||
@@ -606,6 +607,14 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/chat/receipts') {
+      const value = z.strictObject({
+        user_id: userId,
+        receipts: z.array(z.strictObject({ id: userId, revision: z.number().int().nonnegative() })).min(1).max(30),
+      }).parse(await body(request));
+      await markNativeChatRead(nativeIdentity!, value.user_id, value.receipts);
+      return json({ ok: true });
+    }
     if (route === 'native/chat/thread') {
       const value = encryptedMessageInput.omit({ media_path: true }).strict().parse(await body(request));
       const { context } = value.encrypted;

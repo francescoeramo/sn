@@ -390,6 +390,17 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/chat/receipts" {
+                struct Payload: Decodable {
+                    struct Receipt: Decodable { let id: String; let revision: Int }
+                    let user_id: String
+                    let receipts: [Receipt]
+                }
+                let input = try JSONDecoder().decode(Payload.self, from: Self.requestBody(request))
+                guard request.httpMethod == "POST", input.user_id == Self.peerId,
+                      input.receipts.count == 1, input.receipts[0].revision == 0
+                else { throw URLError(.badServerResponse) }
+                payload = ["ok": true]
             } else if url.path == "/api/native/chat/thread" {
                 guard request.httpMethod == "POST", let stored = Self.control.chatThread,
                       var thread = try JSONSerialization.jsonObject(with: stored) as? [String: Any],

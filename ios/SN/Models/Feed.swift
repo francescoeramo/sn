@@ -198,6 +198,18 @@ struct PostPollInput: Encodable, Sendable {
     }
 }
 
+struct DirectChatReadReceipt: Encodable, Hashable, Sendable {
+    let id: String
+    let revision: Int
+
+    static func visible(frame: CGRect, viewport: CGRect) -> Bool {
+        guard frame.width > 0, frame.height > 0, viewport.width > 0, viewport.height > 0 else { return false }
+        let overlap = frame.intersection(viewport)
+        guard !overlap.isNull else { return false }
+        return overlap.width * overlap.height >= frame.width * min(frame.height, viewport.height) * 0.6
+    }
+}
+
 enum DirectChatDelivery: Equatable {
     case sent, delivered, read
 

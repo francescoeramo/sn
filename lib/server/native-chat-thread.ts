@@ -61,3 +61,30 @@ export async function nativeChatThread(subject: Identity, other: string, before?
     nextCursor: messages.length > 30 && last ? { created_at: last.created_at, post_id: last.id } : null,
   };
 }
+
+export async function markNativeChatRead(
+  subject: Identity,
+  other: string,
+  receipts: { id: string; revision: number }[],
+) {
+  await requireNativeChatContact(subject, other);
+  const { db, user } = subject;
+  const ids = [...new Set(receipts.map(({ id }) => id))];
+  const [states, hidden] = await Promise.all([
+    db.from('message_states').select('id,revision')
+      .eq('sender_id', other).eq('recipient_id', user.id).eq('retention', 'synced')
+      .is('deleted_at', null).is('read_at', null).in('id', ids).then(checked),
+    db.from('hidden_messages').select('message_id').eq('user_id', user.id).in('message_id', ids).then(checked),
+  ]);
+  const hiddenIds = new Set(hidden.map((row) => row.message_id));
+  const revisions = new Map(states.map((row) => [row.id, row.revision]));
+  const acknowledged = new Set<string>();
+  for (const receipt of receipts) {
+    if (hiddenIds.has(receipt.id) || acknowledged.has(receipt.id) ||
+        revisions.get(receipt.id) !== receipt.revision) continue;
+    checked(await db.rpc('chat_receipt', {
+      message_id: receipt.id, expected_revision: receipt.revision, was_read: true,
+    }));
+    acknowledged.add(receipt.id);
+  }
+}

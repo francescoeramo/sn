@@ -216,6 +216,10 @@ async def run(args):
                             await tap_word('persona')
                             text, _, _, _ = await snapshot('untrusted-thread')
                             check(prefix + '_text_hidden_before_confirmation', 'saluto cifrato' not in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            check(prefix + '_no_receipt_before_confirmation',
+                                  '/api/native/chat/receipts' not in network['requests'])
                             await tap_word('conferma')
                             text, _, _, _ = await snapshot('trusted-thread')
                             check(prefix + '_decrypted', 'saluto cifrato di prova' in text)
@@ -228,6 +232,7 @@ async def run(args):
                                 network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
                             paths = network['requests']
                             check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_one_visible_receipt', paths.count('/api/native/chat/receipts') == 1)
                             check(prefix + '_sent_once_and_reread', paths.count('/api/native/chat/thread') == 1
                                   and sum(path.startswith('/api/native/chat/thread?') for path in paths) == 2)
                             continue

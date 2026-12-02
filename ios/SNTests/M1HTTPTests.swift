@@ -7,6 +7,15 @@ import FoundationNetworking
 
 @MainActor
 final class M1HTTPTests: XCTestCase {
+    func testDirectChatReceiptRequiresVisibleMessageArea() {
+        let viewport = CGRect(x: 0, y: 0, width: 400, height: 600)
+        let visible = CGRect(x: 0, y: 100, width: 350, height: 100)
+        let mostlyHidden = CGRect(x: 0, y: 575, width: 350, height: 100)
+        XCTAssertTrue(DirectChatReadReceipt.visible(frame: visible, viewport: viewport))
+        XCTAssertFalse(DirectChatReadReceipt.visible(frame: mostlyHidden, viewport: viewport))
+        XCTAssertFalse(DirectChatReadReceipt.visible(frame: visible, viewport: .zero))
+    }
+
     func testDirectChatDeliveryFollowsReceiptPrecedence() {
         XCTAssertEqual(DirectChatDelivery(deliveredAt: nil, readAt: nil), .sent)
         XCTAssertEqual(DirectChatDelivery(deliveredAt: "date", readAt: nil), .delivered)

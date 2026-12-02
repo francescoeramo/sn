@@ -14,6 +14,7 @@ actor MockAPI: APIClientProtocol {
     }
     func publishComment(accessToken: String, postId: String, text: String) async throws {}
 
+    func readChatMessages(accessToken: String, other: String, receipts: [DirectChatReadReceipt]) async throws {}
     func chatThread(accessToken: String, other: String, before: PostCursor?) async throws -> Data { Data() }
     func sendChatText(accessToken: String, encryptedMessage: Data) async throws {}
 

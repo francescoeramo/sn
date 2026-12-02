@@ -703,6 +703,13 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func readChatMessages(other: String, receipts: [DirectChatReadReceipt]) async throws {
+        guard mutualContactIds.contains(other) else { throw CancellationError() }
+        try await write { [api] token in
+            try await api.readChatMessages(accessToken: token, other: other, receipts: receipts)
+        }
+    }
+
     func chatThread(other: String, before: PostCursor?) async throws -> Data {
         guard mutualContactIds.contains(other) else { throw CancellationError() }
         let generation = feedGeneration
