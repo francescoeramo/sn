@@ -50,7 +50,7 @@ async def run(args):
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
                     if args.chat_thread:
-                        cases = [('light', 'chat-thread'), ('light', 'chat-image'), ('light', 'chat-compose')]
+                        cases = [('light', 'chat-thread'), ('light', 'chat-image'), ('light', 'chat-compose'), ('light', 'chat-manage')]
                         report['scope'] = 'Synthetic direct encrypted conversation UI'
                     if args.chat_device:
                         cases = [('light', 'chat-device')]
@@ -138,10 +138,11 @@ async def run(args):
                             report['marker_signals'] = {token: token in signal for token in ['collaudo', 'dati', 'locali', 'persona', '085']}
                             raise ValueError('Fixture portrait marker missing; screenshot discarded, no touches.')
 
-                        async def tap_word(word, below_banner=False, last=False, dialog=False, switch=False):
+                        async def tap_word(word, below_banner=False, last=False, dialog=False, switch=False, hold=.05):
                             _, words, width, height = await snapshot(('confirm-' if dialog else 'before-') + word)
                             aliases = {'segui': {'segui', 'segqui'},
-                                       'immagine': {'immagine', 'apriimmagine'}}.get(word, {word})
+                                       'immagine': {'immagine', 'apriimmagine'},
+                                       'ora': {'ora', '1ora'}}.get(word, {word})
                             matches = [w for w in words if w['text'].strip().lower() in aliases
                                        and (not below_banner or int(w['top']) > height * .17)
                                        and (not dialog or height * .36 < int(w['top']) < height * .60)]
@@ -151,7 +152,7 @@ async def run(args):
                             x = round(center_x * 65535 / width)
                             y = round((int(target['top']) + int(target['height']) / 2) * 65535 / height)
                             await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
-                            await asyncio.sleep(.05)
+                            await asyncio.sleep(hold)
                             await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, y)
                             await asyncio.sleep(.5)
 
@@ -243,6 +244,23 @@ async def run(args):
                                 check(prefix + '_one_ciphertext_read', sum(
                                       path.startswith('/api/media?') for path in network['requests']) == 1)
                                 continue
+                            if mode == 'chat-manage':
+                                check(prefix + '_timestamp_shown', bool(re.search(r'\b\d{1,2}:00\b', text)))
+                                await tap_word('temporanei')
+                                await tap_word('ora')
+                                text, _, _, _ = await snapshot('timer-enabled')
+                                check(prefix + '_timer_reloaded', 'nuovi messaggi' in text and re.search(r'\b1\s*ora\b', text))
+                                await tap_word('persona', last=True, hold=.85)
+                                await tap_word('elimina')
+                                await tap_word('me')
+                                text, _, _, _ = await snapshot('hidden-message')
+                                check(prefix + '_deleted_for_self', 'saluto cifrato di prova' not in text)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                paths = network['requests']
+                                check(prefix + '_one_timer_change', paths.count('/api/native/chat/settings') == 1)
+                                check(prefix + '_one_deletion', paths.count('/api/native/chat/delete') == 1)
+                                continue
                             if mode == 'chat-compose':
                                 await scroll_to('campione', 'before-photo-compose')
                                 await tap_word('campione')
@@ -251,6 +269,16 @@ async def run(args):
                                 await tap_word('riprova')
                                 text, _, _, _ = await snapshot('retried-photo')
                                 check(prefix + '_photo_delivered', 'consegnato' in text)
+                                await scroll_to('immagine', 'before-opening-sent-photo')
+                                await tap_word('immagine')
+                                await snapshot('opened-sent-photo')
+                                screenshot = args.output / (prefix + '-opened-sent-photo.png')
+                                pixel = subprocess.run(
+                                    ['magick', str(screenshot), '-gravity', 'center', '-crop', '85%x75%+0+0',
+                                     '+repage', '-scale', '1x1!', '-format', '%[fx:g-r]', 'info:'],
+                                    capture_output=True, check=True, timeout=10,
+                                )
+                                check(prefix + '_sent_photo_decrypted', float(pixel.stdout) > .025)
                                 async with await HouseArrestService.create(lockdown, bundle) as files:
                                     network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
                                 paths = network['requests']

@@ -46,7 +46,7 @@ struct ChatDeviceSetupView: View {
             #if DEBUG
             if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
                 let screen = ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]
-                if ["chat-thread", "chat-image", "chat-compose"].contains(screen) {
+                if ["chat-thread", "chat-image", "chat-compose", "chat-manage"].contains(screen) {
                     device = try? seedThread(withImage: screen == "chat-image")
                     registered = device != nil
                 }

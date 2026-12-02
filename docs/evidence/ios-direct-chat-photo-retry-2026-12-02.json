@@ -1,0 +1,161 @@
+{
+  "status": "passed",
+  "scope": "Synthetic direct encrypted conversation UI",
+  "checks": [
+    {
+      "name": "light-chat-thread_target_messaggi",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_target_persona",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_text_hidden_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_no_receipt_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_target_conferma",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_decrypted",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_target_messaggio",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_target_invia",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_sent_and_decrypted",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_delivery_shown",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_one_visible_receipt",
+      "passed": true
+    },
+    {
+      "name": "light-chat-thread_sent_once_and_reread",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_target_messaggi",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_target_persona",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_text_hidden_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_no_receipt_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_target_conferma",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_decrypted",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_no_image_prefetch",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_target_immagine",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_rendered_image",
+      "passed": true
+    },
+    {
+      "name": "light-chat-image_one_ciphertext_read",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_target_messaggi",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_target_persona",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_text_hidden_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_no_receipt_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_target_conferma",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_decrypted",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_target_campione",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_target_invia",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_target_riprova",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_photo_delivered",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_target_immagine",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_sent_photo_decrypted",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_reused_uploaded_attachment",
+      "passed": true
+    },
+    {
+      "name": "light-chat-compose_retried_once",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "chat-thread",
+    "chat-image",
+    "chat-compose"
+  ]
+}

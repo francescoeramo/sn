@@ -8,6 +8,13 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Ripresa dopo la gestione della chat diretta — 2 dicembre 2026
+
+La chat nativa è in grado di inviare foto cifrate, impostare la durata,
+eliminare messaggi, mostrare gli orari e recuperare un invio ambiguo.
+Il prossimo incremento può collegare le buste cifrate di gruppo.
+[Stato e verifiche](STATO-IOS.md).
+
 ## Ripresa dopo ricevute e immagini — 2 dicembre 2026
 
 La chat nativa mostra gli stati, invia ricevute solo per i messaggi

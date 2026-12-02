@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "scope": "Synthetic direct encrypted conversation UI",
+  "checks": [
+    {
+      "name": "light-chat-manage_target_messaggi",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_target_persona",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_text_hidden_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_no_receipt_before_confirmation",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_target_conferma",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_decrypted",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_timestamp_shown",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_target_temporanei",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_target_ora",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_timer_reloaded",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_target_persona",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_target_elimina",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_target_me",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_deleted_for_self",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_one_timer_change",
+      "passed": true
+    },
+    {
+      "name": "light-chat-manage_one_deletion",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "chat-manage"
+  ]
+}

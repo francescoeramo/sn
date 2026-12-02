@@ -426,6 +426,27 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                       input.receipts.count == 1, input.receipts[0].revision == 0
                 else { throw URLError(.badServerResponse) }
                 payload = ["ok": true]
+            } else if url.path == "/api/native/chat/settings" || url.path == "/api/native/chat/delete" {
+                guard request.httpMethod == "POST", let stored = Self.control.chatThread,
+                      var thread = try JSONSerialization.jsonObject(with: stored) as? [String: Any],
+                      let input = try JSONSerialization.jsonObject(with: Self.requestBody(request)) as? [String: Any],
+                      input["user_id"] as? String == Self.peerId else { throw URLError(.badServerResponse) }
+                if url.path.hasSuffix("/settings") {
+                    guard let temporary = input["temporary"] as? Bool, let duration = input["duration"] as? Int,
+                          [3600, 10800, 86400, 172800, 604800, 2592000].contains(duration)
+                    else { throw URLError(.badServerResponse) }
+                    thread["ttl"] = temporary ? duration : 0
+                } else {
+                    guard let id = input["message_id"] as? String, let everyone = input["everyone"] as? Bool,
+                          var messages = thread["messages"] as? [[String: Any]],
+                          let index = messages.firstIndex(where: { $0["id"] as? String == id }),
+                          !everyone || messages[index]["sender_id"] as? String == Self.userId
+                    else { throw URLError(.badServerResponse) }
+                    messages.remove(at: index)
+                    thread["messages"] = messages
+                }
+                Self.control.seedDirectThread(try JSONSerialization.data(withJSONObject: thread))
+                payload = ["ok": true]
             } else if url.path == "/api/native/chat/thread" {
                 let body = try Self.requestBody(request)
                 guard request.httpMethod == "POST", let stored = Self.control.chatThread,
@@ -659,7 +680,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     "me": ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1"],
                     "profiles": [["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"]],
                     "posts": page, "nextCursor": Self.timestamp, "nextPostId": page.last!["id"]!]
-                if ["advanced-collaboration", "chat-thread", "chat-image", "chat-compose"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
+                if ["advanced-collaboration", "chat-thread", "chat-image", "chat-compose", "chat-manage"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
                     payload["profiles"] = [
                         ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"],
                         ["id": Self.peerId, "username": "persona", "display_name": "Persona di collaudo", "bio": "Contatto sintetico"]]

@@ -8,6 +8,32 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## Chat diretta — composizione foto e gestione dei messaggi
+
+- Il selettore foto prepara un JPEG, che l’app cifra prima del caricamento.
+  È possibile inviare una foto da sola o con testo.
+- La durata dei messaggi temporanei si imposta nella conversazione e si
+  applica ai nuovi invii.
+- Ogni messaggio si può eliminare per sé. L’autore può anche eliminarlo per
+  tutti, con conferma nella schermata.
+- Le righe mostrano data e ora locali e, quando prevista, la scadenza.
+- Dopo una risposta persa, l’app rilegge la chat e può riprovare lo stesso
+  pacchetto con lo stesso ID e lo stesso allegato. Il tentativo richiede i
+  medesimi dispositivi confermati, la stessa durata e una finestra utile.
+  La busta per il recupero resta in memoria nella conversazione.
+
+Le operazioni riusano il contratto cifrato, Storage e le RPC esistenti.
+270 test server, 125 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Su iPhone 37 controlli sintetici hanno verificato anche invio e apertura
+della foto e recupero dopo una risposta persa, con un solo caricamento.
+[Risultati del collaudo foto e recupero](evidence/ios-direct-chat-photo-retry-2026-12-02.json).
+Altri 16 controlli sintetici hanno verificato orario, modifica della
+durata ed eliminazione per sé. Tema e avvio normale ripristinati.
+[Risultati del collaudo gestione chat](evidence/ios-direct-chat-management-2026-12-02.json).
+
+Rimangono il collaudo con due account su Supabase, il selettore foto reale
+e le buste cifrate di gruppo.
+
 ## Chat diretta — stati, ricevute e apertura delle immagini
 
 I messaggi in uscita mostrano Inviato, Consegnato o Letto. Alla rilettura
