@@ -1,3 +1,4 @@
+import PhotosUI
 import SNChatCrypto
 import SwiftUI
 import UIKit
@@ -24,6 +25,9 @@ struct DirectChatView: View {
     @State private var deletion: ThreadRow?
     private static let durations = [0, 3600, 10800, 86400, 172800, 604800, 2592000]
     private static let durationLabels = ["Disattivati", "1 ora", "3 ore", "1 giorno", "2 giorni", "1 settimana", "30 giorni"]
+    @State private var selection: PhotosPickerItem?
+    @State private var photo: Data?
+    @State private var preparingPhoto = false
     @State private var draft = ""
     @State private var loading = true
     @State private var sending = false
@@ -156,12 +160,21 @@ struct DirectChatView: View {
                     }
                 }
                 if canSend {
+                    PhotosPicker(selection: $selection, matching: .images) {
+                        Label("Allega foto", systemImage: "photo.badge.plus")
+                    }
+                    .disabled(preparingPhoto || changing || sending || loading || uncertain != nil)
+                    if preparingPhoto { ProgressView("Preparazione foto…") }
+                    if photo != nil {
+                        Button("Rimuovi foto", systemImage: "xmark.circle") { clearPhoto() }
+                            .disabled(sending || uncertain != nil)
+                    }
                     TextField("Messaggio", text: $draft, axis: .vertical)
                         .lineLimit(1...4)
                         .disabled(sending || uncertain != nil)
                     if text.utf16.count > 2000 { Text("Usa al massimo 2000 caratteri.") }
                     Button("Invia") { Task { await send() } }
-                        .disabled(changing || sending || loading || uncertain != nil || text.isEmpty || text.utf16.count > 2000)
+                        .disabled(changing || sending || loading || uncertain != nil || preparingPhoto || (text.isEmpty && photo == nil) || text.utf16.count > 2000)
                 }
                 if loading || sending { ProgressView(sending ? "Invio…" : "Caricamento…") }
                 if let message { Text(message).font(.footnote) }
@@ -183,6 +196,7 @@ struct DirectChatView: View {
                 Button("Elimina per tutti", role: .destructive) { Task { await delete(row, everyone: true) } }
             }
         }
+        .task(id: selection) { await preparePhoto(selection) }
         .task(id: request) { await load(older: false) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { viewport = $0 }
         .task(id: visibleReceipts) { await sendReadReceipts() }
@@ -240,6 +254,7 @@ struct DirectChatView: View {
             if let uncertain, rows.contains(where: { $0.id == uncertain }) {
                 self.uncertain = nil
                 draft = ""
+                clearPhoto()
             }
             message = uncertain == nil ? nil : "Invio in verifica. Aggiorna per controllare se è arrivato."
         } catch {
@@ -279,33 +294,72 @@ struct DirectChatView: View {
     }
 
     private func send() async {
-        guard canShow, canSend, !changing, !sending, !loading, uncertain == nil, !text.isEmpty, text.utf16.count <= 2000,
+        guard canShow, canSend, !changing, !sending, !loading, uncertain == nil, !preparingPhoto, !text.isEmpty || photo != nil, text.utf16.count <= 2000,
               let ttl = page?.ttl, Self.durations.contains(ttl) else { return }
         sending = true
         defer { sending = false }
         let id = UUID().uuidString.lowercased()
+        let ticket = loadID
+        var submitted = false
         do {
             let expiry = ttl > 0 ? ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(ttl))) : nil
             let context = ChatContext(id: id, senderID: local.device.user_id, recipientID: contact.id, expiresAt: expiry)
-            let packet = try ChatCrypto.seal(sender: local, devices: devices, context: context, body: text).sealed
+            let sealed = try ChatCrypto.seal(sender: local, devices: devices, context: context,
+                                             body: text, attachment: photo, mime: "image/jpeg")
+            var path: String?
+            if let bytes = sealed.attachment {
+                let uploaded = try await coordinator.uploadChatAttachment(other: contact.id, ciphertext: bytes)
+                guard canShow, canSend, loadID == ticket else { return }
+                guard uploaded.mime == "application/octet-stream" else { throw APIError.invalidResponse }
+                path = uploaded.path
+            }
             struct SendText: Encodable {
                 let id: String
                 let user_id: String
                 let encrypted: ChatPacket
                 let ttl: Int
+                let media_path: String?
             }
-            let data = try JSONEncoder().encode(SendText(id: id, user_id: contact.id, encrypted: packet, ttl: ttl))
+            let data = try JSONEncoder().encode(SendText(id: id, user_id: contact.id, encrypted: sealed.sealed, ttl: ttl, media_path: path))
+            submitted = true
             try await coordinator.sendChatText(other: contact.id, encryptedMessage: data)
             draft = ""
+            clearPhoto()
             await load(older: false)
         } catch is CancellationError {
             return
-        } catch let error as APIError where error.mayHaveCommitted {
+        } catch let error as APIError where submitted && error.mayHaveCommitted {
             uncertain = id
             await load(older: false)
         } catch {
             message = "Non riesco a inviare il messaggio. Aggiorna e riprova."
         }
+    }
+
+    private func preparePhoto(_ item: PhotosPickerItem?) async {
+        guard let item, canShow, canSend, uncertain == nil else { return }
+        photo = nil
+        preparingPhoto = true
+        defer { if selection == item { preparingPhoto = false } }
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self) else {
+                throw ChatCryptoError.invalidAttachment
+            }
+            let jpeg = try await PhotoPreparation.prepareJPEG(data: data, maxBytes: 3 * 1024 * 1024 - 16)
+            guard !Task.isCancelled, selection == item, canShow, canSend else { return }
+            photo = jpeg
+        } catch {
+            if !Task.isCancelled && selection == item {
+                clearPhoto()
+                message = "Non riesco a preparare la foto."
+            }
+        }
+    }
+
+    private func clearPhoto() {
+        selection = nil
+        photo = nil
+        preparingPhoto = false
     }
 
     private func sendReadReceipts() async {
@@ -409,6 +463,7 @@ struct DirectChatView: View {
         rows = []
         plaintext = [:]
         clearImages()
+        clearPhoto()
         messageFrames = [:]
         devices = []
         codes = []

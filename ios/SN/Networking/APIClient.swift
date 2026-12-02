@@ -147,6 +147,17 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func uploadChatAttachment(accessToken: String, ciphertext: Data) async throws -> UploadedMedia {
+        let boundary = "SN-\(UUID().uuidString)"
+        var body = Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"scope\"\r\n\r\nencrypted-chat\r\n".utf8)
+        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"attachment.bin\"\r\nContent-Type: application/octet-stream\r\n\r\n".utf8))
+        body.append(ciphertext)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        let data = try await request(path: "/api/native/upload", method: "POST", token: accessToken,
+                                     body: body, contentType: "multipart/form-data; boundary=\(boundary)")
+        return try decode(UploadedMedia.self, from: data)
+    }
+
     func sendChatText(accessToken: String, encryptedMessage: Data) async throws {
         struct Receipt: Decodable { let ok: Bool }
         let bytes = try await request(path: "/api/native/chat/thread", method: "POST",

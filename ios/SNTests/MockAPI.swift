@@ -18,6 +18,7 @@ actor MockAPI: APIClientProtocol {
     func chatThread(accessToken: String, other: String, before: PostCursor?) async throws -> Data { Data() }
     func setChatTemporary(accessToken: String, other: String, ttl: Int) async throws {}
     func deleteChatMessage(accessToken: String, other: String, id: String, everyone: Bool) async throws {}
+    func uploadChatAttachment(accessToken: String, ciphertext: Data) async throws -> UploadedMedia { throw APIError.invalidResponse }
     func sendChatText(accessToken: String, encryptedMessage: Data) async throws {}
 
     func registerChatDevice(accessToken: String, publicDevice: Data) async throws {}

@@ -735,6 +735,13 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func uploadChatAttachment(other: String, ciphertext: Data) async throws -> UploadedMedia {
+        guard mutualContactIds.contains(other) else { throw CancellationError() }
+        return try await write { [api] token in
+            try await api.uploadChatAttachment(accessToken: token, ciphertext: ciphertext)
+        }
+    }
+
     func sendChatText(other: String, encryptedMessage: Data) async throws {
         guard mutualContactIds.contains(other) else { throw CancellationError() }
         try await write { [api] token in

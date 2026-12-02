@@ -636,10 +636,11 @@ export async function POST(request: NextRequest, { params }: Context) {
       return json(await mutate({ type: 'delete-message', ...value }, false, subject));
     }
     if (route === 'native/chat/thread') {
-      const value = encryptedMessageInput.omit({ media_path: true }).strict().parse(await body(request));
+      const value = encryptedMessageInput.extend({ media_path: z.templateLiteral([userId, "/", userId]).optional() }).strict().parse(await body(request));
       const { context } = value.encrypted;
       if (context.id !== value.id || context.sender_id !== nativeIdentity!.user.id ||
-          context.recipient_id !== value.user_id || context.retention !== 'synced') {
+          context.recipient_id !== value.user_id || context.retention !== 'synced' ||
+          (value.media_path && !value.media_path.startsWith(`${nativeIdentity!.user.id}/`))) {
         throw new ApiError('Contesto cifrato non valido.', 400);
       }
       await requireNativeChatContact(nativeIdentity!, value.user_id);
