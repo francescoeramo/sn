@@ -37,12 +37,25 @@ export async function nativeChatThread(subject: Identity, other: string, before?
   const devices = checked(deviceResult);
   const settings = checked(settingsResult);
   const page = messages.slice(0, 30);
-  const hidden = page.length ? checked(await db.from('hidden_messages').select('message_id')
-    .eq('user_id', user.id).in('message_id', page.map((row) => row.id))) : [];
+  const ids = page.map((row) => row.id);
+  const [hidden, states] = ids.length ? await Promise.all([
+    db.from('hidden_messages').select('message_id').eq('user_id', user.id).in('message_id', ids).then(checked),
+    db.from('message_states').select('id,revision,delivered_at,read_at,deleted_at').in('id', ids).then(checked),
+  ]) : [[], []];
   const hiddenIds = new Set(hidden.map((row) => row.message_id));
+  const stateById = new Map(states.map((row) => [row.id, row]));
   const last = page.at(-1);
   return {
-    messages: page.filter((row) => !hiddenIds.has(row.id) && row.encrypted?.context?.retention === 'synced'),
+    messages: page.flatMap((row) => {
+      const state = stateById.get(row.id);
+      if (hiddenIds.has(row.id) || row.encrypted?.context?.retention !== 'synced' ||
+          (state && (state.deleted_at || state.revision !== (row.encrypted.context.revision ?? 0)))) return [];
+      return [{
+        ...row,
+        delivered_at: state?.delivered_at ?? null,
+        read_at: state?.read_at ?? null,
+      }];
+    }),
     devices,
     ttl: settings?.temporary ? settings.duration : 0,
     nextCursor: messages.length > 30 && last ? { created_at: last.created_at, post_id: last.id } : null,

@@ -33,6 +33,8 @@ struct DirectChatView: View {
         let recipient_id: String
         let expires_at: String?
         let encrypted: ChatPacket
+        let delivered_at: String?
+        let read_at: String?
     }
 
     private var name: String { contact.display_name.isEmpty ? contact.username : contact.display_name }
@@ -63,6 +65,12 @@ struct DirectChatView: View {
                                         Text(row.sender_id == local.device.user_id ? "Tu" : name)
                                             .font(.caption).foregroundStyle(.secondary)
                                         Text(plaintext[row.id] ?? "Messaggio non decifrabile su questo dispositivo.").textSelection(.enabled)
+                                        if row.sender_id == local.device.user_id {
+                                            let delivery = DirectChatDelivery(deliveredAt: row.delivered_at, readAt: row.read_at)
+                                            Label(delivery.label, systemImage: delivery == .sent ? "checkmark" : "checkmark.checkmark")
+                                                .font(.caption2)
+                                                .foregroundStyle(delivery == .read ? SNAppearance.accent : .secondary)
+                                        }
                                     }
                                 }
                             }

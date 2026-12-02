@@ -198,6 +198,22 @@ struct PostPollInput: Encodable, Sendable {
     }
 }
 
+enum DirectChatDelivery: Equatable {
+    case sent, delivered, read
+
+    init(deliveredAt: String?, readAt: String?) {
+        self = readAt != nil ? .read : deliveredAt != nil ? .delivered : .sent
+    }
+
+    var label: String {
+        switch self {
+        case .sent: "Inviato"
+        case .delivered: "Consegnato"
+        case .read: "Letto"
+        }
+    }
+}
+
 struct NativeChatGroupEntry: Decodable, Identifiable, Sendable {
     let id: String
     let role: String?

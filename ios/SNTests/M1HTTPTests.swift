@@ -7,6 +7,12 @@ import FoundationNetworking
 
 @MainActor
 final class M1HTTPTests: XCTestCase {
+    func testDirectChatDeliveryFollowsReceiptPrecedence() {
+        XCTAssertEqual(DirectChatDelivery(deliveredAt: nil, readAt: nil), .sent)
+        XCTAssertEqual(DirectChatDelivery(deliveredAt: "date", readAt: nil), .delivered)
+        XCTAssertEqual(DirectChatDelivery(deliveredAt: "date", readAt: "date"), .read)
+    }
+
     func testVisitedProfileAndTimelineUseBearerAndCompositeCursor() async throws {
         M1HTTPFixture.control.reset()
         let client = M1HTTPFixture.client()
