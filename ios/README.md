@@ -1,12 +1,21 @@
 # SN per iOS: SwiftUI e xtool
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
-> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
-> [Stato e prossimo passo](../docs/STATO-IOS.md) · [Contratto e prove della pubblicazione](../docs/evidence/ios-advanced-publishing-2026-11-26.md).
-> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
-> I verbali datati precedenti restano storici; prevale lo stato corrente.
+> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
+> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
+> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
+> su Supabase resta aperto. [Stato e verifiche](../docs/STATO-IOS.md) · [Ripresa](../docs/PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
+
+## Verifica della chat diretta — 2 dicembre 2026
+
+Eseguire `bash scripts/check-ios-session.sh` dalla radice e `xtool dev build`
+da `ios/`. Dopo l’installazione USB, eseguire
+`scripts/check-ios-person.py --chat-thread --output /tmp/sn-chat-ui` con il
+Python del venv pymobiledevice3. Le opzioni `--case chat-compose` e
+`--case chat-manage` isolano rispettivamente invio e recupero foto oppure
+orari, timer ed eliminazione per sé. Il runner usa dati sintetici e ripristina
+tema e avvio normale. [Stato e verifiche](../docs/STATO-IOS.md).
 
 ## Compositore avanzato — 26 novembre 2026
 

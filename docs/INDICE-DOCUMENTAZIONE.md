@@ -1,20 +1,21 @@
 # Indice e manutenzione della documentazione
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
-> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
-> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
-> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
-> I verbali datati precedenti restano storici; prevale lo stato corrente.
+> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
+> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
+> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
+> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
-Revisione del 26 novembre 2026. Tutti i Markdown mantenuti del progetto sono stati
-allineati al punto di riferimento iOS; i verbali storici non vengono trasformati
-in nuove prove. I report generati `graphify-out/**/GRAPH_REPORT.md`, le dipendenze
-e gli output di build non sono documenti operativi da riscrivere manualmente.
+Revisione del 2 dicembre 2026. Lo [stato iOS](STATO-IOS.md) raccoglie i risultati
+correnti e rimanda ai rapporti datati. I report generati dal grafo si aggiornano
+con Graphify.
 
 ## Punti di ingresso
 
+- [Chat diretta iOS](STATO-IOS.md#chat-diretta--composizione-foto-e-gestione-dei-messaggi)
+  con stato, limiti e collegamenti ai due rapporti su iPhone.
+- [Antigravity e Gemini](ANTIGRAVITY.md) con il prompt per riprendere dalla chat di gruppo.
 - [Pubblicazione avanzata iOS](evidence/ios-advanced-publishing-2026-11-26.md): carousel, sondaggi e apertura collaborazioni/inviti, prove e limiti.
 
 - [Percorso fino all'App Store](PERCORSO-APP-STORE.md): piano del 14 novembre 2026,
@@ -72,5 +73,4 @@ Le copie nel vault locale mantengono i collegamenti documentali e il filtro
 `tag:#sn/mappa`. Il grafo Graphify per simboli è stato rimosso dal vault per scelta
 dell’utente e non va riesportato. Il grafo nel repository resta separato.
 
-- [Antigravity](ANTIGRAVITY.md): ingresso Gemini, skill condivise e ripresa corrente.
 - [Prova modifica profilo iOS](evidence/ios-profile-edit-2026-11-24.md): installazione, fixture e limiti.

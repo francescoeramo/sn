@@ -1,11 +1,10 @@
 # Sviluppo iOS di SN
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
-> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
-> [Stato e prossimo passo](../STATO-IOS.md) · [Contratto e prove della pubblicazione](../evidence/ios-advanced-publishing-2026-11-26.md).
-> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
-> I verbali datati precedenti restano storici; prevale lo stato corrente.
+> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
+> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
+> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
+> su Supabase resta aperto. [Stato e verifiche](../STATO-IOS.md) · [Ripresa](../PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 Lavora in italiano. Usa il modello configurato nella sessione e completa l'incarico con modifiche piccole e verificabili.
@@ -15,10 +14,8 @@ Leggi AGENTS.md e il manuale come richiesto dal repository. Per iOS carica la sk
 ## Stato e incremento successivo
 
 Leggi [STATO-IOS.md](../STATO-IOS.md) e [PROSSIMA-SESSIONE.md](../PROSSIMA-SESSIONE.md).
-Checkpoint 26 novembre 2026: profili/relazioni e pubblicazione avanzata
-implementati. Leggere lo stato autorevole e il verbale
-`docs/evidence/ios-advanced-publishing-2026-11-26.md` per gate e prossimo incarico.
-M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
+Checkpoint del 2 dicembre 2026. Per riprendere dalla chat di gruppo cifrata
+leggi contratto, prove e gate in docs/STATO-IOS.md.
 Il dettaglio autorevole resta nello stato, senza ripetere le tappe concluse.
 Per Gemini è disponibile anche [GEMINI.md](../../GEMINI.md).
 

@@ -6,11 +6,10 @@ Stato e priorità in [STATO-IOS.md](STATO-IOS.md); pubblicazione avanzata nel
 [verbale dedicato](evidence/ios-advanced-publishing-2026-11-26.md). Le sezioni datate precedenti sono storiche.
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
-> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
-> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
-> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
-> I verbali datati precedenti restano storici; prevale lo stato corrente.
+> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
+> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
+> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
+> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 Revisione iOS al 27 ottobre 2026; i dati cloud e i verbali del 15/19 ottobre restano riferiti alle rispettive verifiche. `PRODUCT.md` contiene i vincoli correnti; i documenti precedenti possono descrivere fasi superate. Nessuna monetizzazione pubblicitaria. Il completamento locale non equivale al collaudo o al deploy cloud.

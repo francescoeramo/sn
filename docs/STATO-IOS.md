@@ -1,11 +1,10 @@
 # Stato iOS — punto di riferimento per le sessioni
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
-> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
-> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
-> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
-> I verbali datati precedenti restano storici; prevale lo stato corrente.
+> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
+> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
+> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
+> su Supabase resta aperto. [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## Chat diretta — composizione foto e gestione dei messaggi

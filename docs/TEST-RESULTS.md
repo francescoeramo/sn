@@ -1,5 +1,20 @@
 # Risultati delle verifiche
 
+## 2 dicembre 2026 — cinque incrementi della chat diretta iOS
+
+`npm run check` ha completato lint, typecheck, 270 test server in 18 file e build
+web. `bash scripts/check-ios-session.sh` ha superato 125 XCTest su Linux. Build
+Darwin e installazione USB riuscite con verifica al 100%.
+
+Su iPhone 37 controlli sintetici hanno coperto testo, ricevute, foto cifrate e
+recupero dopo perdita della risposta. Due richieste d’invio hanno riusato la
+stessa busta cifrata e un solo caricamento. Altri 16 controlli hanno verificato
+orario, modifica della durata ed eliminazione per sé. Tema e avvio normale
+ripristinati. Restano da provare il selettore foto reale, l’eliminazione per
+tutti su iPhone e la chat fra due account Supabase.
+[Foto e recupero](evidence/ios-direct-chat-photo-retry-2026-12-02.json) ·
+[Orari, timer ed eliminazione](evidence/ios-direct-chat-management-2026-12-02.json).
+
 ## 26 novembre 2026 — relazioni native
 
 237 test server/regole in 16 file, lint/typecheck e build web passati. Prima build
@@ -38,11 +53,10 @@ Il proprietario conferma audio/pausa/background/VoiceOver del player M2 esistent
 [Contratto, prove e ripresa](evidence/ios-profile-edit-2026-11-24.md).
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 26 novembre 2026:** profili e relazioni implementati;
-> compositore avanzato con carousel, sondaggi e apertura collaborazioni/inviti.
-> [Stato e prossimo passo](STATO-IOS.md) · [Contratto e prove della pubblicazione](evidence/ios-advanced-publishing-2026-11-26.md).
-> M2 player e VoiceOver precedenti confermati; prove cloud multi-account aperte.
-> I verbali datati precedenti restano storici; prevale lo stato corrente.
+> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
+> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
+> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
+> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## 26 novembre 2026 — pubblicazione avanzata nativa

@@ -1,11 +1,10 @@
 # Verifiche
 
 <!-- sn-ios-context:start -->
-> **Stato iOS al 21 novembre 2026:** M1 chiusa per lo sviluppo; M2 foto e video
-> implementati e confermati funzionanti dal proprietario. Viewer privati implementati.
-> Video: 20 MB / 20 s; importazione MP4 e HEVC/HDR corretta e verificata su iPhone.
-> [Stato](STATO-IOS.md) · [Piano M2](PIANO-IOS-M2.md) · [Ripresa](PROSSIMA-SESSIONE.md)
-> Restano VoiceOver, background e matrice cloud multi-account; i verbali datati sotto sono storici.
+> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
+> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
+> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
+> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## Eseguibili in locale

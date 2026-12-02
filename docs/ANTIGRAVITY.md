@@ -15,18 +15,18 @@ collaudato in questa sessione. I comandi `.opencode/commands/` appartengono a
 OpenCode: in Antigravity leggere GEMINI.md e richiamare le skill disponibili.
 
 
-Verifiche automatiche principali e build passate. Le evidenze UI residue a testo
-massimo sono aperte: non ripetere suite a ciclo senza una nuova richiesta del
-proprietario; dettagli nel verbale della pubblicazione avanzata.
+Il checkpoint del 2 dicembre 2026 comprende cinque incrementi della chat diretta
+iOS. L’installazione USB e i 53 controlli sintetici sono documentati nello
+[stato iOS](STATO-IOS.md). Il collaudo con due account su Supabase resta aperto.
 
 ## Prompt pronto
 
 ```text
 Riprendi SN. Leggi GEMINI.md, AGENTS.md, tutto docs/MANUALE-PROGETTO.md,
 docs/STATO-IOS.md, docs/PROSSIMA-SESSIONE.md e ios/README.md.
-Profili/relazioni e pubblicazione avanzata implementati. Leggi anche
-docs/evidence/ios-advanced-publishing-2026-11-26.md per contratto e prove.
-Riprendi dal prossimo incarico di STATO-IOS.md; conserva le evidenze storiche.
+La chat diretta sincronizzata supporta foto cifrate, timer, eliminazione,
+orari e recupero degli invii incerti. Prosegui con la chat di gruppo cifrata
+seguendo il contratto in docs/PIANO-APP-NATIVA.md e i limiti di STATO-IOS.md.
 Distingui test Linux, build Darwin, installazione, fixture e conferme reali.
 Restano prove cloud multi-account; preserva il lavoro
 locale e il divieto di accesso a credenziali/configurazioni provider/auth.

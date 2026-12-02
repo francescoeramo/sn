@@ -34,9 +34,8 @@ Per la migrazione SwiftUI usa `ios/README.md` (ambiente e stato verificato) e
 con iPhone USB per il runtime. Le istruzioni Mac/Xcode nei documenti precedenti sono
 superate. `primaDiContinuare.md` rimanda ora al README operativo.
 Compila da `ios/` con `xtool dev build`; non confondere build riuscita e verifica su device.
-Stato e prossimo incremento in [docs/STATO-IOS.md](docs/STATO-IOS.md): profili/relazioni e
-pubblicazione avanzata implementati. Le prove e i limiti sono nel
-[verbale dedicato](docs/evidence/ios-advanced-publishing-2026-11-26.md); non ripartire dai vecchi gate del form profilo.
+[Stato iOS e verifiche](docs/STATO-IOS.md) documenta la chat diretta sincronizzata.
+Per la chat di gruppo cifrata seguire il contratto del piano nativo.
 Per Antigravity leggere anche `GEMINI.md` e `docs/ANTIGRAVITY.md`.
 Le API bearer M1 e la lettura storie M2 sono già adattate:
 leggere `docs/STATO-IOS.md`, `docs/PIANO-IOS-M2.md` e `docs/PROSSIMA-SESSIONE.md`.
