@@ -266,6 +266,13 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/search" {
+                let matches = params["q"] == "collaudo" || params["q"] == "collaudo + test"
+                    ? rows.filter { ($0["id"] as! String) >= "00000000-0000-4000-8000-000000000083" }
+                    : []
+                let matchesPage = Array(matches.prefix(2))
+                payload = ["posts": matchesPage, "nextCursor": matches.count > 2
+                    ? ["created_at": Self.timestamp, "post_id": matchesPage.last!["id"]!] : NSNull()]
             } else if url.path == "/api/native/post/poll" {
                 if request.httpMethod == "POST" {
                     struct Vote: Decodable { let post_id: String; let option_id: String }

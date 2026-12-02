@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "scope": "Synthetic post search UI",
+  "checks": [
+    {
+      "name": "light-search_target_cerca",
+      "passed": true
+    },
+    {
+      "name": "light-search_target_testo",
+      "passed": true
+    },
+    {
+      "name": "light-search_target_cerca",
+      "passed": true
+    },
+    {
+      "name": "light-search_results",
+      "passed": true
+    },
+    {
+      "name": "light-search_target_carica",
+      "passed": true
+    },
+    {
+      "name": "light-search_next_page",
+      "passed": true
+    },
+    {
+      "name": "light-search_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-search_explicit_and_paged",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "search"
+  ]
+}

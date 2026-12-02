@@ -24,6 +24,24 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testSearchUsesBearerAndEncodesTermAndCursor() async throws {
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let first = try await coordinator.searchPosts(term: "collaudo + test", before: nil)
+        XCTAssertEqual(first.posts.count, 2)
+        let cursor = try XCTUnwrap(first.nextCursor)
+        let second = try await coordinator.searchPosts(term: "collaudo + test", before: cursor)
+        XCTAssertEqual(second.posts.count, 1)
+        XCTAssertNil(second.nextCursor)
+        let empty = try await coordinator.searchPosts(term: "nessuno", before: nil)
+        XCTAssertTrue(empty.posts.isEmpty)
+        let paths = M1HTTPFixture.control.requests.filter { $0.hasPrefix("/api/native/search") }
+        XCTAssertEqual(paths.count, 3)
+        XCTAssertTrue(paths[0].contains("%2B"))
+        XCTAssertTrue(paths[1].contains("post_id="))
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testPollVoteUsesBearerAndReloadsSelectionAndResults() async throws {
         let coordinator = M1HTTPFixture.coordinator(screen: "poll-vote")
         await coordinator.restore()

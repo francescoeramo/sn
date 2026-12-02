@@ -72,6 +72,10 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
       fixture.queryCalls.push(['order', key, options]);
       return query;
     },
+    textSearch: (key: string, value: string, options: object) => {
+      fixture.queryCalls.push(['textSearch', key, value, options]);
+      return query;
+    },
     limit: (count: number) => {
       fixture.queryCalls.push(['limit', count]);
       return query;
@@ -824,4 +828,31 @@ it('accepts a poll vote only with bearer, MFA and the two vote IDs', async () =>
   expect(mutate).toHaveBeenCalledExactlyOnceWith(
     { type: 'vote-poll', poll_id: post_id, option_id }, false, fixture.identity,
   );
+});
+
+
+it('searches ordinary visible native posts with a finite composite cursor', async () => {
+  const route = 'native/search';
+  const date = '2026-11-26T12:00:00.000Z';
+  fixture.rows = Array.from({ length: 41 }, (_, index) => ({
+    created_at: date,
+    id: `00000000-0000-4000-8000-${String(41 - index).padStart(12, '0')}`,
+  }));
+  expect((await get(`${route}?q=mare`, '')).status).toBe(401);
+  expect((await get(`${route}?q=${'x'.repeat(101)}`, 'Bearer valid')).status).toBe(400);
+  const empty = await get(`${route}?q=%20`, 'Bearer valid');
+  expect(await empty.json()).toEqual({ posts: [], nextCursor: null });
+  expect(fixture.queryCalls).toEqual([]);
+  const response = await get(`${route}?q=mare`, 'Bearer valid');
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  const page = await response.json();
+  expect(page.posts).toHaveLength(40);
+  expect(page.nextCursor).toEqual({ created_at: date, post_id: fixture.rows[39].id });
+  expect(fixture.queryCalls).toContainEqual(['eq', 'kind', 'post']);
+  expect(fixture.queryCalls).toContainEqual(['textSearch', 'body', 'mare', { config: 'italian', type: 'websearch' }]);
+  const cursor = new URLSearchParams({ q: 'mare', before: date, post_id: fixture.rows[39].id });
+  await get(`${route}?${cursor}`, 'Bearer valid');
+  expect(fixture.queryCalls).toContainEqual(['or',
+    `created_at.lt.${date},and(created_at.eq.${date},id.lt.${fixture.rows[39].id})`,
+  ]);
 });

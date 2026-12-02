@@ -29,6 +29,7 @@ struct FeedPost: Decodable, Identifiable, Sendable {
     let media: [FeedMedia]?
     let circle_links: [CirclePostLink]?
     var poll: FeedPoll? = nil
+    var author: FeedProfile? = nil
 
     var attachments: [FeedMedia] {
         if let media, !media.isEmpty { return media.sorted { $0.position < $1.position } }

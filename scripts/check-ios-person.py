@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.search:
+                        cases = [('light', 'search')]
+                        report['scope'] = 'Synthetic post search UI'
                     if args.poll:
                         cases = [('light', 'poll-vote')]
                         report['scope'] = 'Synthetic post poll UI'
@@ -90,7 +93,7 @@ async def run(args):
                                     data = (await screen.capture_screenshot())['image']
                                 width, height = struct.unpack('>II', data[16:24])
                                 ocr_data = data
-                                if name in ('before-scrivi', 'after-send'):
+                                if name in ('before-scrivi', 'after-send', 'before-testo'):
                                     ocr_data = subprocess.run(
                                         ['magick', 'png:-', '-colorspace', 'gray', '-threshold', '94%', '-strip', 'PNG24:-'],
                                         input=data, capture_output=True, check=True, timeout=10,
@@ -126,7 +129,55 @@ async def run(args):
                             await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, y)
                             await asyncio.sleep(.5)
 
+                        async def type_fixture_text(value):
+                            from pymobiledevice3.remote.core_device.hid_service import ASCII_TO_HID
+
+                            await snapshot('before-typing')
+                            keyboard = await hid.create_keyboard_service()
+                            try:
+                                for letter in value:
+                                    usage, _ = ASCII_TO_HID[letter]
+                                    await hid.send_keyboard(keyboard, [usage])
+                                    await asyncio.sleep(.05)
+                                    await hid.send_keyboard(keyboard)
+                                    await asyncio.sleep(.05)
+                            finally:
+                                await hid.send_keyboard(keyboard)
+
                         await snapshot('feed')
+                        if args.search:
+                            await tap_word('cerca')
+                            await tap_word('testo')
+                            await type_fixture_text('collaudo')
+                            await tap_word('cerca', last=True)
+                            text, _, _, _ = await snapshot('search-results')
+                            check(prefix + '_results', 'post collaudo 085' in text)
+                            async def scroll_to(text_to_find, stage):
+                                for _ in range(4):
+                                    text, _, _, _ = await snapshot(stage)
+                                    if text_to_find in text:
+                                        return text
+                                    x = round(65535 * .83)
+                                    await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, round(65535 * .76))
+                                    for step in range(1, 13):
+                                        y = round(65535 * (.76 - .35 * step / 12))
+                                        await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
+                                        await asyncio.sleep(.025)
+                                    await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, round(65535 * .41))
+                                    await asyncio.sleep(.4)
+                                return text
+
+                            await scroll_to('carica altri risultati', 'before-search-scroll')
+                            await tap_word('carica')
+                            text = await scroll_to('post collaudo 083', 'search-next')
+                            check(prefix + '_next_page', 'post collaudo 083' in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            paths = [path for path in network['requests'] if path.startswith('/api/native/search?')]
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_explicit_and_paged', len(paths) == 2 and 'q=collaudo' in paths[0]
+                                  and 'post_id=' in paths[1])
+                            continue
                         if args.poll:
                             await tap_word('apri')
                             content, _, _, _ = await snapshot('ballot')
@@ -190,19 +241,9 @@ async def run(args):
                             paths = [path for path in network['requests'] if path.startswith('/api/native/post/comments?')]
                             check(prefix + '_two_pages', len(paths) == 2 and 'comment_id=' in paths[1])
                             if args.write_comment:
-                                from pymobiledevice3.remote.core_device.hid_service import ASCII_TO_HID
-
                                 await tap_word('commenti')
                                 await tap_word('scrivi')
-                                await snapshot('before-typing')
-                                keyboard = await hid.create_keyboard_service()
-                                try:
-                                    for letter in 'prova':
-                                        usage, _ = ASCII_TO_HID[letter]
-                                        await hid.send_keyboard(keyboard, [usage])
-                                        await hid.send_keyboard(keyboard)
-                                finally:
-                                    await hid.send_keyboard(keyboard)
+                                await type_fixture_text('prova')
                                 content, _, _, _ = await snapshot('draft')
                                 check(prefix + '_draft', 'prova' in content)
                                 await tap_word('invia')
@@ -352,6 +393,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--search', action='store_true', help='Exercise synthetic post search')
     mode.add_argument('--poll', action='store_true', help='Exercise synthetic poll voting')
     mode.add_argument('--reactions', action='store_true', help='Exercise synthetic private post reactions')
     mode.add_argument('--saved', action='store_true', help='Exercise synthetic saved posts')

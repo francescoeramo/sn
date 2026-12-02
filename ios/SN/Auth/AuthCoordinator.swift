@@ -662,6 +662,19 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    func searchPosts(term: String, before: PostCursor?) async throws -> ProfilePostsPage {
+        let generation = feedGeneration
+        let page = try await read { [api] token in
+            try await api.searchPosts(accessToken: token, term: term, before: before)
+        }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        connectionRecovered()
+        return ProfilePostsPage(posts: page.posts.filter {
+            $0.kind == "post" && !relationshipDeniedIds.contains($0.author_id)
+        }, nextCursor: page.nextCursor)
+    }
+
     @Published private(set) var votingPollIds: Set<String> = []
 
     func pollStatus(post: FeedPost) async throws -> PollStatus {

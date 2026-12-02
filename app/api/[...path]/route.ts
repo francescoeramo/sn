@@ -1,3 +1,4 @@
+import { nativeSearch } from '@/lib/server/native-search';
 import { nativePoll } from '@/lib/server/native-polls';
 import { nativeRelationship, changeNativeRelationship, nativeFollowRequests, relationshipInput } from '@/lib/server/native-relationships';
 import { nativeStoriesPage, nativeStoryFor, nativeStoryViewers } from '@/lib/server/native-stories';
@@ -388,6 +389,18 @@ export async function GET(request: NextRequest, { params }: Context) {
         nextCursor: posts.length === 40 ? posts.at(-1).created_at : null,
         nextPostId: posts.length === 40 ? posts.at(-1).id : null,
       });
+    }
+    if (route === 'native/search') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const term = z.string().trim().max(100).parse(request.nextUrl.searchParams.get('q') ?? '');
+      const before = request.nextUrl.searchParams.get('before');
+      const postId = request.nextUrl.searchParams.get('post_id');
+      const cursor =
+        before !== null || postId !== null
+          ? postCursorInput.parse({ created_at: before, post_id: postId })
+          : undefined;
+      return json(await nativeSearch(subject, term, cursor));
     }
     if (route === 'search') {
       const { db } = await identity();

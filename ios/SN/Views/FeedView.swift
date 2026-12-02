@@ -67,6 +67,11 @@ struct FeedView: View {
                 .navigationTitle("SN")
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
+                        NavigationLink { PostSearchView() } label: {
+                            Text("Cerca")
+                        }.accessibilityLabel("Cerca post")
+                    }
+                    ToolbarItem(placement: .primaryAction) {
                         Button("Nuovo post", systemImage: "square.and.pencil") { composing = .post }
                     }
                 }

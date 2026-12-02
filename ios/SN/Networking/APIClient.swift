@@ -101,6 +101,20 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func searchPosts(accessToken: String, term: String, before: PostCursor?) async throws -> ProfilePostsPage {
+        var components = URLComponents()
+        components.path = "/api/native/search"
+        var items = [URLQueryItem(name: "q", value: term)]
+        if let before {
+            items += [URLQueryItem(name: "before", value: before.created_at),
+                      URLQueryItem(name: "post_id", value: before.post_id)]
+        }
+        components.queryItems = items
+        let path = components.string!.replacingOccurrences(of: "+", with: "%2B")
+        let data = try await request(path: path, method: "GET", token: accessToken, body: nil)
+        return try decode(ProfilePostsPage.self, from: data)
+    }
+
     func pollStatus(accessToken: String, postId: String) async throws -> PollStatus {
         let path = query("/api/native/post/poll", name: "id", value: postId)
         let data = try await request(path: path, method: "GET", token: accessToken, body: nil)

@@ -8,6 +8,23 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.2 — ricerca testuale dei post
+
+Dal Feed, Cerca apre la ricerca italiana già usata dal web. L’API bearer
+restituisce solo post ordinari visibili, in pagine 40+1 ordinate per data e
+UUID. La query parte al comando Cerca. Cambiare testo elimina i risultati
+precedenti. Le schede riusano avvisi, media privati, commenti, reazioni e
+salvataggi. Nessuna migrazione.
+
+255 test server, 115 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Installazione USB Verifying 100%. Otto controlli sintetici iPhone superati,
+inclusi digitazione, invio esplicito, primo risultato e seconda pagina.
+Tema e avvio normale ripristinati. Esecuzione `scripts/check-ios-person.py
+--search` nel venv pymobiledevice3. [Rapporto UI](evidence/ios-search-2026-12-02.json).
+
+Prossimo incremento: ciclo degli album collaborativi M3.3.
+Restano i collaudi Supabase multi-account.
+
 ## M3.3 — voto e risultati dei sondaggi
 
 La scheda nativa apre il sondaggio su richiesta. Il server restituisce la
@@ -21,7 +38,7 @@ Installazione USB Verifying 100%. Sei controlli sintetici iPhone superati:
 scelte senza totali, voto singolo, rilettura e risultati. Tema e avvio normale
 ripristinati. Esecuzione `scripts/check-ios-person.py --poll` nel venv
 pymobiledevice3. [Rapporto UI](evidence/ios-poll-vote-2026-12-02.json).
-Restano la ricerca nativa M3.2 e il ciclo album collaborativi M3.3.
+Resta il ciclo degli album collaborativi M3.3.
 
 ## M3.2 — reazioni private ai post
 
@@ -80,8 +97,7 @@ Il client avvia un solo invio per post. Dopo un esito ambiguo mantiene la
 bozza nella scheda aperta e richiede una nuova lettura della prima pagina
 prima di consentire un altro invio. Dopo una conferma ricarica l’elenco.
 
-Prossimo incremento M3.2: reazioni private, a partire dal contratto
-dell’API e dalle regole RLS esistenti. Quota residua del servizio non osservabile.
+Quota residua del servizio non osservabile.
 
 ## Pubblicazione avanzata — 26 novembre 2026
 
