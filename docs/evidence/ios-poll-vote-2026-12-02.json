@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "scope": "Synthetic post poll UI",
+  "checks": [
+    {
+      "name": "light-poll-vote_target_apri",
+      "passed": true
+    },
+    {
+      "name": "light-poll-vote_choices_without_totals",
+      "passed": true
+    },
+    {
+      "name": "light-poll-vote_target_mare",
+      "passed": true
+    },
+    {
+      "name": "light-poll-vote_result",
+      "passed": true
+    },
+    {
+      "name": "light-poll-vote_current_run",
+      "passed": true
+    },
+    {
+      "name": "light-poll-vote_one_vote_and_reread",
+      "passed": true
+    }
+  ],
+  "settings_restored": true,
+  "normal_launch_restored": true,
+  "cases": [
+    "poll-vote"
+  ]
+}

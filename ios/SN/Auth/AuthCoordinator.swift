@@ -662,6 +662,30 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    @Published private(set) var votingPollIds: Set<String> = []
+
+    func pollStatus(post: FeedPost) async throws -> PollStatus {
+        let generation = feedGeneration
+        guard !relationshipDeniedIds.contains(post.author_id) else { throw CancellationError() }
+        let result = try await read { [api] token in
+            try await api.pollStatus(accessToken: token, postId: post.id)
+        }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        connectionRecovered()
+        return result
+    }
+
+    func voteInPoll(post: FeedPost, optionId: String) async throws {
+        guard !relationshipDeniedIds.contains(post.author_id),
+              votingPollIds.insert(post.id).inserted else { throw CancellationError() }
+        let requestEpoch = epoch
+        defer { if requestEpoch == epoch { votingPollIds.remove(post.id) } }
+        try await write { [api] token in
+            try await api.voteInPoll(accessToken: token, postId: post.id, optionId: optionId)
+        }
+    }
+
     @Published private(set) var updatingReactions: Set<String> = []
 
     func postReaction(post: FeedPost) async throws -> PostReaction? {
@@ -894,6 +918,7 @@ final class AuthCoordinator: ObservableObject {
         currentUserId = nil
         savingProfile = false
         changingRelationships = []
+        votingPollIds = []
         updatingReactions = []
         updatingBookmarks = []
         publishingCommentIds = []

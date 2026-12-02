@@ -188,11 +188,7 @@ struct PostRow: View {
             if post.content_warning?.isEmpty != false || revealed {
                 if !post.body.isEmpty { Text(post.body).textSelection(.enabled) }
                 if let poll = post.poll {
-                    Label("Sondaggio", systemImage: "chart.bar")
-                    ForEach(poll.options.sorted { $0.position < $1.position }) { option in
-                        Text(option.body)
-                    }
-                    Text("Voto e risultati disponibili nella versione web.").font(.footnote)
+                    PostPollView(post: post, poll: poll)
                 }
                 ForEach(post.attachments) { media in
                     if media.media_type?.hasPrefix("image/") == true {

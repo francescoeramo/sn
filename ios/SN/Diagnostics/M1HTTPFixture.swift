@@ -17,6 +17,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         control.setRelationshipMode(screen?.hasPrefix("relationships") == true ? screen! : "")
         control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
+        control.setPollFixture(screen == "poll-vote")
         control.setStoriesFixture(screen == "stories" || screen == "story-compose" || (screen?.hasPrefix("video") ?? false))
         control.setVideoFixture((screen?.hasPrefix("video") ?? false))
         control.setOffscreenFixture(screen == "video-offscreen")
@@ -99,6 +100,12 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
             }
         }
         var bookmarks: Set<String> { lock.withLock { bookmarked } }
+        private var showPoll = false
+        private var voteValue: String?
+        func setPollFixture(_ value: Bool) { lock.withLock { showPoll = value } }
+        var pollFixture: Bool { lock.withLock { showPoll } }
+        func vote(_ id: String) { lock.withLock { voteValue = id } }
+        var pollVote: String? { lock.withLock { voteValue } }
         private var paths: [String] = []
         private var publications: [[String: Any]] = []
         private var profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali")
@@ -110,7 +117,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
-        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
+        func reset() { lock.withLock { relationshipModeValue = ""; outgoing = "none"; incoming = "pending"; blocked = false; lostConsumed = false; personModeValue = ""; disconnected = false; malformed = false; showWarning = false; showStories = false; showVideo = false; pagedStories = false; offscreenVideo = false; paths = []; showPoll = false; voteValue = nil; reactions = [:]; bookmarked = []; publications = []; profile = ProfileText(display_name: "Collaudo M1", bio: "Dati sintetici locali"); contractValid = true } }
         func setWarningFixture(_ value: Bool) { lock.withLock { showWarning = value } }
         func setStoriesFixture(_ value: Bool) { lock.withLock { showStories = value } }
         func setOffscreenFixture(_ value: Bool) { lock.withLock { offscreenVideo = value } }
@@ -159,12 +166,23 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         return APIClient(baseURL: URL(string: "https://sn-m1.invalid")!, session: URLSession(configuration: configuration))
     }
 
+    private static var pollOptions: [[String: Any]] {
+        [
+            ["id": "00000000-0000-4000-8000-000000000091", "body": "Mare", "position": 0],
+            ["id": "00000000-0000-4000-8000-000000000092", "body": "Montagna", "position": 1],
+        ]
+    }
+
     static func posts() -> [[String: Any]] {
         (1...85).reversed().map { index in
-            ["id": String(format: "00000000-0000-4000-8000-%012d", index),
+            var post: [String: Any] = ["id": String(format: "00000000-0000-4000-8000-%012d", index),
              "author_id": userId, "body": index == 85 && control.warningFixture ? "Testo sotto avviso" : String(format: "Post collaudo %03d", index),
              "kind": "post", "media_path": NSNull(), "media_type": NSNull(), "alt": "",
              "created_at": timestamp, "content_warning": index == 85 && control.warningFixture ? "Avviso di collaudo" : "", "media": [], "circle_links": []]
+            if index == 85 && control.pollFixture {
+                post["poll"] = ["post_id": post["id"]!, "closes_at": NSNull(), "options": pollOptions]
+            }
+            return post
         }
     }
 
@@ -248,6 +266,19 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 }
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
+            } else if url.path == "/api/native/post/poll" {
+                if request.httpMethod == "POST" {
+                    struct Vote: Decodable { let post_id: String; let option_id: String }
+                    let vote = try JSONDecoder().decode(Vote.self, from: Self.requestBody(request))
+                    Self.control.vote(vote.option_id)
+                    payload = ["ok": true]
+                } else {
+                    let selected = Self.control.pollVote
+                    let results: [[String: Any]] = selected == nil ? [] : Self.pollOptions.map { option in
+                        ["option_id": option["id"]!, "votes": option["id"] as? String == selected ? 1 : 0]
+                    }
+                    payload = ["closed": false, "selected": selected.map { $0 as Any } ?? NSNull(), "results": results]
+                }
             } else if url.path == "/api/native/post/reaction" {
                 if request.httpMethod == "POST" {
                     let bytes = try Self.requestBody(request)

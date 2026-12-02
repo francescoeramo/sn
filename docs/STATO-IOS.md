@@ -8,6 +8,21 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
+## M3.3 — voto e risultati dei sondaggi
+
+La scheda nativa apre il sondaggio su richiesta. Il server restituisce la
+scelta personale e i risultati aggregati dopo il voto o la chiusura. Il
+voto usa la RPC esistente con l’identità bearer; Postgres verifica
+visibilità, scadenza, opzione e unicità del voto. Dopo ogni invio il
+client rilegge lo stato. In caso di esito incerto non ripete la scrittura.
+
+254 test server e 114 XCTest Linux, lint, typecheck e build web/Darwin riusciti.
+Installazione USB Verifying 100%. Sei controlli sintetici iPhone superati:
+scelte senza totali, voto singolo, rilettura e risultati. Tema e avvio normale
+ripristinati. Esecuzione `scripts/check-ios-person.py --poll` nel venv
+pymobiledevice3. [Rapporto UI](evidence/ios-poll-vote-2026-12-02.json).
+Restano la ricerca nativa M3.2 e il ciclo album collaborativi M3.3.
+
 ## M3.2 — reazioni private ai post
 
 La scheda di un post ordinario offre le otto reazioni già presenti sul web.
@@ -20,7 +35,6 @@ USB Verifying 100%. Nove controlli UI sintetici superati per selezione e
 rimozione, con tema e avvio normale ripristinati.
 [Rapporto UI](evidence/ios-reactions-2026-12-02.json).
 
-Prossimo incremento: voto e risultati dei sondaggi nativi.
 Il collaudo Supabase multi-account resta aperto.
 
 ## M3.2 — salvati nativi

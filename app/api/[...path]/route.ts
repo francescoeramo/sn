@@ -1,3 +1,4 @@
+import { nativePoll } from '@/lib/server/native-polls';
 import { nativeRelationship, changeNativeRelationship, nativeFollowRequests, relationshipInput } from '@/lib/server/native-relationships';
 import { nativeStoriesPage, nativeStoryFor, nativeStoryViewers } from '@/lib/server/native-stories';
 import { nativeFeedSnapshot } from '@/lib/server/native-feed';
@@ -150,6 +151,7 @@ async function nativeAuth(route: string, request: NextRequest) {
   await activeAccountForToken(token);
   return json(await verifyNativeMfa(token, data.factor_id, data.code));
 }
+const nativeVoteInput = z.strictObject({ post_id: userId, option_id: userId });
 const nativeReactionInput = reactionInput.pick({ emoji: true }).extend({ post_id: userId }).strict();
 const nativeCommentInput = commentInput.pick({ post_id: true, body: true }).strict();
 
@@ -236,6 +238,12 @@ export async function GET(request: NextRequest, { params }: Context) {
           ? postCursorInput.parse({ created_at: before, post_id: postId })
           : undefined;
       return json(await nativeStoriesPage(subject, cursor));
+    }
+    if (route === 'native/post/poll') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      return json(await nativePoll(subject, id));
     }
     if (route === 'native/post/reaction') {
       requireBearer(request);
@@ -488,7 +496,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
     const nativeWrite =
-      route === 'native/relationship' || route === 'native/saved' || route === 'native/post/reaction' || route === 'native/post/comments' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
+      route === 'native/relationship' || route === 'native/saved' || route === 'native/post/poll' || route === 'native/post/reaction' || route === 'native/post/comments' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
@@ -515,6 +523,12 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (value.saved) await requireNativePost(nativeIdentity!, value.post_id);
       await setBookmark(nativeIdentity!, value);
       return json({ ok: true });
+    }
+    if (route === 'native/post/poll') {
+      const value = nativeVoteInput.parse(await body(request));
+      return json(await mutate({
+        type: 'vote-poll', poll_id: value.post_id, option_id: value.option_id,
+      }, false, nativeIdentity));
     }
     if (route === 'native/post/reaction') {
       const value = nativeReactionInput.parse(await body(request));

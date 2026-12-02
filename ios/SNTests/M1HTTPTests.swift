@@ -24,6 +24,23 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testPollVoteUsesBearerAndReloadsSelectionAndResults() async throws {
+        let coordinator = M1HTTPFixture.coordinator(screen: "poll-vote")
+        await coordinator.restore()
+        let post = try XCTUnwrap(coordinator.homePosts.first)
+        let option = try XCTUnwrap(post.poll?.options.first)
+        let initial = try await coordinator.pollStatus(post: post)
+        XCTAssertTrue(initial.canVote)
+        XCTAssertTrue(initial.results.isEmpty)
+        try await coordinator.voteInPoll(post: post, optionId: option.id)
+        let result = try await coordinator.pollStatus(post: post)
+        XCTAssertFalse(result.canVote)
+        XCTAssertEqual(result.selected, option.id)
+        XCTAssertEqual(result.percentage(for: option.id), 100)
+        XCTAssertEqual(M1HTTPFixture.control.requests.filter { $0 == "/api/native/post/poll" }.count, 1)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testPrivateReactionLoadsReplacesAndRemovesWithExplicitNull() async throws {
         let coordinator = M1HTTPFixture.coordinator()
         await coordinator.restore()

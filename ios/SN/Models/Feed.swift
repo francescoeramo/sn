@@ -183,6 +183,26 @@ struct PostPollInput: Encodable, Sendable {
     }
 }
 
+struct PollStatus: Decodable, Sendable {
+    let closed: Bool
+    let selected: String?
+    let results: [Result]
+
+    struct Result: Decodable, Sendable {
+        let option_id: String
+        let votes: Int
+    }
+
+    var canVote: Bool { !closed && selected == nil }
+
+    func percentage(for optionId: String) -> Int {
+        let total = results.reduce(0.0) { $0 + Double($1.votes) }
+        guard total > 0 else { return 0 }
+        let votes = results.first { $0.option_id == optionId }?.votes ?? 0
+        return Int((100 * Double(votes) / total).rounded())
+    }
+}
+
 struct FeedPoll: Decodable, Sendable {
     let post_id: String
     let closes_at: String?

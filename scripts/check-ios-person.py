@@ -49,6 +49,9 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.poll:
+                        cases = [('light', 'poll-vote')]
+                        report['scope'] = 'Synthetic post poll UI'
                     if args.reactions:
                         cases = [('light', 'reactions')]
                         report['scope'] = 'Synthetic private post reaction UI'
@@ -124,6 +127,22 @@ async def run(args):
                             await asyncio.sleep(.5)
 
                         await snapshot('feed')
+                        if args.poll:
+                            await tap_word('apri')
+                            content, _, _, _ = await snapshot('ballot')
+                            check(prefix + '_choices_without_totals', 'mare' in content and 'montagna' in content
+                                  and '100%' not in content and 'hai votato' not in content)
+                            await tap_word('mare')
+                            content, _, _, _ = await snapshot('voted')
+                            check(prefix + '_result', 'hai votato' in content and '100%' in content)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            paths = network['requests']
+                            endpoint = '/api/native/post/poll'
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_one_vote_and_reread', paths.count(endpoint) == 1
+                                  and any(path.startswith(endpoint + '?id=') for path in paths[paths.index(endpoint) + 1:]))
+                            continue
                         if args.reactions:
                             await tap_word('privata')
                             await tap_word('scegli')
@@ -332,11 +351,13 @@ async def run(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
-    parser.add_argument('--reactions', action='store_true', help='Exercise synthetic private post reactions')
-    parser.add_argument('--saved', action='store_true', help='Exercise synthetic saved posts')
-    parser.add_argument('--comments', action='store_true', help='Exercise synthetic post comments')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--poll', action='store_true', help='Exercise synthetic poll voting')
+    mode.add_argument('--reactions', action='store_true', help='Exercise synthetic private post reactions')
+    mode.add_argument('--saved', action='store_true', help='Exercise synthetic saved posts')
+    mode.add_argument('--comments', action='store_true', help='Exercise synthetic post comments')
     parser.add_argument('--write-comment', action='store_true', help='Also send one comment to the local fixture')
-    parser.add_argument('--relationships', action='store_true', help='Exercise synthetic follow/request/block flows instead of read-only profiles')
+    mode.add_argument('--relationships', action='store_true', help='Exercise synthetic follow/request/block flows instead of read-only profiles')
     parser.add_argument('--output', type=Path, default=Path('.impeccable/review/person-profile'))
     args = parser.parse_args()
     if args.write_comment and not args.comments:

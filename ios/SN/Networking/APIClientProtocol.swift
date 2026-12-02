@@ -13,6 +13,8 @@ protocol APIClientProtocol: Sendable {
     func person(accessToken: String, id: String) async throws -> PersonProfile
     func personPosts(accessToken: String, id: String, before: PostCursor?) async throws -> ProfilePostsPage
     func publishComment(accessToken: String, postId: String, text: String) async throws
+    func pollStatus(accessToken: String, postId: String) async throws -> PollStatus
+    func voteInPoll(accessToken: String, postId: String, optionId: String) async throws
     func postReaction(accessToken: String, postId: String) async throws -> PostReaction?
     func setPostReaction(accessToken: String, postId: String, reaction: PostReaction?) async throws
     func savedPosts(accessToken: String, before: PostCursor?) async throws -> ProfilePostsPage

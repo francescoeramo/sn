@@ -806,3 +806,22 @@ it('reads and writes only the signed-in member’s reaction to a visible post', 
   fixture.story = null;
   expect((await get(`${route}?id=${post_id}`, 'Bearer valid')).status).toBe(404);
 });
+
+
+it('accepts a poll vote only with bearer, MFA and the two vote IDs', async () => {
+  const route = 'native/post/poll';
+  const post_id = fixture.story!.id;
+  const option_id = '00000000-0000-4000-8000-000000000022';
+  expect((await get(`${route}?id=${post_id}`, '')).status).toBe(401);
+  expect((await post(route, undefined, { post_id, option_id })).status).toBe(401);
+  fixture.mfa = true;
+  expect((await post(route, 'Bearer valid', { post_id, option_id })).status).toBe(403);
+  fixture.mfa = false;
+  expect((await post(route, 'Bearer valid', { post_id, option_id, user_id: post_id })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { post_id, option_id: 'bad' })).status).toBe(400);
+  expect(mutate).not.toHaveBeenCalled();
+  expect((await post(route, 'Bearer valid', { post_id, option_id })).status).toBe(200);
+  expect(mutate).toHaveBeenCalledExactlyOnceWith(
+    { type: 'vote-poll', poll_id: post_id, option_id }, false, fixture.identity,
+  );
+});

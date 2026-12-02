@@ -101,6 +101,20 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func pollStatus(accessToken: String, postId: String) async throws -> PollStatus {
+        let path = query("/api/native/post/poll", name: "id", value: postId)
+        let data = try await request(path: path, method: "GET", token: accessToken, body: nil)
+        return try decode(PollStatus.self, from: data)
+    }
+
+    func voteInPoll(accessToken: String, postId: String, optionId: String) async throws {
+        struct Input: Encodable { let post_id: String; let option_id: String }
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/post/poll", method: "POST", token: accessToken,
+                                     body: encoder.encode(Input(post_id: postId, option_id: optionId)))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func postReaction(accessToken: String, postId: String) async throws -> PostReaction? {
         let path = query("/api/native/post/reaction", name: "id", value: postId)
         let data = try await request(path: path, method: "GET", token: accessToken, body: nil)
