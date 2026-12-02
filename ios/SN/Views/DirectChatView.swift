@@ -39,6 +39,7 @@ struct DirectChatView: View {
         let id: String
         let sender_id: String
         let recipient_id: String
+        let created_at: String?
         let expires_at: String?
         let encrypted: ChatPacket
         let media_path: String?
@@ -84,8 +85,19 @@ struct DirectChatView: View {
                             ForEach(rows.reversed()) { row in
                                 if row.expires_at == nil || date(row.expires_at).map({ $0 > tick.date }) == true {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(row.sender_id == local.device.user_id ? "Tu" : name)
-                                            .font(.caption).foregroundStyle(.secondary)
+                                        HStack {
+                                            Text(row.sender_id == local.device.user_id ? "Tu" : name)
+                                            Spacer()
+                                            if let sent = date(row.created_at) {
+                                                Text(sent.formatted(date: .abbreviated, time: .shortened))
+                                            }
+                                        }
+                                        .font(.caption).foregroundStyle(.secondary)
+                                        if let expiry = date(row.expires_at) {
+                                            Label("Scade il \(expiry.formatted(date: .abbreviated, time: .shortened))",
+                                                  systemImage: "timer")
+                                                .font(.caption2).foregroundStyle(.secondary)
+                                        }
                                         messageContent(row)
                                         if row.sender_id == local.device.user_id {
                                             let delivery = DirectChatDelivery(deliveredAt: row.delivered_at, readAt: row.read_at)
