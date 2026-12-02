@@ -1,5 +1,12 @@
 # Risultati delle verifiche
 
+## 2 dicembre 2026 — regressioni di sicurezza
+
+Superati 270 test server e Postgres locale, 125 test sessione Swift, 3 test
+crittografici e 53 controlli sintetici iPhone. Su `sndb` verificati RLS, grant,
+bucket privato e Security Advisor. Corretto l’advisory npm di `cross-spawn`.
+[Risultati e verifiche aperte](evidence/security-regression-2026-12-02.md).
+
 ## 2 dicembre 2026 — cinque incrementi della chat diretta iOS
 
 `npm run check` ha completato lint, typecheck, 270 test server in 18 file e build
