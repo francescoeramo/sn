@@ -741,3 +741,24 @@ it('paginates visible comments with an id tie-breaker', async () => {
     'or', `created_at.lt.${date},and(created_at.eq.${date},id.lt.${fixture.rows[39].id})`,
   ]);
 });
+
+it('accepts only a native top-level comment on a visible ordinary post', async () => {
+  const route = 'native/post/comments';
+  const post_id = fixture.story!.id;
+  const data = { post_id, body: '  Ciao  ' };
+  expect((await post(route, undefined, data)).status).toBe(401);
+  fixture.mfa = true;
+  expect((await post(route, 'Bearer valid', data)).status).toBe(403);
+  fixture.mfa = false;
+  expect((await post(route, 'Bearer valid', { ...data, author_id: post_id })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { ...data, body: ' ' })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { ...data, parent_id: post_id })).status).toBe(400);
+  expect(mutate).not.toHaveBeenCalled();
+  expect((await post(route, 'Bearer valid', data)).status).toBe(200);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'kind', 'post']);
+  expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'comment', post_id, body: 'Ciao' }, false, fixture.identity);
+  vi.mocked(mutate).mockClear();
+  fixture.story = null;
+  expect((await post(route, 'Bearer valid', data)).status).toBe(404);
+  expect(mutate).not.toHaveBeenCalled();
+});

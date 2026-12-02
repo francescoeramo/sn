@@ -662,15 +662,39 @@ final class AuthCoordinator: ObservableObject {
         }
     }
 
+    @Published private(set) var publishingCommentIds: Set<String> = []
+    @Published private(set) var uncertainCommentIds: Set<String> = []
+
+    func publishComment(post: FeedPost, text: String) async throws {
+        guard !relationshipDeniedIds.contains(post.author_id),
+              !uncertainCommentIds.contains(post.id),
+              publishingCommentIds.insert(post.id).inserted else { throw CancellationError() }
+        let requestEpoch = epoch
+        defer { if requestEpoch == epoch { publishingCommentIds.remove(post.id) } }
+        do {
+            try await write { [api] token in
+                try await api.publishComment(accessToken: token, postId: post.id, text: text)
+            }
+        } catch {
+            if requestEpoch == epoch, (error as? APIError)?.mayHaveCommitted == true {
+                uncertainCommentIds.insert(post.id)
+            }
+            throw error
+        }
+    }
+
     func postComments(post: FeedPost, before: CommentCursor?) async throws -> PostCommentsPage {
         let requestEpoch = epoch
         let generation = feedGeneration
         guard !relationshipDeniedIds.contains(post.author_id) else { throw CancellationError() }
+        let resolvingUncertainty = before == nil && uncertainCommentIds.contains(post.id)
         do {
             let page = try await read { [api] token in
                 try await api.postComments(accessToken: token, id: post.id, before: before)
             }
             guard requestEpoch == epoch, generation == feedGeneration else { throw CancellationError() }
+            try Task.checkCancellation()
+            if resolvingUncertainty { uncertainCommentIds.remove(post.id) }
             connectionRecovered()
             return page
         } catch {
@@ -814,6 +838,8 @@ final class AuthCoordinator: ObservableObject {
         currentUserId = nil
         savingProfile = false
         changingRelationships = []
+        publishingCommentIds = []
+        uncertainCommentIds = []
         profiles = []
         mutualContactIds = []
         nextCursor = nil

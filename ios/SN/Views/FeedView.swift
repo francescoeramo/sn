@@ -220,6 +220,7 @@ private struct PostCommentsDisclosure: View {
             expanded.toggle()
         }
         .buttonStyle(.borderless)
+        .disabled(coordinator.publishingCommentIds.contains(post.id))
         .frame(minHeight: 44)
         if expanded {
             PostCommentsList(post: post).id(coordinator.feedGeneration)
@@ -236,6 +237,12 @@ private struct PostCommentsList: View {
     @State private var loaded = false
     @State private var error = false
     @State private var request = 0
+    @State private var draft = ""
+    @State private var sendError: String?
+    @State private var uncertain = false
+
+    private var sending: Bool { coordinator.publishingCommentIds.contains(post.id) }
+    private var text: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         if scenePhase == .active {
@@ -260,6 +267,22 @@ private struct PostCommentsList: View {
                     request += 1
                 }
                 .buttonStyle(.borderless)
+                .disabled(sending)
+            }
+            if loaded {
+                TextField("Scrivi un commento", text: $draft, axis: .vertical)
+                    .disabled(sending)
+                if text.utf16.count > 1000 {
+                    Text("Usa al massimo 1000 caratteri.").font(.footnote)
+                }
+                Button("Invia commento") { Task { await publish() } }
+                    .buttonStyle(.borderless)
+                    .disabled(sending || coordinator.uncertainCommentIds.contains(post.id) || text.isEmpty || text.utf16.count > 1000)
+            }
+            if sending { ProgressView("Invio del commento…") }
+            if let sendError { Text(sendError).font(.footnote) }
+            if coordinator.uncertainCommentIds.contains(post.id) {
+                Button("Rileggi i commenti") { reload() }.buttonStyle(.borderless)
             }
         }
         Color.clear.frame(height: 0)
@@ -274,6 +297,10 @@ private struct PostCommentsList: View {
                     comments.append(contentsOf: page.comments.filter { !existing.contains($0.id) })
                     cursor = page.nextCursor
                     loaded = true
+                    if uncertain && !sending {
+                        uncertain = false
+                        sendError = "Controlla se il commento è già presente prima di inviarlo di nuovo."
+                    }
                 } catch {
                     guard !Task.isCancelled else { return }
                     clear()
@@ -285,6 +312,27 @@ private struct PostCommentsList: View {
                 request += 1
                 if phase != .active { error = false }
             }
+    }
+
+    private func publish() async {
+        sendError = nil
+        do {
+            try await coordinator.publishComment(post: post, text: text)
+            draft = ""
+            reload()
+        } catch is CancellationError {
+            return
+        } catch let error as APIError where error.mayHaveCommitted {
+            uncertain = true
+            sendError = "Esito dell’invio incerto. Rileggi i commenti prima di riprovare."
+        } catch {
+            sendError = "Non riesco a inviare il commento."
+        }
+    }
+
+    private func reload() {
+        clear()
+        request += 1
     }
 
     private func clear() {

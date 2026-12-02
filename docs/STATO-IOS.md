@@ -8,7 +8,7 @@
 > I verbali datati precedenti restano storici; prevale lo stato corrente.
 <!-- sn-ios-context:end -->
 
-## M3.2 — lettura dei commenti
+## M3.2 — lettura e invio dei commenti
 
 Disponibile `GET /api/native/post/comments?id=UUID`. Bearer obbligatorio,
 identità verificata e query con RLS del chiamante. Il post deve essere visibile
@@ -19,15 +19,21 @@ Le risposte personali sono no-store. Nessuna migrazione richiesta.
 Su iOS i commenti si aprono dalle schede dei post e si caricano a richiesta.
 La chiusura o il passaggio in background elimina le pagine dalla vista.
 Il client conserva l’avviso contenuto e rilegge dopo le modifiche locali
-alle relazioni. Verifica: 247 test server e build web, 109 XCTest Linux e
+alle relazioni. Verifica: 248 test server e build web, 111 XCTest Linux e
 build Darwin. Il backend Wi-Fi risponde a `192.168.1.251:3000`.
 L’iPhone è rilevato via USB, ma entrambe le versioni di xtool richiedono
 nuovamente il login Apple. La prova iPhone è pronta con
 `scripts/check-ios-person.py --comments` nel venv pymobiledevice3.
 Restano il collaudo su iPhone e la prova multi-account Supabase.
 
-Prossimo incremento: invio dei commenti con rilettura dopo esito ambiguo.
-Quota residua del servizio non osservabile.
+Il POST sullo stesso endpoint accetta solo ID del post e testo (1–1000
+unità UTF-16 dopo trim). Riusa la scrittura web e l’identità del chiamante.
+Il client avvia un solo invio per post. Dopo un esito ambiguo mantiene la
+bozza nella scheda aperta e richiede una nuova lettura della prima pagina
+prima di consentire un altro invio. Dopo una conferma ricarica l’elenco.
+
+Prossimo incremento M3.2: reazioni o salvati, a partire dal contratto
+dell’API e dalle regole RLS esistenti. Quota residua del servizio non osservabile.
 
 ## Pubblicazione avanzata — 26 novembre 2026
 

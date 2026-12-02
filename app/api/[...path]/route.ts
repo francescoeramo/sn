@@ -31,6 +31,7 @@ import {
   nativeMfaInput,
   postInput,
   profileTextInput,
+  commentInput,
   storyViewInput,
 } from '@/lib/core/rules';
 import {
@@ -147,6 +148,15 @@ async function nativeAuth(route: string, request: NextRequest) {
   await activeAccountForToken(token);
   return json(await verifyNativeMfa(token, data.factor_id, data.code));
 }
+const nativeCommentInput = commentInput.pick({ post_id: true, body: true }).strict();
+
+async function requireNativeCommentPost({ db }: Awaited<ReturnType<typeof identityFrom>>, id: string) {
+  const post = checked(
+    await db.from('posts').select('id').eq('id', id).eq('kind', 'post').maybeSingle(),
+  );
+  if (!post) throw new ApiError('Post non disponibile.', 404);
+}
+
 export async function GET(request: NextRequest, { params }: Context) {
   try {
     const route = (await params).path.join('/');
@@ -226,7 +236,7 @@ export async function GET(request: NextRequest, { params }: Context) {
     }
     if (route === 'native/post/comments') {
       requireBearer(request);
-      const { db } = await identityFrom(request);
+      const subject = await identityFrom(request);
       const id = userId.parse(request.nextUrl.searchParams.get('id'));
       const before = request.nextUrl.searchParams.get('before');
       const commentId = request.nextUrl.searchParams.get('comment_id');
@@ -234,11 +244,8 @@ export async function GET(request: NextRequest, { params }: Context) {
         before !== null || commentId !== null
           ? postCursorInput.parse({ created_at: before, post_id: commentId })
           : undefined;
-      const post = checked(
-        await db.from('posts').select('id').eq('id', id).eq('kind', 'post').maybeSingle(),
-      );
-      if (!post) throw new ApiError('Post non disponibile.', 404);
-      let query = db
+      await requireNativeCommentPost(subject, id);
+      let query = subject.db
         .from('comments')
         .select('id,author_id,body,created_at')
         .eq('post_id', id)
@@ -464,7 +471,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
     const nativeWrite =
-      route === 'native/relationship' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
+      route === 'native/relationship' || route === 'native/post/comments' || route === 'native/profile' || route === 'native/post' || route === 'native/story' || route === 'native/story/view' || route === 'native/upload';
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
@@ -485,6 +492,11 @@ export async function POST(request: NextRequest, { params }: Context) {
             .single(),
         ),
       );
+    }
+    if (route === 'native/post/comments') {
+      const value = nativeCommentInput.parse(await body(request));
+      await requireNativeCommentPost(nativeIdentity!, value.post_id);
+      return json(await mutate({ type: 'comment', ...value }, false, nativeIdentity));
     }
     if (route === 'native/story/view') {
       const value = storyViewInput.parse(await body(request));

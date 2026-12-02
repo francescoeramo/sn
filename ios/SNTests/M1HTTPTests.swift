@@ -42,6 +42,48 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testCommentWriteUsesBearerAndDoesNotRetryLostReceipt() async throws {
+        M1HTTPFixture.control.reset()
+        let client = M1HTTPFixture.client()
+        let id = "00000000-0000-4000-8000-000000000002"
+        try await client.publishComment(accessToken: "m1-fixture", postId: id, text: "Ciao")
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+        XCTAssertEqual(M1HTTPFixture.control.requests, ["/api/native/post/comments"])
+
+        M1HTTPFixture.control.reset()
+        M1HTTPFixture.control.setMalformedResponse(true)
+        do {
+            try await client.publishComment(accessToken: "m1-fixture", postId: id, text: "Ciao")
+            XCTFail("Expected ambiguous receipt")
+        } catch let error as APIError {
+            XCTAssertTrue(error.mayHaveCommitted)
+        }
+        XCTAssertEqual(M1HTTPFixture.control.requests, ["/api/native/post/comments"])
+    }
+
+    func testCommentUncertaintyRequiresFirstPageBeforeAnotherWrite() async throws {
+        let control = M1HTTPFixture.control
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let post = try XCTUnwrap(coordinator.homePosts.first)
+        control.setMalformedResponse(true)
+        do {
+            try await coordinator.publishComment(post: post, text: "Ciao")
+            XCTFail("Expected ambiguous receipt")
+        } catch let error as APIError {
+            XCTAssertTrue(error.mayHaveCommitted)
+        }
+        XCTAssertTrue(coordinator.uncertainCommentIds.contains(post.id))
+        control.setMalformedResponse(false)
+        do {
+            try await coordinator.publishComment(post: post, text: "Ciao")
+            XCTFail("Expected write to be suspended")
+        } catch is CancellationError {}
+        XCTAssertEqual(control.requests.filter { $0 == "/api/native/post/comments" }.count, 1)
+        _ = try await coordinator.postComments(post: post, before: nil)
+        XCTAssertFalse(coordinator.uncertainCommentIds.contains(post.id))
+    }
+
     func testProfileUsesBearerAndLostResponseIsNotRetried() async throws {
         M1HTTPFixture.control.reset()
         let client = M1HTTPFixture.client()

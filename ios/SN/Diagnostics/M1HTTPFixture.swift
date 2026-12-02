@@ -238,13 +238,21 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 payload = ["posts": items, "nextCursor": personRows.count > count && !items.isEmpty
                     ? ["created_at": Self.timestamp, "post_id": items.last!["id"]!] : NSNull()]
             } else if url.path == "/api/native/post/comments" {
-                guard request.httpMethod == "GET", let id = params["id"] else {
-                    throw URLError(.badServerResponse)
+                if request.httpMethod == "POST" {
+                    let body = try Self.requestBody(request)
+                    guard let input = try JSONSerialization.jsonObject(with: body) as? [String: String],
+                          Set(input.keys) == Set(["post_id", "body"]),
+                          input["body"]?.isEmpty == false else { throw URLError(.badServerResponse) }
+                    payload = ["ok": true]
+                } else {
+                    guard request.httpMethod == "GET", let id = params["id"] else {
+                        throw URLError(.badServerResponse)
+                    }
+                    let comment = ["id": id, "author_id": Self.userId, "body": "Commento sintetico", "created_at": Self.timestamp]
+                    let first = params["comment_id"] == nil
+                    payload = ["comments": first ? [comment] : [],
+                               "nextCursor": first ? ["created_at": Self.timestamp, "comment_id": id] : NSNull()]
                 }
-                let comment = ["id": id, "author_id": Self.userId, "body": "Commento sintetico", "created_at": Self.timestamp]
-                let first = params["comment_id"] == nil
-                payload = ["comments": first ? [comment] : [],
-                           "nextCursor": first ? ["created_at": Self.timestamp, "comment_id": id] : NSNull()]
             } else if url.path == "/api/native/profile" {
                 var bytes = request.httpBody
                 if bytes == nil, let stream = request.httpBodyStream {
