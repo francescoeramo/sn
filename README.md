@@ -1,61 +1,59 @@
 # SN
 
-<!-- sn-ios-context:start -->
-> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
-> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
-> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
-> su Supabase resta aperto. [Stato e verifiche](docs/STATO-IOS.md) · [Ripresa](docs/PROSSIMA-SESSIONE.md)
-<!-- sn-ios-context:end -->
-
-SN è un social per un piccolo gruppo di amici, con interfaccia in italiano e inglese. Ha un feed finito, profili privati per impostazione predefinita, nuovi messaggi cifrati e nessuna pubblicità.
+SN è un social per piccoli gruppi di amici. Ha un feed cronologico finito,
+profili privati per impostazione predefinita e messaggi con cifratura end-to-end.
+L’interfaccia è disponibile in italiano e inglese, senza pubblicità.
 
 ## Prova la demo
 
+Con Node.js 26 e npm, dalla radice del repository:
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Apri [http://127.0.0.1:3000/demo](http://127.0.0.1:3000/demo). La demo non richiede account o servizi esterni e salva i dati soltanto nel browser.
+Apri [la demo locale](http://127.0.0.1:3000/demo). Puoi esplorare il feed,
+i profili e le interazioni senza un account o un progetto Supabase. La demo
+conserva i dati nel browser.
 
-## Sviluppo
+## Cosa puoi fare
 
-Il progetto usa Next.js 16, React 19, TypeScript, Supabase e Postgres. Prima di modificare il codice leggi [AGENTS.md](AGENTS.md) e il [manuale del progetto](docs/MANUALE-PROGETTO.md).
+| Web | App iOS in sviluppo |
+| --- | --- |
+| Pubblicare post, storie e caroselli, partecipare a sondaggi e gestire album collaborativi. | Consultare il feed, pubblicare, vedere storie, visitare profili e gestire le relazioni. |
+| Organizzare cerchie ed eventi e usare chat cifrate dirette e di gruppo. | Gestire cerchie e inviti ai gruppi, scambiare testo e foto cifrati nella chat diretta. |
+
+La chat diretta iOS include ricevute, messaggi temporanei, eliminazione e
+recupero degli invii incerti. La chat di gruppo cifrata è il prossimo incremento
+del client nativo. Il collaudo con due account su Supabase resta aperto.
+[Stato iOS e verifiche](docs/STATO-IOS.md).
+
+## Sviluppo e test
+
+Il web usa Next.js, React, TypeScript e Supabase/Postgres. Il client nativo usa
+SwiftUI, SwiftPM e xtool su Linux, con installazione di sviluppo su iPhone via USB.
+[Guida iOS](ios/README.md).
 
 ```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
+npm run check
+npx playwright install chromium
 npm run test:e2e
 ```
 
-## Client iOS
-
-Il client SwiftUI usa SwiftPM e xtool su Linux. I flussi M0 sono confermati dall'utente;
-M0.5 (cifratura web ↔ iPhone con allegati) è verificata sul telefono con CryptoKit.
-M1 è chiusa per lo sviluppo. M2 foto/video è funzionante, con audio, pausa,
-background e VoiceOver confermati; viewer privati implementati, matrice cloud
-multi-account ancora aperta. Modifica del proprio nome e biografia M3.1 installata
-e verificata con fixture iPhone. Restano prova sul proprio account e accessibilità
-del nuovo form; [stato e prossimo passo](docs/STATO-IOS.md).
-Per Gemini/Antigravity leggere [GEMINI.md](GEMINI.md) e [la guida](docs/ANTIGRAVITY.md).
-Comandi, evidenze e limiti sono in [ios/README.md](ios/README.md) e nella
-[prova di interoperabilità](docs/IOS-CRYPTO-INTEROP.md).
-Per lavorare con DeepSeek Flash leggi [docs/OPENCODE.md](docs/OPENCODE.md).
-
-## Produzione
-
-L’app reale richiede un progetto Supabase dedicato, le variabili descritte in [.env.example](.env.example) e tutte le migrazioni in `supabase/migrations/`. Non usare progetti o credenziali personali.
-
-Prima di invitare persone reali completa la [checklist di verifica](docs/VERIFICA.md), configura la [manutenzione e i backup](docs/BACKUP.md) e prova Auth, email, Storage, RLS e ripristino su un ambiente dedicato.
+`npm run check` esegue lint, typecheck, test e build. La suite e2e usa
+Playwright. Prima di intervenire sul progetto, leggi
+[AGENTS.md](AGENTS.md) e il [manuale operativo](docs/MANUALE-PROGETTO.md).
 
 ## Documentazione
 
-- [Prodotto e vincoli](PRODUCT.md)
-- [Architettura](docs/ARCHITETTURA.md)
-- [Crittografia della chat](docs/CRITTOGRAFIA.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Risultati dei test](docs/TEST-RESULTS.md)
+- [Prodotto](PRODUCT.md), [architettura](docs/ARCHITETTURA.md) e [crittografia](docs/CRITTOGRAFIA.md)
+- [Roadmap](docs/ROADMAP.md), [risultati dei test](docs/TEST-RESULTS.md) e [indice](docs/INDICE-DOCUMENTAZIONE.md)
+- [Ripresa dello sviluppo](docs/PROSSIMA-SESSIONE.md), [Antigravity e Gemini](docs/ANTIGRAVITY.md) e [OpenCode](docs/OPENCODE.md)
+- [Verifica prima del rilascio](docs/VERIFICA.md) e [backup e ripristino](docs/BACKUP.md)
 
-Il repository è pubblico ma non ha ancora una licenza open source: `UNLICENSED`.
+Per un’istanza con account reali serve un progetto Supabase dedicato. Prima di
+invitare utenti, completa le prove di accesso, email, Storage, RLS e ripristino
+descritte nella checklist.
+
+Il repository è pubblico e usa `UNLICENSED`.

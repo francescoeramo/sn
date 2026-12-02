@@ -30,8 +30,9 @@ Altri 16 controlli sintetici hanno verificato orario, modifica della
 durata ed eliminazione per sé. Tema e avvio normale ripristinati.
 [Risultati del collaudo gestione chat](evidence/ios-direct-chat-management-2026-12-02.json).
 
-Rimangono il collaudo con due account su Supabase, il selettore foto reale
-e le buste cifrate di gruppo.
+Restano da provare il selettore foto reale, l’eliminazione per tutti su
+iPhone e la conversazione tra due account Supabase. Il prossimo incremento è
+la chat di gruppo cifrata. [Verifiche di sicurezza](evidence/security-regression-2026-12-02.md).
 
 ## Chat diretta — stati, ricevute e apertura delle immagini
 
