@@ -1,10 +1,9 @@
 # SN con OpenCode
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
-> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
-> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
-> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
+> confermato il player. Resta il collaudo Supabase multi-account dei viewer.
+> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 Aggiornamento operativo del **14 novembre 2026**, OpenCode **2.2.5** verificato
@@ -18,7 +17,7 @@ cd /home/fra/Projects/sn
 opencode
 ```
 
-Usa `/sn-resume` per proseguire con la chat di gruppo cifrata. Leggi
+Usa `/sn-resume` per riprendere da M3.4 e dai collaudi aperti di M2. Leggi
 [stato](STATO-IOS.md), [ripresa](PROSSIMA-SESSIONE.md) e il manuale richiesto
 da AGENTS.md.
 Per Antigravity: [guida](ANTIGRAVITY.md).

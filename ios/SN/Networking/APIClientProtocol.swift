@@ -20,6 +20,11 @@ protocol APIClientProtocol: Sendable {
     func uploadChatAttachment(accessToken: String, ciphertext: Data) async throws -> UploadedMedia
     func sendChatText(accessToken: String, encryptedMessage: Data) async throws
     func registerChatDevice(accessToken: String, publicDevice: Data) async throws
+    func mentionPreference(accessToken: String) async throws -> Bool
+    func setMentionPreference(accessToken: String, enabled: Bool) async throws
+    func postDetail(accessToken: String, id: String) async throws -> FeedPost
+    func notifications(accessToken: String, before: NativeNotificationCursor?) async throws -> NativeNotificationsPage
+    func markNotificationRead(accessToken: String, id: String) async throws
     func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage
     func createChatGroup(accessToken: String, name: String) async throws
     func respondToChatGroup(accessToken: String, id: String, accept: Bool) async throws

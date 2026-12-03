@@ -24,9 +24,10 @@ conserva i dati nel browser.
 | Pubblicare post, storie e caroselli, partecipare a sondaggi e gestire album collaborativi. | Consultare il feed, pubblicare, vedere storie, visitare profili e gestire le relazioni. |
 | Organizzare cerchie ed eventi e usare chat cifrate dirette e di gruppo. | Gestire cerchie e inviti ai gruppi, scambiare testo e foto cifrati nella chat diretta. |
 
-La chat diretta iOS include ricevute, messaggi temporanei, eliminazione e
-recupero degli invii incerti. La chat di gruppo cifrata è il prossimo incremento
-del client nativo. Il collaudo con due account su Supabase resta aperto.
+Su iOS sono disponibili anche notifiche interne con stato letto individuale
+e preferenze sulle menzioni. La chat diretta include ricevute, messaggi
+temporanei, eliminazione e recupero degli invii incerti. Restano aperti i
+collaudi Supabase multi-account.
 [Stato iOS e verifiche](docs/STATO-IOS.md).
 
 ## Sviluppo e test

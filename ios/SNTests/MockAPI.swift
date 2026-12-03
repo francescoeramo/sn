@@ -23,6 +23,19 @@ actor MockAPI: APIClientProtocol {
 
     func registerChatDevice(accessToken: String, publicDevice: Data) async throws {}
 
+    func mentionPreference(accessToken: String) async throws -> Bool { true }
+    func setMentionPreference(accessToken: String, enabled: Bool) async throws {}
+
+    func postDetail(accessToken: String, id: String) async throws -> FeedPost {
+        throw APIError.invalidResponse
+    }
+
+    func notifications(accessToken: String, before: NativeNotificationCursor?) async throws -> NativeNotificationsPage {
+        NativeNotificationsPage(items: [], nextCursor: nil)
+    }
+
+    func markNotificationRead(accessToken: String, id: String) async throws {}
+
     func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage { NativeChatGroupsPage(items: [], nextCursor: nil) }
     func createChatGroup(accessToken: String, name: String) async throws {}
     func respondToChatGroup(accessToken: String, id: String, accept: Bool) async throws {}

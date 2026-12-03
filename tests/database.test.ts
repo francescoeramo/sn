@@ -320,6 +320,25 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
     expect(await asUser(eve, 'select * from public.messages')).toHaveLength(0);
     expect(await asUser(alice, 'select * from public.messages')).toHaveLength(1);
   });
+  it('riserva lettura e aggiornamento della notifica al destinatario', async () => {
+    const id = crypto.randomUUID();
+    await db.query(
+      "insert into public.notifications(id,user_id,actor_id,kind) values($1,$2,$3,'mention')",
+      [id, bob, alice],
+    );
+    try {
+      expect(await asUser(alice, 'select id from public.notifications where id=$1', [id]))
+        .toEqual([]);
+      expect(await asUser(alice, 'update public.notifications set read=true where id=$1 returning id', [id]))
+        .toEqual([]);
+      expect(await asUser(bob, 'select read from public.notifications where id=$1', [id]))
+        .toEqual([{ read: false }]);
+      expect(await asUser(bob, 'update public.notifications set read=true where id=$1 returning read', [id]))
+        .toEqual([{ read: true }]);
+    } finally {
+      await db.query('delete from public.notifications where id=$1', [id]);
+    }
+  });
   it('registra le visualizzazioni delle storie senza esporre il pubblico a terzi', async () => {
     const path = bob + '/00000000-0000-4000-8000-000000000991';
     await asUser(

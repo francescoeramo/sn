@@ -56,6 +56,35 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testNativeNotificationsPageAndMentionPreferenceUseBearer() async throws {
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let page = try await coordinator.notifications(before: nil)
+        let item = try XCTUnwrap(page.items.first)
+        XCTAssertEqual(item.kind, "mention")
+        XCTAssertEqual(item.actor?.id, M1HTTPFixture.peerId)
+        let postID = try XCTUnwrap(item.post?.id)
+        let post = try await coordinator.postDetail(id: postID)
+        XCTAssertEqual(post.body, "Post sintetico")
+        XCTAssertNotNil(item.date)
+        XCTAssertFalse(item.read)
+        let cursor = try XCTUnwrap(page.nextCursor)
+        let end = try await coordinator.notifications(before: cursor)
+        XCTAssertTrue(end.items.isEmpty)
+        XCTAssertNil(end.nextCursor)
+        XCTAssertTrue(M1HTTPFixture.control.requests.last!.contains("%2B00:00"))
+
+        try await coordinator.markNotificationRead(id: item.id)
+        let updated = try await coordinator.notifications(before: nil)
+        XCTAssertEqual(updated.items.first?.read, true)
+        let wasEnabled = try await coordinator.mentionPreference()
+        XCTAssertTrue(wasEnabled)
+        try await coordinator.setMentionPreference(enabled: false)
+        let isEnabled = try await coordinator.mentionPreference()
+        XCTAssertFalse(isEnabled)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testNativeChatGroupsListCreatesAndAcceptsWithBearer() async throws {
         let coordinator = M1HTTPFixture.coordinator()
         await coordinator.restore()

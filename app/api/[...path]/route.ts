@@ -5,7 +5,7 @@ import { nativeCircles, nativeCirclePosts } from '@/lib/server/native-circles';
 import { nativeAvatar, setNativeAvatar, removeNativeAvatar } from '@/lib/server/native-avatar';
 import { nativeAlbumCollaborators, nativeAlbumInvitations, requireAlbumOwner } from '@/lib/server/native-collaboration';
 import { nativeAlbum } from '@/lib/server/native-albums';
-import { nativeSearch } from '@/lib/server/native-search';
+import { nativePostDetail, nativeSearch } from '@/lib/server/native-search';
 import { nativePoll } from '@/lib/server/native-polls';
 import { nativeRelationship, changeNativeRelationship, nativeFollowRequests, relationshipInput } from '@/lib/server/native-relationships';
 import { nativeStoriesPage, nativeStoryFor, nativeStoryViewers } from '@/lib/server/native-stories';
@@ -38,6 +38,7 @@ import {
   postCursorInput,
   passwordResetRequest,
   passwordUpdate,
+  mentionPreferenceInput,
   mfaAction,
   nativeRefreshInput,
   nativeMfaInput,
@@ -187,6 +188,34 @@ export async function GET(request: NextRequest, { params }: Context) {
       const { db } = await identity();
       return json(checked(await db.rpc('my_sessions')));
     }
+    if (route === 'native/mention-preference') {
+      requireBearer(request);
+      const { db, user } = await identityFrom(request);
+      const preference = checked(await db.from('mention_preferences')
+        .select('mentions_enabled').eq('user_id', user.id).maybeSingle());
+      return json({ enabled: preference?.mentions_enabled ?? true });
+    }
+    if (route === 'native/notifications') {
+      requireBearer(request);
+      const { db, user } = await identityFrom(request);
+      const before = request.nextUrl.searchParams.get('before');
+      const id = request.nextUrl.searchParams.get('id');
+      const cursor = before !== null || id !== null
+        ? postCursorInput.parse({ created_at: before, post_id: id })
+        : undefined;
+      let query = db.from('notifications')
+        .select('id,kind,read,created_at,actor:profiles!notifications_actor_id_fkey(id,display_name),post:posts!notifications_post_id_fkey(id)')
+        .eq('user_id', user.id).eq('post.kind', 'post').order('created_at', { ascending: false })
+        .order('id', { ascending: false }).limit(41);
+      if (cursor) query = query.or(
+        `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.post_id})`,
+      );
+      const rows = checked(await query);
+      const items = rows.slice(0, 40);
+      const last = items.at(-1);
+      return json({ items, nextCursor: rows.length > 40 && last
+        ? { created_at: last.created_at, id: last.id } : null });
+    }
     if (route === 'native/chat/thread') {
       requireBearer(request);
       const subject = await identityFrom(request);
@@ -303,6 +332,12 @@ export async function GET(request: NextRequest, { params }: Context) {
       if (route === 'native/album-invitations') return json(await nativeAlbumInvitations(subject, before));
       const id = userId.parse(request.nextUrl.searchParams.get('id'));
       return json(await nativeAlbumCollaborators(subject, id, before));
+    }
+    if (route === 'native/post/detail') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      return json(await nativePostDetail(subject, id));
     }
     if (route === 'native/post/album') {
       requireBearer(request);
@@ -584,6 +619,8 @@ export async function POST(request: NextRequest, { params }: Context) {
     // Narrow native write allowlist. Require a bearer before identityFrom so there
     // is no cookie fallback; all web mutations retain their Origin check.
     const nativeWrite =
+      route === 'native/mention-preference' ||
+      route === 'native/notifications' ||
       route === 'native/relationship' ||
       route === 'native/saved' ||
       route === 'native/album-invitations' ||
@@ -611,6 +648,16 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/notifications') {
+      const { id } = z.strictObject({ id: userId }).parse(await body(request));
+      const { db, user } = nativeIdentity!;
+      checked(await db.from('notifications').update({ read: true }).eq('user_id', user.id).eq('id', id));
+      return json({ ok: true });
+    }
+    if (route === 'native/mention-preference') {
+      const value = mentionPreferenceInput.strict().parse(await body(request));
+      return json(await mutate({ type: 'mention-preference', ...value }, false, nativeIdentity));
+    }
     if (route === 'native/chat/receipts') {
       const value = z.strictObject({
         user_id: userId,

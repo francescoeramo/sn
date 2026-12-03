@@ -171,6 +171,48 @@ struct APIClient: APIClientProtocol {
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 
+    func mentionPreference(accessToken: String) async throws -> Bool {
+        struct Preference: Decodable { let enabled: Bool }
+        let data = try await request(path: "/api/native/mention-preference", method: "GET", token: accessToken, body: nil)
+        return try decode(Preference.self, from: data).enabled
+    }
+
+    func setMentionPreference(accessToken: String, enabled: Bool) async throws {
+        struct Input: Encodable { let enabled: Bool }
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/mention-preference", method: "POST",
+                                     token: accessToken, body: JSONEncoder().encode(Input(enabled: enabled)))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
+    func postDetail(accessToken: String, id: String) async throws -> FeedPost {
+        var components = URLComponents()
+        components.path = "/api/native/post/detail"
+        components.queryItems = [URLQueryItem(name: "id", value: id)]
+        let data = try await request(path: components.string!, method: "GET", token: accessToken, body: nil)
+        return try decode(FeedPost.self, from: data)
+    }
+
+    func notifications(accessToken: String, before: NativeNotificationCursor?) async throws -> NativeNotificationsPage {
+        var components = URLComponents()
+        components.path = "/api/native/notifications"
+        if let before {
+            components.queryItems = [URLQueryItem(name: "before", value: before.created_at),
+                                     URLQueryItem(name: "id", value: before.id)]
+        }
+        let path = components.string!.replacingOccurrences(of: "+", with: "%2B")
+        let data = try await request(path: path, method: "GET", token: accessToken, body: nil)
+        return try decode(NativeNotificationsPage.self, from: data)
+    }
+
+    func markNotificationRead(accessToken: String, id: String) async throws {
+        struct Input: Encodable { let id: String }
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/notifications", method: "POST",
+                                     token: accessToken, body: JSONEncoder().encode(Input(id: id)))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage {
         var components = URLComponents()
         components.path = "/api/native/chat/groups"

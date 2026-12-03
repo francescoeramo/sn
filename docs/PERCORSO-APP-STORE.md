@@ -1,17 +1,16 @@
 # SN — percorso dal checkpoint all'App Store e alla manutenzione
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
-> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
-> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
-> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
+> confermato il player. Resta il collaudo Supabase multi-account dei viewer.
+> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
-## Checkpoint corrente — 2 dicembre 2026
+## Checkpoint corrente — 3 dicembre 2026
 
-La chat diretta sincronizzata supporta invio di foto cifrate, timer, eliminazione,
-orari e recupero degli invii incerti. Il prossimo incremento è la chat di gruppo
-cifrata. Prove e gate di rilascio nello [stato iOS](STATO-IOS.md).
+M2 è implementata e resta aperto il collaudo cloud dei viewer. In M3.4 sono
+implementate notifiche interne e preferenza sulle menzioni. Le righe M3
+sotto elencano il residuo. [Stato iOS](STATO-IOS.md).
 
 ## Stato al 21 novembre 2026
 
@@ -136,10 +135,10 @@ export/cancellazione, test, accessibilità e documento di chiusura.
 
 | Ordine | Flusso da completare | Prove e dipendenze di uscita |
 | --- | --- | --- |
-| M3.1 | Profilo altrui, modifica profilo e relazioni/follow | Visibilità pubblica/privata, richieste, blocco/sblocco, revoca immediata e pagine finite |
-| M3.2 | Dettaglio post, commenti, reazioni, salvati e ricerca | Contratti coerenti al web, nessun contatore pubblico vietato, paginazione, errori e risultati vuoti |
-| M3.3 | Pubblicazione carousel/sondaggi e apertura collaborazioni/inviti implementate; ciclo album e voto nativo aperti | [Contratto e prove](evidence/ios-advanced-publishing-2026-11-26.md); quote e RLS esistenti preservate, cloud multi-account da verificare |
-| M3.4 | Notifiche e preferenze di espressività | Menzioni/risposte/condivisioni autorizzate, stato letto privato; nessun consenso push implicito |
+| M3.1 | Profilo altrui, modifica profilo e relazioni/follow implementati | Restano gestione globale dei blocchi e collaudo multi-account |
+| M3.2 | Commenti, reazioni, salvati e ricerca implementati | Il dettaglio del post si apre dalla notifica. Restano risposte annidate e collaudo multi-account |
+| M3.3 | Caroselli, sondaggi con voto e ciclo album con inviti e contributi implementati | Restano picker album reale e collaudo cloud multi-account. [Stato iOS](STATO-IOS.md) |
+| M3.4 | Notifiche interne, stato letto privato e preferenza sulle menzioni implementati | Restano navigazione a eventi e conversazioni, condivisioni native e collaudo iPhone/VoiceOver/Supabase. [Verbale](evidence/ios-notifications-2026-12-03.md) |
 | M4.1 | Chat 1:1: dispositivo e custodia chiavi | Persistenza locale protetta, ciclo vita chiavi e interoperabilità M0.5 preservata; perdita dispositivo spiegata |
 | M4.2 | Chat 1:1: UI, testo, allegati, ricevute e scadenze | Due account/dispositivi sintetici autorizzati, messaggi alterati, offline, cancellazione e logout; nessuna promessa Signal/forward secrecy |
 | M4.3 | Gruppi cifrati | Membership, revisioni chiavi, rimozioni, più dispositivi, concorrenza e revoca; nessuna riscrittura protocollo implicita |

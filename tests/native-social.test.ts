@@ -1168,3 +1168,96 @@ it('returns receipt timestamps only for the current encrypted revision', async (
   const stale = await (await get(route, 'Bearer valid')).json();
   expect(stale.messages).toEqual([]);
 });
+
+it('native notifications require bearer and MFA for listing and marking read', async () => {
+  const path = 'native/notifications';
+  for (const token of ['', 'Bearer invalid']) {
+    expect((await get(path, token)).status).toBe(401);
+    expect((await post(path, token, { id: personId })).status).toBe(401);
+  }
+  fixture.mfa = true;
+  expect((await get(path, 'Bearer valid')).status).toBe(403);
+  expect((await post(path, 'Bearer valid', { id: personId })).status).toBe(403);
+  expect(fixture.queryCalls).toEqual([]);
+});
+
+it('native notifications paginate by timestamp and id within the caller account', async () => {
+  const created_at = '2026-12-03T10:00:00+01:00';
+  fixture.rows = Array.from({ length: 41 }, (_, index) => ({
+    created_at, id: `00000000-0000-4000-8000-${String(41 - index).padStart(12, '0')}`,
+  }));
+  const response = await get('native/notifications', 'Bearer valid');
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  const page = await response.json();
+  expect(page.items).toEqual(fixture.rows.slice(0, 40));
+  expect(page.nextCursor).toEqual(fixture.rows[39]);
+  expect(fixture.queryCalls).toEqual([
+    ['eq', 'user_id', 'native-user'],
+    ['eq', 'post.kind', 'post'],
+    ['order', 'created_at', { ascending: false }],
+    ['order', 'id', { ascending: false }],
+    ['limit', 41],
+  ]);
+  const query = new URLSearchParams({ before: created_at, id: page.nextCursor.id });
+  fixture.rows = fixture.rows.slice(40);
+  const next = await get(`native/notifications?${query}`, 'Bearer valid');
+  expect(await next.json()).toEqual({ items: fixture.rows, nextCursor: null });
+  expect(fixture.queryCalls).toContainEqual([
+    'or', `created_at.lt.${created_at},and(created_at.eq.${created_at},id.lt.${page.nextCursor.id})`,
+  ]);
+  expect((await get('native/notifications?before=invalid', 'Bearer valid')).status).toBe(400);
+});
+
+it('native notification writes accept only the id and mark the caller row as read', async () => {
+  const path = 'native/notifications';
+  expect((await post(path, 'Bearer valid', { id: personId, user_id: 'other' })).status).toBe(400);
+  expect((await post(path, 'Bearer valid', { id: 'invalid' })).status).toBe(400);
+  expect(fixture.queryCalls).toEqual([]);
+  const response = await post(path, 'Bearer valid', { id: personId });
+  expect(await response.json()).toEqual({ ok: true });
+  expect(fixture.queryTable).toBe('notifications');
+  expect(fixture.queryCalls).toEqual([
+    ['update', { read: true }],
+    ['eq', 'user_id', 'native-user'],
+    ['eq', 'id', personId],
+  ]);
+});
+
+it('native mention preferences default to enabled and reuse the private web operation', async () => {
+  const path = 'native/mention-preference';
+  expect((await get(path, '')).status).toBe(401);
+  expect((await post(path, undefined, { enabled: false })).status).toBe(401);
+  fixture.mfa = true;
+  expect((await get(path, 'Bearer valid')).status).toBe(403);
+  expect((await post(path, 'Bearer valid', { enabled: false })).status).toBe(403);
+  fixture.mfa = false;
+  const response = await get(path, 'Bearer valid');
+  expect(await response.json()).toEqual({ enabled: true });
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(fixture.queryTable).toBe('mention_preferences');
+  expect(fixture.queryCalls).toEqual([['eq', 'user_id', 'native-user']]);
+  expect((await post(path, 'Bearer valid', { enabled: false, user_id: 'other' })).status).toBe(400);
+  expect(mutate).not.toHaveBeenCalled();
+  expect((await post(path, 'Bearer valid', { enabled: false })).status).toBe(200);
+  expect(mutate).toHaveBeenCalledWith(
+    { type: 'mention-preference', enabled: false }, false, fixture.identity,
+  );
+});
+
+it('native post detail is bearer-only and checks current visibility and expiry', async () => {
+  const path = `native/post/detail?id=${personId}`;
+  expect((await get(path, '')).status).toBe(401);
+  fixture.mfa = true;
+  expect((await get(path, 'Bearer valid')).status).toBe(403);
+  fixture.mfa = false;
+  expect((await get('native/post/detail?id=invalid', 'Bearer valid')).status).toBe(400);
+  const response = await get(path, 'Bearer valid');
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual(fixture.story);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'id', personId]);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'kind', 'post']);
+  expect(fixture.queryCalls).toContainEqual(['or', expect.stringMatching(/^expires_at\.is\.null,expires_at\.gt\./)]);
+  fixture.story = null;
+  expect((await get(path, 'Bearer valid')).status).toBe(404);
+});

@@ -1,11 +1,32 @@
 # Stato iOS — punto di riferimento per le sessioni
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
-> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
-> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
-> su Supabase resta aperto. [Ripresa](PROSSIMA-SESSIONE.md)
+> **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
+> confermato il player. Resta il collaudo Supabase multi-account dei viewer.
+> M3.4 include notifiche interne e preferenza sulle menzioni. [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
+
+## M2 e M3 — stato al 3 dicembre 2026
+
+**M2** è implementata. Foto e video reali, audio, pausa, background e VoiceOver
+del player sono stati confermati dal proprietario nei checkpoint precedenti.
+Per chiudere l’accettazione resta la prova dei viewer su Supabase con autore,
+viewer e terzo account, comprese revoca e scadenza reale.
+[Matrice M2](IOS-M2-VERIFICA.md).
+
+**M3.4** aggiunge Profilo → Notifiche. L’elenco mostra 40 elementi per pagina,
+con data, stato letto e accesso al profilo dell’autore dell’attività quando
+visibile. Se il post è accessibile, si può aprire il dettaglio con i controlli
+del Feed. Una notifica può essere segnata come letta individualmente.
+Preferenze menzioni riusa il valore salvato dal sito, con menzioni abilitate
+quando manca una preferenza. Scritture esplicite via bearer/MFA/RLS, rilettura
+dopo esito incerto e nessun consenso push richiesto.
+
+M3 resta aperta per la gestione globale dei blocchi, i collegamenti dalle notifiche
+a eventi e conversazioni, le risposte annidate e le condivisioni native, oltre al
+collaudo su iPhone e cloud. La chat cifrata di gruppo è M4.3.
+[Contratto e verifiche M3.4](evidence/ios-notifications-2026-12-03.md) ·
+[Percorso di rilascio](PERCORSO-APP-STORE.md).
 
 ## Chat diretta — composizione foto e gestione dei messaggi
 

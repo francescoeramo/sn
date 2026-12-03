@@ -1,16 +1,24 @@
-import { checked, type identityFrom } from '@/lib/server/supabase';
+import { ApiError, checked, type identityFrom } from '@/lib/server/supabase';
 
 type Identity = Awaited<ReturnType<typeof identityFrom>>;
 type SearchCursor = { created_at: string; post_id: string };
+
+const nativePostFields = 'id,author_id,body,kind,media_path,media_type,alt,created_at,content_warning,author:profiles!posts_author_id_fkey(id,username,display_name,bio),media:post_media(id,media_path,media_type,alt,caption,position),poll:polls(post_id,closes_at,options:poll_options(id,body,position)),circle_links:circle_posts(post_id),collaboration:collaborative_posts(post_id)';
+
+export async function nativePostDetail({ db }: Identity, id: string) {
+  const post = checked(await db.from('posts').select(nativePostFields)
+    .eq('id', id).eq('kind', 'post')
+    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).maybeSingle());
+  if (!post) throw new ApiError('Post non disponibile.', 404);
+  return post;
+}
 
 export async function nativeSearch({ db }: Identity, term: string, before?: SearchCursor) {
   if (!term) return { posts: [], nextCursor: null };
 
   let query = db
     .from('posts')
-    .select(
-      'id,author_id,body,kind,media_path,media_type,alt,created_at,content_warning,author:profiles!posts_author_id_fkey(id,username,display_name,bio),media:post_media(id,media_path,media_type,alt,caption,position),poll:polls(post_id,closes_at,options:poll_options(id,body,position)),circle_links:circle_posts(post_id),collaboration:collaborative_posts(post_id)',
-    )
+    .select(nativePostFields)
     .eq('kind', 'post')
     .textSearch('body', term, { config: 'italian', type: 'websearch' })
     .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)

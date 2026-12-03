@@ -10,8 +10,8 @@ evidenze. Per una ripresa leggi `docs/PROSSIMA-SESSIONE.md`; il contratto è in
 `docs/PIANO-APP-NATIVA.md`; per le prove del compositore avanzato usare
 `docs/evidence/ios-advanced-publishing-2026-11-26.md`, per lo storico storie `docs/PIANO-IOS-M2.md`.
 
-Checkpoint del 2 dicembre 2026. Per riprendere dalla chat di gruppo cifrata
-leggi contratto, prove e gate in docs/STATO-IOS.md.
+Checkpoint del 3 dicembre 2026. Per riprendere da M3.4 e dal collaudo M2
+leggi lo stato e i gate in docs/STATO-IOS.md.
 Per installare usare la copia ufficiale 1.24.0 separata, descritta nel README;
 la vecchia copia predefinita può fallire il provisioning Apple con -29003.
 Se manca la copia in /tmp, scaricarla dalla release ufficiale e verificarne il checksum

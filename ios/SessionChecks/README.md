@@ -1,10 +1,9 @@
 # Controlli sessione su Linux
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
-> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
-> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
-> su Supabase resta aperto. [Stato e verifiche](../../docs/STATO-IOS.md) · [Ripresa](../../docs/PROSSIMA-SESSIONE.md)
+> **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
+> confermato il player. Resta il collaudo Supabase multi-account dei viewer.
+> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](../../docs/STATO-IOS.md) · [Ripresa](../../docs/PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 `bash scripts/check-ios-session.sh` esegue gli XCTest di `ios/SNTests` sul codice

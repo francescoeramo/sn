@@ -1,5 +1,14 @@
 # SN — manuale operativo del progetto
 
+## Notifiche e menzioni iOS — 3 dicembre 2026
+
+Da Profilo → Notifiche si possono leggere gli avvisi, aprire il profilo
+dell’autore visibile, aprire il post se accessibile e segnare ciascun avviso
+come letto. Da Preferenze
+menzioni si può cambiare la stessa impostazione usata dal sito. Le API
+native usano bearer/MFA, RLS del chiamante e risposte no-store.
+[Stato M2/M3 e prove](STATO-IOS.md).
+
 ## Feed a icone e avvio della chat nativa — 2 dicembre 2026
 
 Il Feed iOS usa icone per le azioni del post e la barra inferiore. Le foto
@@ -244,10 +253,9 @@ firme e configurazioni provider/auth. Prevale sulle procedure storiche sotto;
 non eseguire comandi che stampino ambiente o configurazioni risolte.
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
-> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
-> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
-> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
+> confermato il player. Resta il collaudo Supabase multi-account dei viewer.
+> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## Pubblicazione avanzata iOS — aggiornamento del 26 novembre 2026

@@ -754,6 +754,40 @@ final class AuthCoordinator: ObservableObject {
         try await write { [api] token in try await api.registerChatDevice(accessToken: token, publicDevice: publicDevice) }
     }
 
+    func mentionPreference() async throws -> Bool {
+        try await read { [api] token in try await api.mentionPreference(accessToken: token) }
+    }
+
+    func setMentionPreference(enabled: Bool) async throws {
+        try await write { [api] token in
+            try await api.setMentionPreference(accessToken: token, enabled: enabled)
+        }
+    }
+
+    func postDetail(id: String) async throws -> FeedPost {
+        let generation = feedGeneration
+        let post = try await read { [api] token in try await api.postDetail(accessToken: token, id: id) }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        return post
+    }
+
+    func notifications(before: NativeNotificationCursor?) async throws -> NativeNotificationsPage {
+        let generation = feedGeneration
+        let page = try await read { [api] token in
+            try await api.notifications(accessToken: token, before: before)
+        }
+        guard generation == feedGeneration else { throw CancellationError() }
+        try Task.checkCancellation()
+        return page
+    }
+
+    func markNotificationRead(id: String) async throws {
+        try await write { [api] token in
+            try await api.markNotificationRead(accessToken: token, id: id)
+        }
+    }
+
     func chatGroups(invites: Bool, after: String?) async throws -> NativeChatGroupsPage {
         let generation = feedGeneration
         let page = try await read { [api] token in try await api.chatGroups(accessToken: token, invites: invites, after: after) }

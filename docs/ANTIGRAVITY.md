@@ -15,18 +15,18 @@ collaudato in questa sessione. I comandi `.opencode/commands/` appartengono a
 OpenCode: in Antigravity leggere GEMINI.md e richiamare le skill disponibili.
 
 
-Il checkpoint del 2 dicembre 2026 comprende cinque incrementi della chat diretta
-iOS. L’installazione USB e i 53 controlli sintetici sono documentati nello
-[stato iOS](STATO-IOS.md). Il collaudo con due account su Supabase resta aperto.
+Il checkpoint del 3 dicembre 2026 aggiunge notifiche interne e preferenza sulle
+menzioni. Il collaudo dei viewer M2 con più account Supabase resta aperto.
+[Stato e verifiche](STATO-IOS.md).
 
 ## Prompt pronto
 
 ```text
 Riprendi SN. Leggi GEMINI.md, AGENTS.md, tutto docs/MANUALE-PROGETTO.md,
 docs/STATO-IOS.md, docs/PROSSIMA-SESSIONE.md e ios/README.md.
-La chat diretta sincronizzata supporta foto cifrate, timer, eliminazione,
-orari e recupero degli invii incerti. Prosegui con la chat di gruppo cifrata
-seguendo il contratto in docs/PIANO-APP-NATIVA.md e i limiti di STATO-IOS.md.
+Riprendi da M3.4, notifiche interne e preferenza sulle menzioni.
+Verifica la UI su iPhone e segui i residui M3 in docs/STATO-IOS.md.
+Per la matrice viewer M2 consulta docs/IOS-M2-VERIFICA.md.
 Distingui test Linux, build Darwin, installazione, fixture e conferme reali.
 Restano prove cloud multi-account; preserva il lavoro
 locale e il divieto di accesso a credenziali/configurazioni provider/auth.

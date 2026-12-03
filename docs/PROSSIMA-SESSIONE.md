@@ -1,11 +1,24 @@
 # Riprendere SN — istruzioni per sessioni e modelli futuri
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
-> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
-> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
-> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md)
+> **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
+> confermato il player. Resta il collaudo Supabase multi-account dei viewer.
+> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md)
 <!-- sn-ios-context:end -->
+
+## Ripresa M2 e M3 — 3 dicembre 2026
+
+- M2.1–M2.4 sono implementate. Per l’accettazione M2 eseguire la matrice
+  viewer con account di prova autorizzati. Le prove locali già passate possono
+  essere consultate nella [matrice M2](IOS-M2-VERIFICA.md).
+- M3.4 include notifiche interne e preferenza sulle menzioni. Prima verificare
+  questa UI su iPhone, incluso il dettaglio del post. Poi riprendere la
+  gestione globale dei blocchi e i collegamenti a eventi e conversazioni.
+- Consultare le righe M3.1–M3.4 nel [percorso di rilascio](PERCORSO-APP-STORE.md)
+  e il [verbale corrente](evidence/ios-notifications-2026-12-03.md).
+  La chat cifrata di gruppo appartiene a M4.3.
+- Le istruzioni datate qui sotto sono checkpoint storici. Seguire
+  [GEMINI.md](../GEMINI.md) e [ANTIGRAVITY.md](ANTIGRAVITY.md) per Antigravity.
 
 ## Ripresa dopo la gestione della chat diretta — 2 dicembre 2026
 
@@ -324,13 +337,9 @@ avvisi, gestione Keychain e concorrenza. M0.5 è chiusa: non rigenerare i vettor
 
 ## Primo lavoro ancora necessario
 
-M1 è chiusa per lo sviluppo; vedere STATO-IOS.md e rapporto finale di accessibilità.
-M2.1: lettura server, modelli/stato Swift ed elenco/player foto implementati e
-installati e accettati come funzionanti dal proprietario. Vedere rapporto device
-M2 e STATO-IOS.md. Proseguire con M2.2 composer foto; non ripetere M1/M2.1 senza
-regressioni. L’accettazione non equivale a un ascolto VoiceOver attestato.
-Le route del piano sono proposte finché non implementate. Non abilitare
-indiscriminatamente /api/action al bearer e non ampliare il bootstrap M1.
+Seguire la sezione «Ripresa M2 e M3» in apertura. Le API native e il bootstrap
+M1 sono già implementati. Le prove locali M2 e la conferma del proprietario
+restano valide. Il collaudo Supabase dei viewer richiede account distinti.
 
 ## Vincoli da conservare
 

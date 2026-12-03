@@ -190,8 +190,25 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
+        private var notificationRead = false
+        private var mentionsEnabled = true
+
+        func notification() -> [String: Any] {
+            lock.withLock {
+                ["id": M1HTTPFixture.peerId, "kind": "mention", "read": notificationRead,
+                 "created_at": M1HTTPFixture.timestamp, "post": ["id": M1HTTPFixture.peerId],
+                 "actor": ["id": M1HTTPFixture.peerId, "display_name": "Ospite sintetico"]]
+            }
+        }
+
+        func markNotificationRead() { lock.withLock { notificationRead = true } }
+        func mentionPreference() -> Bool { lock.withLock { mentionsEnabled } }
+        func setMentionPreference(_ value: Bool) { lock.withLock { mentionsEnabled = value } }
+
         func reset() {
             lock.withLock {
+                notificationRead = false
+                mentionsEnabled = true
                 directThread = nil
                 directImage = nil
                 pendingFixtureBody = nil
@@ -483,6 +500,35 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     throw URLError(.badServerResponse)
                 }
                 payload = ["ok": true]
+            } else if url.path == "/api/native/post/detail" {
+                guard params["id"] == Self.peerId else { throw URLError(.badServerResponse) }
+                payload = ["id": Self.peerId, "author_id": Self.userId, "body": "Post sintetico",
+                           "kind": "post", "alt": "", "created_at": Self.timestamp]
+            } else if url.path == "/api/native/notifications" {
+                if request.httpMethod == "POST" {
+                    struct ReadAction: Decodable { let id: String }
+                    let action = try JSONDecoder().decode(ReadAction.self, from: Self.requestBody(request))
+                    guard action.id == Self.peerId else { throw URLError(.badServerResponse) }
+                    Self.control.markNotificationRead()
+                    payload = ["ok": true]
+                } else if let before = params["before"] {
+                    guard before == Self.timestamp, params["id"] == Self.peerId else {
+                        throw URLError(.badServerResponse)
+                    }
+                    payload = ["items": [], "nextCursor": NSNull()]
+                } else {
+                    payload = ["items": [Self.control.notification()],
+                               "nextCursor": ["created_at": Self.timestamp, "id": Self.peerId]]
+                }
+            } else if url.path == "/api/native/mention-preference" {
+                if request.httpMethod == "POST" {
+                    struct Preference: Decodable { let enabled: Bool }
+                    let preference = try JSONDecoder().decode(Preference.self, from: Self.requestBody(request))
+                    Self.control.setMentionPreference(preference.enabled)
+                    payload = ["ok": true]
+                } else {
+                    payload = ["enabled": Self.control.mentionPreference()]
+                }
             } else if url.path == "/api/native/chat/groups" {
                 if request.httpMethod == "POST" {
                     struct GroupAction: Decodable { let action: String; let name: String?; let accept: Bool? }

@@ -1,18 +1,19 @@
 # Verifica storie native M2 — 21 novembre 2026
 
 <!-- sn-ios-context:start -->
-> **Checkpoint iOS — 2 dicembre 2026.** La chat diretta sincronizzata supporta
-> foto cifrate, messaggi temporanei, eliminazione, orari e recupero degli invii incerti.
-> Il prossimo incremento è la chat di gruppo cifrata. Il collaudo con due account
-> su Supabase resta aperto. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
+> confermato il player. Resta il collaudo Supabase multi-account dei viewer.
+> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
-## Checkpoint corrente — 26 novembre 2026
+## Stato al 3 dicembre 2026
 
-Profili/relazioni e pubblicazione avanzata implementati.
-[Stato e prossimo incremento](STATO-IOS.md) ·
-[Contratto e prove](evidence/ios-advanced-publishing-2026-11-26.md).
-I verbali datati precedenti conservano le prove storiche.
+M2.1–M2.4 implementate. Il proprietario ha confermato foto, video, audio,
+pausa/ripresa, ritorno dal background e VoiceOver del player. Per
+l’accettazione completa restano privacy, revoca e scadenza dei viewer con
+account distinti sullo stesso ambiente Supabase. Il test locale con autore,
+viewer e terzo è passato. I paragrafi e la matrice sotto conservano la prova
+storica del 21 novembre. [Stato e conferme successive](STATO-IOS.md).
 
 ## Conferma del proprietario
 

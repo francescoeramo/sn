@@ -5,10 +5,10 @@ Prima di riprendere SN leggi [AGENTS.md](AGENTS.md), tutto
 [ripresa](docs/PROSSIMA-SESSIONE.md). Queste fonti prevalgono sui vecchi prompt.
 Per Antigravity: [guida e percorsi condivisi](docs/ANTIGRAVITY.md).
 
-Il checkpoint del 2 dicembre 2026 include foto cifrate in uscita, timer,
-eliminazione, orari e recupero degli invii incerti nella chat diretta iOS.
-Per proseguire con la chat di gruppo cifrata usa il contratto nativo e consulta
-le prove e i limiti nello [stato iOS](docs/STATO-IOS.md).
+Il checkpoint del 3 dicembre 2026 include notifiche interne e preferenza
+sulle menzioni in M3.4. M2 è implementata, con collaudo dei viewer su
+Supabase ancora aperto. Riprendi dalle verifiche e dai residui M3 elencati
+nello [stato iOS](docs/STATO-IOS.md).
 
 Usa la skill locale `.agents/skills/sn-ios-xtool/SKILL.md` per SwiftPM/xtool Linux.
 Build con xtool esistente; accesso/installazione con copia ufficiale 1.24.0 separata,

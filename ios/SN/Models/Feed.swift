@@ -226,6 +226,38 @@ enum DirectChatDelivery: Equatable {
     }
 }
 
+struct NativeNotificationCursor: Decodable, Sendable {
+    let created_at: String
+    let id: String
+}
+
+struct NativeNotification: Decodable, Identifiable, Sendable {
+    struct Actor: Decodable, Sendable {
+        let id: String
+        let display_name: String
+    }
+
+    let id: String
+    let kind: String
+    var read: Bool
+    let created_at: String
+    let actor: Actor?
+    let post: RelatedPost?
+
+    struct RelatedPost: Decodable, Sendable { let id: String }
+
+    var date: Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions.insert(.withFractionalSeconds)
+        return formatter.date(from: created_at) ?? ISO8601DateFormatter().date(from: created_at)
+    }
+}
+
+struct NativeNotificationsPage: Decodable, Sendable {
+    let items: [NativeNotification]
+    let nextCursor: NativeNotificationCursor?
+}
+
 struct NativeChatGroupEntry: Decodable, Identifiable, Sendable {
     let id: String
     let role: String?
