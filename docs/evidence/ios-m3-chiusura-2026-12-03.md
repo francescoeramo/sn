@@ -40,10 +40,22 @@ Durante la regressione dell’album il tocco attivava la reazione invece
 dell’album. L’album si apre ora con un pulsante nella barra del post e
 una scheda dedicata con navigazione propria. Sul runtime aggiornato la
 prova di aggiunta e rimozione foto ha superato tutti gli 11 controlli.
-L’ultimo tentativo di installazione ha trasferito il pacchetto e poi ha
-raggiunto il timeout in attesa della callback finale. La scheda con il
-nuovo marcatore sintetico è stata osservata su iPhone.
+Un’installazione intermedia ha raggiunto il timeout in attesa della
+callback finale. L’installazione USB successiva ha restituito
+`Verifying 100%`. La scheda aggiornata è stata osservata su iPhone.
 
-I risultati finali sono riportati in [TEST-RESULTS.md](../TEST-RESULTS.md).
-Restano distinti il collaudo con account Supabase reali, il picker album con
-la libreria del proprietario e l’ascolto VoiceOver dei nuovi percorsi.
+Le suite concluse con esito positivo raccolgono 515 controlli sintetici
+su iPhone. Comprendono commenti, reazioni, salvati, ricerca, voto,
+relazioni, cerchie, album, chat diretta e compositore avanzato anche a
+testo massimo. La build più recente ha superato la compilazione Darwin
+e l’installazione USB con `Verifying 100%`.
+
+Il test dei permessi album aveva rilevato la chiusura dell’intero album
+dopo il salvataggio. L’editor ora è una schermata nello stesso percorso
+di navigazione dei collaboratori. La conferma finale su iPhone di questo
+fix resta da registrare. La sessione termina su indicazione del
+proprietario al 10% di quota.
+
+[Esiti locali e CI](../TEST-RESULTS.md). Restano distinti il collaudo con
+account Supabase reali, il picker album con la libreria del proprietario
+e l’ascolto VoiceOver dei nuovi percorsi.

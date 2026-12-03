@@ -19,7 +19,8 @@ Percorsi su iPhone: Profilo → Notifiche → Preferenze menzioni e Feed →
 Commenti → Rispondi. La verifica
 locale usa `bash scripts/check-ios-session.sh`; compilazione Darwin con
 `xtool dev build` da `ios/`. Le prove iPhone e Supabase per questo incremento
-sono ancora da eseguire. [Verbale](../docs/evidence/ios-notifications-2026-12-03.md).
+sono documentate nel [verbale M3](../docs/evidence/ios-m3-chiusura-2026-12-03.md)
+con i collaudi ancora aperti.
 
 ## Verifica della chat diretta — 2 dicembre 2026
 

@@ -100,12 +100,17 @@ struct AlbumCollaboratorsView: View {
             }
         }
         .navigationTitle("Collaboratori")
-        .sheet(item: $selected) { collaborator in
-            AlbumPermissionEditor(collaborator: collaborator) { media in
-                await change(AlbumCollaboratorChange(
-                    type: .permissions, post_id: post.id, user_id: collaborator.id,
-                    can_media: media
-                ))
+        .navigationDestination(isPresented: Binding(
+            get: { selected != nil },
+            set: { if !$0 { selected = nil } }
+        )) {
+            if let collaborator = selected {
+                AlbumPermissionEditor(collaborator: collaborator, onClose: { selected = nil }) { media in
+                    await change(AlbumCollaboratorChange(
+                        type: .permissions, post_id: post.id, user_id: collaborator.id,
+                        can_media: media
+                    ))
+                }
             }
         }
         .alert("Rimuovere il collaboratore?", isPresented: Binding(
@@ -142,47 +147,40 @@ struct AlbumCollaboratorsView: View {
 }
 
 private struct AlbumPermissionEditor: View {
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
     let onSave: (Bool) async -> Void
     @State private var media: Bool
     @State private var saving = false
 
-    init(collaborator: AlbumCollaborator, onSave: @escaping (Bool) async -> Void) {
+    init(collaborator: AlbumCollaborator, onClose: @escaping () -> Void, onSave: @escaping (Bool) async -> Void) {
+        self.onClose = onClose
         self.onSave = onSave
         _media = State(initialValue: collaborator.can_media)
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                #if DEBUG
-                if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1",
-                   ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"] == "album-permissions" {
-                    Text("Collaudo M1 · dati locali")
-                }
-                #endif
-                Toggle("Aggiungere foto", isOn: $media)
+        Form {
+            Toggle("Aggiungere foto", isOn: $media)
+        }
+        .disabled(saving)
+        .navigationTitle("Permessi")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Annulla") { onClose() }.disabled(saving)
             }
-            .disabled(saving)
-            .navigationTitle("Permessi")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Annulla") { dismiss() }.disabled(saving)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Salva") {
-                        Task {
-                            saving = true
-                            await onSave(media)
-                            dismiss()
-                        }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Salva") {
+                    Task {
+                        saving = true
+                        await onSave(media)
+                        onClose()
                     }
-                    .disabled(saving)
                 }
+                .disabled(saving)
             }
         }
-        .interactiveDismissDisabled(saving)
     }
 }
 

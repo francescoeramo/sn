@@ -457,8 +457,12 @@ async def run(args):
                                 await tap_word('permessi')
                                 await tap_word('aggiungere', switch=True)
                                 await tap_word('salva')
-                                text, _, _, _ = await snapshot('permissions-changed')
-                                check(prefix + '_changed', 'aggiunta foto disattivata' in text)
+                                for _ in range(5):
+                                    text, _, _, _ = await snapshot('permissions-changed')
+                                    if 'aggiunta foto disattivata' in text:
+                                        break
+                                    await asyncio.sleep(.5)
+                                changed = 'aggiunta foto disattivata' in text
                                 endpoint = '/api/native/post/album/collaborators'
                             async with await HouseArrestService.create(lockdown, bundle) as files:
                                 network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
@@ -469,6 +473,8 @@ async def run(args):
                             check(prefix + '_write_and_refresh', paths.count(endpoint) == expected
                                   and (invitations or
                                        sum(path.startswith(endpoint + '?id=') for path in paths) == 2))
+                            if not invitations:
+                                check(prefix + '_changed', changed)
                             continue
                         if args.album:
                             await tap_post_action('album')

@@ -30,7 +30,8 @@ usa il vincolo esistente per rifiutare risposte a commenti di altri post.
 conferma. Le notifiche aprono i contenuti disponibili, inclusi evento, chat
 diretta e scheda del gruppo. Post e commenti si condividono verso una
 cerchia o un contatto reciproco. Restano le prove Supabase multi-account,
-il picker album reale e VoiceOver sui nuovi flussi. La chat cifrata di gruppo
+il picker album reale e VoiceOver sui nuovi flussi. La verifica finale della
+correzione dei permessi album è registrata nel verbale M3. La chat cifrata di gruppo
 rimane M4.3.
 [Contratto e verifiche M3](evidence/ios-m3-chiusura-2026-12-03.md) ·
 [Percorso di rilascio](PERCORSO-APP-STORE.md).

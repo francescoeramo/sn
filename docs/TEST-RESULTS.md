@@ -8,6 +8,11 @@ build Next di produzione riuscite. Playwright desktop/mobile ha superato
 88 test sul bundle standalone isolato con configurazione fittizia e
 risposte intercettate. Le prove sono indipendenti da Supabase reale.
 
+La CI ha superato test, audit, build e Playwright con dati fittizi. Il test
+sulla scadenza chat verifica in SQL il legame con la busta cifrata e usa
+la finestra ammessa dal server per il confronto con l’orario di creazione.
+[GitHub Actions](https://github.com/francescoeramo/sn/actions/runs/47091049959).
+
 [Contratto ed evidenze iPhone](evidence/ios-m3-chiusura-2026-12-03.md).
 
 ## 3 dicembre 2026 — notifiche, menzioni e risposte iOS
