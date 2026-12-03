@@ -60,8 +60,9 @@ async def run(args):
                                 for _ in range(8):
                                     async with ScreenCaptureService(rsd) as screen:
                                         data = (await screen.capture_screenshot())['image']
-                                    ocr = subprocess.run(['tesseract', 'stdin', 'stdout', 'tsv'], input=data,
-                                                         capture_output=True, check=True, timeout=10)
+                                    segmentation = '11' if name == 'before-prima' or name.startswith('maximum-text') else '3'
+                                    ocr = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', segmentation, 'tsv'],
+                                                         input=data, capture_output=True, check=True, timeout=10)
                                     words = list(csv.DictReader(io.StringIO(ocr.stdout.decode()), delimiter='\t'))
                                     crop = subprocess.run(['magick', '-', '-crop', '100%x28%+0+0', '+repage', 'png:-'], input=data, capture_output=True, check=True, timeout=10)
                                     header = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '11', 'tsv'], input=crop.stdout, capture_output=True, check=True, timeout=10)
@@ -167,6 +168,8 @@ async def run(args):
                                             for detail in range(12 if args.mode == 'poll' else 10):
                                                 await scroll_down(gentle=True)
                                                 detail_text, _, _ = await snapshot('maximum-text-details-' + str(detail))
+                                                detail_text = re.sub(r'[^\w\s]', ' ', detail_text)
+                                                detail_text = re.sub(r'\bv{1,2}\b', ' ', detail_text)
                                                 max_text = ' '.join((max_text + ' ' + detail_text).split())
                                                 if args.mode == 'poll' and all(value in max_text for value in ('prima scelta', 'seconda scelta', 'terza scelta', 'aggiungi risposta', 'rimuovi ultima risposta', 'senza scadenza')):
                                                     break

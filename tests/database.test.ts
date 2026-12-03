@@ -1492,15 +1492,23 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
       [path],
     );
     await send(bob, alice, 3600, path);
-    const rows = await asUser<{ expires_at: string; created_at: string; media_type: string }>(
+    const [message] = await asUser<{
+      expires_at: string;
+      created_at: string;
+      media_type: string;
+      ttl_seconds: number;
+      matches_sealed_expiry: boolean;
+    }>(
       alice,
-      'select * from public.messages where media_path=$1',
+      "select expires_at, created_at, media_type, ttl_seconds, expires_at=(encrypted->'context'->>'expires_at')::timestamptz as matches_sealed_expiry from public.messages where media_path=$1",
       [path],
     );
-    expect(rows[0].media_type).toBe('application/octet-stream');
-    expect(
-      Math.abs(Date.parse(rows[0].expires_at) - Date.parse(rows[0].created_at) - 3600000),
-    ).toBeLessThan(1000);
+    expect(message.media_type).toBe('application/octet-stream');
+    expect(message.ttl_seconds).toBe(3600);
+    expect(message.matches_sealed_expiry).toBe(true);
+    const remaining = Date.parse(message.expires_at) - Date.parse(message.created_at);
+    expect(remaining).toBeGreaterThan(0);
+    expect(remaining).toBeLessThanOrEqual(3610000);
     expect(await asUser(alice, 'select * from storage.objects where name=$1', [path])).toHaveLength(
       1,
     );

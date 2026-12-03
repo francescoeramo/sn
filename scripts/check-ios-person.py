@@ -155,7 +155,8 @@ async def run(args):
                                        'immagine': {'immagine', 'apriimmagine'},
                                        'ora': {'ora', '1ora'},
                                        'messaggi': {'messaggi', 'messaqqi'}}.get(word, {word})
-                            matches = [w for w in words if w['text'].strip().lower() in aliases
+                            matches = [w for w in words if (w['text'].strip().lower() in aliases
+                                       or (word == 'messaggi' and re.fullmatch(r'messa[gq]{1,3}[ijly]', w['text'].strip().lower())))
                                        and (not below_banner or int(w['top']) > height * .17)
                                        and (not dialog or height * .36 < int(w['top']) < height * .60)
                                        and (not action_sheet or int(w['top']) > height * .70)]
@@ -212,7 +213,7 @@ async def run(args):
                         async def scroll_to(text_to_find, stage, distance=.35):
                             for _ in range(4):
                                 text, _, _, _ = await snapshot(stage)
-                                if text_to_find in text or (text_to_find == 'messaggi' and 'messaqqi' in text):
+                                if text_to_find in text or (text_to_find == 'messaggi' and re.search(r'\bmessa[gq]{1,3}[ijly]\b', text)):
                                     return text
                                 x = round(65535 * .83)
                                 await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, round(65535 * .76))
@@ -270,7 +271,7 @@ async def run(args):
                             continue
                         if args.chat_thread:
                             await tap_profile_tab()
-                            await scroll_to('messaggi', 'before-messages')
+                            await scroll_to('messaggi', 'before-messages', distance=.16)
                             await tap_word('messaggi')
                             await tap_word('persona')
                             text, _, _, _ = await snapshot('untrusted-thread')
@@ -358,7 +359,7 @@ async def run(args):
                             continue
                         if args.chat_device:
                             await tap_profile_tab()
-                            await scroll_to('messaggi', 'before-messages')
+                            await scroll_to('messaggi', 'before-messages', distance=.16)
                             await tap_word('messaggi')
                             await tap_word('registra', last=True)
                             text, _, _, _ = await snapshot('registered-device')

@@ -10,6 +10,9 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+      # The browser suite intercepts the live app API on localhost.
+      NEXT_PUBLIC_SUPABASE_URL: 'https://sn-fixture.invalid'
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'fixture-placeholder'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
