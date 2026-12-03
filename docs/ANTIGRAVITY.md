@@ -21,6 +21,9 @@ OpenCode: in Antigravity leggere GEMINI.md e richiamare le skill disponibili.
 Il checkpoint del 3 dicembre 2026 chiude lo sviluppo di M3.
 [Contratto e collaudo](evidence/ios-m3-chiusura-2026-12-03.md).
 
+Per adattare la UI web alla direzione nativa iOS senza perdere funzionalità web,
+seguire il [brief di parità visuale web/iOS](BRIEF-ANTIGRAVITY-PARITA-UI-IOS.md).
+
 ## Prompt pronto
 
 ```text
@@ -32,6 +35,9 @@ Per la matrice viewer M2 consulta docs/IOS-M2-VERIFICA.md.
 Distingui test Linux, build Darwin, installazione, fixture e conferme reali.
 Restano prove cloud multi-account; preserva il lavoro
 locale e il divieto di accesso a credenziali/configurazioni provider/auth.
+Se l’incarico riguarda l’allineamento visuale web, leggi anche
+docs/BRIEF-ANTIGRAVITY-PARITA-UI-IOS.md e inizia dalla ricognizione read-only
+richiesta nel brief.
 ```
 
 Comandi xtool e ripristino dell’accesso Apple sono nel README iOS; l’accesso con

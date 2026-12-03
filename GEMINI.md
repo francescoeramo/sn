@@ -7,6 +7,8 @@ Prima di riprendere SN leggi [AGENTS.md](AGENTS.md), tutto
 [il manuale](docs/MANUALE-PROGETTO.md), poi [stato](docs/STATO-IOS.md) e
 [ripresa](docs/PROSSIMA-SESSIONE.md). Queste fonti prevalgono sui vecchi prompt.
 Per Antigravity: [guida e percorsi condivisi](docs/ANTIGRAVITY.md).
+Per il restyling web sulla direzione iOS, seguire il
+[brief visuale web/iOS](docs/BRIEF-ANTIGRAVITY-PARITA-UI-IOS.md).
 
 Il checkpoint del 3 dicembre 2026 chiude lo sviluppo di M3. Rimangono
 i collaudi multi-account Supabase di M2 e M3, il picker album reale e

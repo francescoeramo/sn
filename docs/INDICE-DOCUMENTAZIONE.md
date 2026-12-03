@@ -15,6 +15,8 @@ con Graphify.
 - [Chat diretta iOS](STATO-IOS.md#chat-diretta--composizione-foto-e-gestione-dei-messaggi)
   con stato, limiti e collegamenti ai due rapporti su iPhone.
 - [Antigravity e Gemini](ANTIGRAVITY.md) con il prompt di ripresa e i collaudi aperti.
+- [Brief UI web/iOS per Antigravity](BRIEF-ANTIGRAVITY-PARITA-UI-IOS.md): direzione,
+  specifiche iOS, mappa delle fette, skill e criteri di verifica.
 - [Completamento M3](evidence/ios-m3-chiusura-2026-12-03.md) con contratto e prove.
 - [Pubblicazione avanzata iOS](evidence/ios-advanced-publishing-2026-11-26.md): carousel, sondaggi e apertura collaborazioni/inviti, prove e limiti.
 
