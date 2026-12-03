@@ -1,5 +1,13 @@
 # Stato iOS — punto di riferimento per le sessioni
 
+## Ripristino rapido connessione — 3 dicembre 2026
+
+Il servizio di sviluppo `sn-ios-dev` era fermo. Riavviato come unità utente
+transitoria su Wi-Fi `192.168.1.251:3000`; `GET /api/native/bootstrap` senza
+autenticazione risponde 401, come previsto. Il servizio si arresta al logout o
+riavvio del computer: se ricompare «Connessione assente», controllare prima
+`systemctl --user status sn-ios-dev` e l’indirizzo Wi-Fi corrente.
+
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.

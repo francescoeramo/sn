@@ -1,5 +1,13 @@
 # SN per iOS: SwiftUI e xtool
 
+## Ripristino connessione — 3 dicembre 2026
+
+`sn-ios-dev` era fermo; riavviato sull’indirizzo Wi-Fi corrente
+`192.168.1.251:3000`. Verifica dal computer: bootstrap senza bearer restituisce
+401. Per ricontrollare: `systemctl --user status sn-ios-dev` e
+`curl http://<IP-Wi-Fi>:3000/api/native/bootstrap` (401 atteso). L’unità è
+transitoria e non sopravvive al logout/riavvio.
+
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.

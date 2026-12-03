@@ -1,5 +1,8 @@
 # SN con Antigravity
 
+Connessione sviluppo ripristinata il 3 dicembre: unità `sn-ios-dev` attiva
+transitoriamente su `192.168.1.251:3000`; vedere `../ios/README.md`.
+
 ## Ripresa del progetto
 
 Aprire `/home/fra/Projects/sn` come workspace. L’ingresso condiviso è

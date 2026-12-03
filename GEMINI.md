@@ -1,5 +1,8 @@
 # SN — ingresso per Gemini e Antigravity
 
+Connessione sviluppo ripristinata il 3 dicembre: unità `sn-ios-dev` attiva
+transitoriamente su `192.168.1.251:3000`; vedere `ios/README.md`.
+
 Prima di riprendere SN leggi [AGENTS.md](AGENTS.md), tutto
 [il manuale](docs/MANUALE-PROGETTO.md), poi [stato](docs/STATO-IOS.md) e
 [ripresa](docs/PROSSIMA-SESSIONE.md). Queste fonti prevalgono sui vecchi prompt.

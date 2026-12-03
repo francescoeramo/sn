@@ -1,5 +1,11 @@
 # Riprendere SN — istruzioni per sessioni e modelli futuri
 
+## Rete sviluppo — 3 dicembre 2026
+
+Ripristinato `sn-ios-dev` su `192.168.1.251:3000`; bootstrap non autenticato
+verificato con risposta 401. Servizio transitorio: al prossimo «Connessione
+assente» verificare l’unità e l’IP corrente prima di cambiare endpoint.
+
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
