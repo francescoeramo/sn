@@ -44,16 +44,17 @@ Un’installazione intermedia ha raggiunto il timeout in attesa della
 callback finale. L’installazione USB successiva ha restituito
 `Verifying 100%`. La scheda aggiornata è stata osservata su iPhone.
 
-Le suite concluse con esito positivo raccolgono 515 controlli sintetici
+Le suite concluse con esito positivo raccolgono 527 controlli sintetici
 su iPhone. Comprendono commenti, reazioni, salvati, ricerca, voto,
-relazioni, cerchie, album, chat diretta e compositore avanzato anche a
+relazioni, cerchie, album, inviti agli album, chat diretta e compositore avanzato anche a
 testo massimo. La build più recente ha superato la compilazione Darwin
 e l’installazione USB con `Verifying 100%`.
 
 Il test dei permessi album aveva rilevato la chiusura dell’intero album
 dopo il salvataggio. L’editor ora è una schermata nello stesso percorso
-di navigazione dei collaboratori. La conferma finale su iPhone di questo
-fix resta da registrare. La sessione termina su indicazione del
+di navigazione dei collaboratori. La prova finale su iPhone è arrivata al salvataggio, ma l’asserzione
+sulla singola scrittura e sulla rilettura è fallita. La verifica dei
+permessi album resta quindi aperta. La sessione termina su indicazione del
 proprietario al 10% di quota.
 
 [Esiti locali e CI](../TEST-RESULTS.md). Restano distinti il collaudo con
