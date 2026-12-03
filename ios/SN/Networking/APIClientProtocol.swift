@@ -12,7 +12,7 @@ protocol APIClientProtocol: Sendable {
     func followRequests(accessToken: String, before: String?) async throws -> FollowRequestsPage
     func person(accessToken: String, id: String) async throws -> PersonProfile
     func personPosts(accessToken: String, id: String, before: PostCursor?) async throws -> ProfilePostsPage
-    func publishComment(accessToken: String, postId: String, text: String) async throws
+    func publishComment(accessToken: String, postId: String, text: String, parentId: String?) async throws
     func readChatMessages(accessToken: String, other: String, receipts: [DirectChatReadReceipt]) async throws
     func chatThread(accessToken: String, other: String, before: PostCursor?) async throws -> Data
     func setChatTemporary(accessToken: String, other: String, ttl: Int) async throws

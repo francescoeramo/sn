@@ -15,8 +15,7 @@ collaudato in questa sessione. I comandi `.opencode/commands/` appartengono a
 OpenCode: in Antigravity leggere GEMINI.md e richiamare le skill disponibili.
 
 
-Il checkpoint del 3 dicembre 2026 aggiunge notifiche interne e preferenza sulle
-menzioni. Il collaudo dei viewer M2 con più account Supabase resta aperto.
+Il checkpoint del 3 dicembre 2026 aggiunge notifiche interne, preferenza sulle menzioni e risposte ai commenti. Il collaudo dei viewer M2 con più account Supabase resta aperto.
 [Stato e verifiche](STATO-IOS.md).
 
 ## Prompt pronto
@@ -25,7 +24,8 @@ menzioni. Il collaudo dei viewer M2 con più account Supabase resta aperto.
 Riprendi SN. Leggi GEMINI.md, AGENTS.md, tutto docs/MANUALE-PROGETTO.md,
 docs/STATO-IOS.md, docs/PROSSIMA-SESSIONE.md e ios/README.md.
 Riprendi da M3.4, notifiche interne e preferenza sulle menzioni.
-Verifica la UI su iPhone e segui i residui M3 in docs/STATO-IOS.md.
+Verifica notifiche e risposte ai commenti su iPhone. Segui i residui M3
+in docs/STATO-IOS.md.
 Per la matrice viewer M2 consulta docs/IOS-M2-VERIFICA.md.
 Distingui test Linux, build Darwin, installazione, fixture e conferme reali.
 Restano prove cloud multi-account; preserva il lavoro

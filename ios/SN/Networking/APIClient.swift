@@ -106,11 +106,11 @@ struct APIClient: APIClientProtocol {
         return try decode(ProfilePostsPage.self, from: await request(path: path, method: "GET", token: accessToken, body: nil))
     }
 
-    func publishComment(accessToken: String, postId: String, text: String) async throws {
-        struct Input: Encodable { let post_id: String; let body: String }
+    func publishComment(accessToken: String, postId: String, text: String, parentId: String? = nil) async throws {
+        struct Input: Encodable { let post_id: String; let body: String; let parent_id: String? }
         struct Receipt: Decodable { let ok: Bool }
         let data = try await request(path: "/api/native/post/comments", method: "POST", token: accessToken,
-                                     body: encoder.encode(Input(post_id: postId, body: text)))
+                                     body: encoder.encode(Input(post_id: postId, body: text, parent_id: parentId)))
         guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
     }
 

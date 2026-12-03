@@ -105,6 +105,12 @@ struct PostReactionState: Decodable, Sendable {
 }
 
 struct PostComment: Decodable, Identifiable, Sendable {
+    struct Parent: Decodable, Sendable {
+        let id: String
+        let body: String
+    }
+
+    var parent: Parent? = nil
     let id: String
     let author_id: String
     let body: String

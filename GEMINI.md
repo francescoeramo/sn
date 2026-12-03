@@ -6,7 +6,7 @@ Prima di riprendere SN leggi [AGENTS.md](AGENTS.md), tutto
 Per Antigravity: [guida e percorsi condivisi](docs/ANTIGRAVITY.md).
 
 Il checkpoint del 3 dicembre 2026 include notifiche interne e preferenza
-sulle menzioni in M3.4. M2 è implementata, con collaudo dei viewer su
+sulle menzioni in M3.4 e risposte ai commenti in M3.2. M2 è implementata, con collaudo dei viewer su
 Supabase ancora aperto. Riprendi dalle verifiche e dai residui M3 elencati
 nello [stato iOS](docs/STATO-IOS.md).
 

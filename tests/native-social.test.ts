@@ -18,7 +18,7 @@ const fixture = vi.hoisted(() => ({
   asset: { path: 'native-user/photo', mime: 'image/jpeg' } as { path: string; mime: string } | null,
   calls: [] as string[],
   rpc: vi.fn<(name: string, args: object) => Promise<{ data: null; error: null }>>(async () => ({ data: null, error: null })),
-  rows: [] as { id: string; created_at: string }[],
+  rows: [] as { id: string; created_at: string; parent_id?: string; body?: string }[],
   queryCalls: [] as [string, ...unknown[]][],
   identity: { db: {}, user: { id: 'native-user' }, profile: { id: 'native-user' } },
 }));
@@ -778,7 +778,26 @@ it('paginates visible comments with an id tie-breaker', async () => {
   ]);
 });
 
-it('accepts only a native top-level comment on a visible ordinary post', async () => {
+it('returns reply context only for parents returned by the caller-scoped query', async () => {
+  const postId = fixture.story!.id;
+  const created_at = '2026-12-03T11:00:00Z';
+  fixture.rows = [
+    { id: postId, created_at, parent_id: personId },
+    { id: personId, created_at, body: 'Visible parent' },
+    { id: 'hidden-reply', created_at, parent_id: 'missing-parent' },
+  ];
+  const response = await get(`native/post/comments?id=${postId}`, 'Bearer valid');
+  expect(response.status).toBe(200);
+  const { comments } = await response.json();
+  expect(comments[0].parent).toEqual({ id: personId, body: 'Visible parent' });
+  expect(comments[2].parent).toBeNull();
+  expect(comments[2]).not.toHaveProperty('parent_id');
+  expect(fixture.queryCalls).toContainEqual(['in', 'id', [personId, 'missing-parent']]);
+  expect(fixture.queryCalls.filter(([method, field]) => method === 'eq' && field === 'post_id'))
+    .toEqual([['eq', 'post_id', postId], ['eq', 'post_id', postId]]);
+});
+
+it('accepts native comments and replies on a visible ordinary post', async () => {
   const route = 'native/post/comments';
   const post_id = fixture.story!.id;
   const data = { post_id, body: '  Ciao  ' };
@@ -788,11 +807,16 @@ it('accepts only a native top-level comment on a visible ordinary post', async (
   fixture.mfa = false;
   expect((await post(route, 'Bearer valid', { ...data, author_id: post_id })).status).toBe(400);
   expect((await post(route, 'Bearer valid', { ...data, body: ' ' })).status).toBe(400);
-  expect((await post(route, 'Bearer valid', { ...data, parent_id: post_id })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { ...data, parent_id: 'invalid' })).status).toBe(400);
+  expect((await post(route, 'Bearer valid', { ...data, quote: 'forged' })).status).toBe(400);
   expect(mutate).not.toHaveBeenCalled();
   expect((await post(route, 'Bearer valid', data)).status).toBe(200);
   expect(fixture.queryCalls).toContainEqual(['eq', 'kind', 'post']);
   expect(mutate).toHaveBeenCalledExactlyOnceWith({ type: 'comment', post_id, body: 'Ciao' }, false, fixture.identity);
+  expect((await post(route, 'Bearer valid', { ...data, parent_id: personId })).status).toBe(200);
+  expect(mutate).toHaveBeenLastCalledWith(
+    { type: 'comment', post_id, body: 'Ciao', parent_id: personId }, false, fixture.identity,
+  );
   vi.mocked(mutate).mockClear();
   fixture.story = null;
   expect((await post(route, 'Bearer valid', data)).status).toBe(404);

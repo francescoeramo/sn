@@ -691,7 +691,9 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                 if request.httpMethod == "POST" {
                     let body = try Self.requestBody(request)
                     guard let input = try JSONSerialization.jsonObject(with: body) as? [String: String],
-                          Set(input.keys) == Set(["post_id", "body"]),
+                          Set(input.keys).isSubset(of: ["post_id", "body", "parent_id"]),
+                          let postID = input["post_id"],
+                          input["parent_id"].map({ $0 == postID }) ?? true,
                           input["body"]?.isEmpty == false else { throw URLError(.badServerResponse) }
                     payload = ["ok": true]
                 } else {

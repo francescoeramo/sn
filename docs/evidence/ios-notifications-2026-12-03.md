@@ -18,13 +18,24 @@ Tutte le risposte usano no-store. Gli endpoint richiedono bearer, MFA quando
 prevista e RLS del chiamante. Il client richiede un’azione esplicita per
 scrivere, esegue un invio e rilegge dopo un esito ambiguo. Nessuna migrazione.
 
+## Risposte ai commenti
+
+M3.2 aggiunge Rispondi nel compositore esistente. `POST /api/native/post/comments`
+accetta `parent_id` facoltativo e usa il trigger che convalida visibilità e
+appartenenza allo stesso post. `GET` legge i riferimenti dei commenti della
+pagina e carica in una sola query i relativi originali visibili via RLS.
+La risposta contiene il contesto corrente del commento originale quando
+disponibile. Il testo salvato in `quote` rimane fuori dalla risposta nativa.
+L’elenco resta cronologico inverso e paginato. Nessuna migrazione.
+
 ## Verifiche
 
-- Lint, typecheck e 276 test in 18 file superati. Test route per bearer, MFA, paginazione con timestamp identici, destinatario
+- Lint, typecheck e 277 test in 18 file superati. Test route per bearer, MFA, paginazione con timestamp identici, destinatario
   e input ammessi. PGlite verifica che un account distinto non possa leggere o
   alterare la notifica del destinatario.
-- 126 XCTest Linux superati. Il trasporto sintetico verifica pagina e cursore,
-  lettura confermata, apertura del post e valore delle menzioni dopo la scrittura.
+- 127 XCTest Linux superati. Il trasporto sintetico verifica pagina e cursore,
+  lettura confermata, apertura del post, valore delle menzioni dopo la scrittura e invio di una
+  risposta al commento selezionato.
 - `xtool dev build` riuscita su Linux con target Darwin.
 - La suite PGlite include il test viewer M2 con autore, viewer e terzo,
   iscrizione idempotente, blocco e scadenza. La matrice dei viewer su

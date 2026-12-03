@@ -170,7 +170,7 @@ async function nativeAuth(route: string, request: NextRequest) {
 }
 const nativeVoteInput = z.strictObject({ post_id: userId, option_id: userId });
 const nativeReactionInput = reactionInput.pick({ emoji: true }).extend({ post_id: userId }).strict();
-const nativeCommentInput = commentInput.pick({ post_id: true, body: true }).strict();
+const nativeCommentInput = commentInput.pick({ post_id: true, body: true, parent_id: true }).strict();
 
 async function requireNativePost({ db }: Awaited<ReturnType<typeof identityFrom>>, id: string) {
   const post = checked(
@@ -382,7 +382,7 @@ export async function GET(request: NextRequest, { params }: Context) {
       await requireNativePost(subject, id);
       let query = subject.db
         .from('comments')
-        .select('id,author_id,body,created_at')
+        .select('id,author_id,body,created_at,parent_id')
         .eq('post_id', id)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
@@ -392,7 +392,16 @@ export async function GET(request: NextRequest, { params }: Context) {
           `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.post_id})`,
         );
       const rows = checked(await query);
-      const comments = rows.slice(0, 40);
+      const page = rows.slice(0, 40);
+      const parentIds = [...new Set(page.flatMap((row) => row.parent_id ? [row.parent_id] : []))];
+      const parents = parentIds.length
+        ? checked(await subject.db.from('comments').select('id,body').eq('post_id', id).in('id', parentIds))
+        : [];
+      const parentsById = new Map(parents.map(({ id, body }) => [id, { id, body }]));
+      const comments = page.map(({ parent_id, ...row }) => ({
+        ...row,
+        parent: parentsById.get(parent_id) ?? null,
+      }));
       const last = comments.at(-1);
       return json({
         comments,

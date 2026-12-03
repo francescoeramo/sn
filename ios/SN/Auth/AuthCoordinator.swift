@@ -990,7 +990,7 @@ final class AuthCoordinator: ObservableObject {
     @Published private(set) var publishingCommentIds: Set<String> = []
     @Published private(set) var uncertainCommentIds: Set<String> = []
 
-    func publishComment(post: FeedPost, text: String) async throws {
+    func publishComment(post: FeedPost, text: String, parentId: String? = nil) async throws {
         guard !relationshipDeniedIds.contains(post.author_id),
               !uncertainCommentIds.contains(post.id),
               publishingCommentIds.insert(post.id).inserted else { throw CancellationError() }
@@ -998,7 +998,7 @@ final class AuthCoordinator: ObservableObject {
         defer { if requestEpoch == epoch { publishingCommentIds.remove(post.id) } }
         do {
             try await write { [api] token in
-                try await api.publishComment(accessToken: token, postId: post.id, text: text)
+                try await api.publishComment(accessToken: token, postId: post.id, text: text, parentId: parentId)
             }
         } catch {
             if requestEpoch == epoch, (error as? APIError)?.mayHaveCommitted == true {

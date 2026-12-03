@@ -513,6 +513,8 @@ private struct PostCommentsList: View {
     @Environment(\.scenePhase) private var scenePhase
     let post: FeedPost
     @State private var comments: [PostComment] = []
+    @State private var replyToID: String?
+    @FocusState private var composerFocused: Bool
     @State private var cursor: CommentCursor?
     @State private var loaded = false
     @State private var error = false
@@ -524,6 +526,8 @@ private struct PostCommentsList: View {
     private var sending: Bool { coordinator.publishingCommentIds.contains(post.id) }
     private var text: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    private var replyTarget: PostComment? { comments.first { $0.id == replyToID } }
+
     var body: some View {
         if scenePhase == .active {
             ForEach(comments) { comment in
@@ -531,7 +535,20 @@ private struct PostCommentsList: View {
                     if let author = coordinator.profiles.first(where: { $0.id == comment.author_id }) {
                         Text(author.display_name.isEmpty ? author.username : author.display_name).font(.headline)
                     }
+                    if let parent = comment.parent {
+                        Text("In risposta a: \(parent.body)")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
                     Text(comment.body).textSelection(.enabled)
+                    Button("Rispondi") {
+                        replyToID = comment.id
+                        composerFocused = true
+                    }
+                        .buttonStyle(.borderless)
+                        .accessibilityHint("Rispondi a questo commento.")
+                        .disabled(sending || !loaded)
                 }
             }
             if error {
@@ -550,14 +567,29 @@ private struct PostCommentsList: View {
                 .disabled(sending)
             }
             if loaded {
-                TextField("Scrivi un commento", text: $draft, axis: .vertical)
+                if replyToID != nil {
+                    if let replyTarget {
+                        Text("In risposta a: \(replyTarget.body)").font(.footnote).lineLimit(2)
+                    } else {
+                        Text("Il commento a cui stai rispondendo non è nell’elenco corrente.").font(.footnote)
+                    }
+                    Button("Annulla risposta") { replyToID = nil }
+                        .buttonStyle(.borderless)
+                        .disabled(sending)
+                }
+                TextField(replyToID == nil ? "Scrivi un commento" : "Scrivi una risposta", text: $draft, axis: .vertical)
+                    .focused($composerFocused)
                     .disabled(sending)
                 if text.utf16.count > 1000 {
                     Text("Usa al massimo 1000 caratteri.").font(.footnote)
                 }
-                Button("Invia commento") { Task { await publish() } }
+                Button(replyToID == nil ? "Invia commento" : "Invia risposta") {
+                    Task { await publish() }
+                }
                     .buttonStyle(.borderless)
-                    .disabled(sending || coordinator.uncertainCommentIds.contains(post.id) || text.isEmpty || text.utf16.count > 1000)
+                    .disabled(sending || coordinator.uncertainCommentIds.contains(post.id)
+                              || (replyToID != nil && replyTarget == nil)
+                              || text.isEmpty || text.utf16.count > 1000)
             }
             if sending { ProgressView("Invio del commento…") }
             if let sendError { Text(sendError).font(.footnote) }
@@ -597,8 +629,10 @@ private struct PostCommentsList: View {
     private func publish() async {
         sendError = nil
         do {
-            try await coordinator.publishComment(post: post, text: text)
+            try await coordinator.publishComment(post: post, text: text, parentId: replyToID)
             draft = ""
+            composerFocused = false
+            replyToID = nil
             reload()
         } catch is CancellationError {
             return

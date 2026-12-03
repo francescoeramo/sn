@@ -22,8 +22,12 @@ Preferenze menzioni riusa il valore salvato dal sito, con menzioni abilitate
 quando manca una preferenza. Scritture esplicite via bearer/MFA/RLS, rilettura
 dopo esito incerto e nessun consenso push richiesto.
 
+In **M3.2** si può rispondere a un commento. Il contesto della risposta viene
+letto soltanto se il commento originale è visibile al chiamante. Il server
+usa il vincolo esistente per rifiutare risposte a commenti di altri post.
+
 M3 resta aperta per la gestione globale dei blocchi, i collegamenti dalle notifiche
-a eventi e conversazioni, le risposte annidate e le condivisioni native, oltre al
+a eventi e conversazioni e le condivisioni native, oltre al
 collaudo su iPhone e cloud. La chat cifrata di gruppo è M4.3.
 [Contratto e verifiche M3.4](evidence/ios-notifications-2026-12-03.md) ·
 [Percorso di rilascio](PERCORSO-APP-STORE.md).

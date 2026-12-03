@@ -7,7 +7,8 @@ dell’autore visibile, aprire il post se accessibile e segnare ciascun avviso
 come letto. Da Preferenze
 menzioni si può cambiare la stessa impostazione usata dal sito. Le API
 native usano bearer/MFA, RLS del chiamante e risposte no-store.
-[Stato M2/M3 e prove](STATO-IOS.md).
+Nei commenti si può rispondere a un messaggio, con anteprima del contesto
+quando l’originale è visibile. [Stato M2/M3 e prove](STATO-IOS.md).
 
 ## Feed a icone e avvio della chat nativa — 2 dicembre 2026
 

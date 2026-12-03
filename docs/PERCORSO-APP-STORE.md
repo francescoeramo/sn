@@ -136,7 +136,7 @@ export/cancellazione, test, accessibilità e documento di chiusura.
 | Ordine | Flusso da completare | Prove e dipendenze di uscita |
 | --- | --- | --- |
 | M3.1 | Profilo altrui, modifica profilo e relazioni/follow implementati | Restano gestione globale dei blocchi e collaudo multi-account |
-| M3.2 | Commenti, reazioni, salvati e ricerca implementati | Il dettaglio del post si apre dalla notifica. Restano risposte annidate e collaudo multi-account |
+| M3.2 | Commenti, reazioni, salvati e ricerca implementati | Il dettaglio si apre dalla notifica e si può rispondere ai commenti. Resta il collaudo multi-account |
 | M3.3 | Caroselli, sondaggi con voto e ciclo album con inviti e contributi implementati | Restano picker album reale e collaudo cloud multi-account. [Stato iOS](STATO-IOS.md) |
 | M3.4 | Notifiche interne, stato letto privato e preferenza sulle menzioni implementati | Restano navigazione a eventi e conversazioni, condivisioni native e collaudo iPhone/VoiceOver/Supabase. [Verbale](evidence/ios-notifications-2026-12-03.md) |
 | M4.1 | Chat 1:1: dispositivo e custodia chiavi | Persistenza locale protetta, ciclo vita chiavi e interoperabilità M0.5 preservata; perdita dispositivo spiegata |

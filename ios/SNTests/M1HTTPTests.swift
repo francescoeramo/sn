@@ -306,6 +306,18 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertEqual(M1HTTPFixture.control.requests, ["/api/native/post/comments"])
     }
 
+    func testCommentReplySendsTheSelectedParent() async throws {
+        let control = M1HTTPFixture.control
+        let coordinator = M1HTTPFixture.coordinator()
+        await coordinator.restore()
+        let post = try XCTUnwrap(coordinator.homePosts.first)
+        let page = try await coordinator.postComments(post: post, before: nil)
+        let parent = try XCTUnwrap(page.comments.first)
+        try await coordinator.publishComment(post: post, text: "Risposta", parentId: parent.id)
+        XCTAssertTrue(control.validRequests)
+        XCTAssertEqual(control.requests.filter { $0 == "/api/native/post/comments" }.count, 1)
+    }
+
     func testCommentUncertaintyRequiresFirstPageBeforeAnotherWrite() async throws {
         let control = M1HTTPFixture.control
         let coordinator = M1HTTPFixture.coordinator()

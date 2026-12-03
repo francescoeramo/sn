@@ -8,7 +8,8 @@
 
 ## Notifiche e menzioni — 3 dicembre 2026
 
-Percorso su iPhone: Profilo → Notifiche → Preferenze menzioni. La verifica
+Percorsi su iPhone: Profilo → Notifiche → Preferenze menzioni e Feed →
+Commenti → Rispondi. La verifica
 locale usa `bash scripts/check-ios-session.sh`; compilazione Darwin con
 `xtool dev build` da `ios/`. Le prove iPhone e Supabase per questo incremento
 sono ancora da eseguire. [Verbale](../docs/evidence/ios-notifications-2026-12-03.md).

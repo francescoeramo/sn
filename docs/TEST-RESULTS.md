@@ -1,8 +1,8 @@
 # Risultati delle verifiche
 
-## 3 dicembre 2026 — notifiche e menzioni iOS
+## 3 dicembre 2026 — notifiche, menzioni e risposte iOS
 
-Lint, typecheck, 276 test server e Postgres locale, 126 XCTest Linux e build
+Lint, typecheck, 277 test server e Postgres locale, 127 XCTest Linux e build
 Darwin superati. Le prove di questa versione su iPhone e Supabase restano aperte.
 [Dettaglio](evidence/ios-notifications-2026-12-03.md).
 

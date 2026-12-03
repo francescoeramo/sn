@@ -12,7 +12,7 @@ actor MockAPI: APIClientProtocol {
     func person(accessToken: String, id: String) async throws -> PersonProfile {
         PersonProfile(id: id, username: "fixture", display_name: "Fixture", bio: "", is_private: true)
     }
-    func publishComment(accessToken: String, postId: String, text: String) async throws {}
+    func publishComment(accessToken: String, postId: String, text: String, parentId: String?) async throws {}
 
     func readChatMessages(accessToken: String, other: String, receipts: [DirectChatReadReceipt]) async throws {}
     func chatThread(accessToken: String, other: String, before: PostCursor?) async throws -> Data { Data() }

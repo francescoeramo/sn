@@ -11,8 +11,8 @@
 - M2.1–M2.4 sono implementate. Per l’accettazione M2 eseguire la matrice
   viewer con account di prova autorizzati. Le prove locali già passate possono
   essere consultate nella [matrice M2](IOS-M2-VERIFICA.md).
-- M3.4 include notifiche interne e preferenza sulle menzioni. Prima verificare
-  questa UI su iPhone, incluso il dettaglio del post. Poi riprendere la
+- M3.4 include notifiche interne e preferenza sulle menzioni. M3.2 include le
+  risposte ai commenti. Prima verificare questi flussi su iPhone. Poi riprendere la
   gestione globale dei blocchi e i collegamenti a eventi e conversazioni.
 - Consultare le righe M3.1–M3.4 nel [percorso di rilascio](PERCORSO-APP-STORE.md)
   e il [verbale corrente](evidence/ios-notifications-2026-12-03.md).
