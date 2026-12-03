@@ -3,7 +3,7 @@
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## Eseguibili in locale
@@ -11,6 +11,10 @@
 Il percorso testato è: interfaccia → salvataggio IndexedDB → ricaricamento → interfaccia. I test browser coprono desktop e mobile, pubblicazione, like, commenti, ricerca, profilo, esportazione e messaggi. Controllano anche assenza di richieste a terzi dalla demo, assenza di errori JavaScript, dimensioni del viewport, rifiuto CSRF e federazione disattivata.
 
 `npm test` verifica le regole TypeScript, i limiti del corpo HTTP e schema/RLS Postgres tramite PGlite. `npm run lint`, `npm run typecheck` e `npm run build` verificano il codice applicativo. Il risultato finale dei comandi è registrato in `docs/TEST-RESULTS.md`.
+
+Per M3 iOS usare il [verbale di collaudo](evidence/ios-m3-chiusura-2026-12-03.md).
+Le prove sintetiche su iPhone coprono blocchi, condivisione e destinazioni
+delle notifiche. La matrice con account Supabase distinti resta da eseguire.
 
 ## Da eseguire sul progetto Supabase dedicato
 

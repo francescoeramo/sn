@@ -8,7 +8,7 @@ Stato e priorità in [STATO-IOS.md](STATO-IOS.md); pubblicazione avanzata nel
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 Revisione iOS al 27 ottobre 2026; i dati cloud e i verbali del 15/19 ottobre restano riferiti alle rispettive verifiche. `PRODUCT.md` contiene i vincoli correnti; i documenti precedenti possono descrivere fasi superate. Nessuna monetizzazione pubblicitaria. Il completamento locale non equivale al collaudo o al deploy cloud.

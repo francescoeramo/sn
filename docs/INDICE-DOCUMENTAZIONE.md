@@ -3,10 +3,10 @@
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
-Revisione del 2 dicembre 2026. Lo [stato iOS](STATO-IOS.md) raccoglie i risultati
+Revisione del 3 dicembre 2026. Lo [stato iOS](STATO-IOS.md) raccoglie i risultati
 correnti e rimanda ai rapporti datati. I report generati dal grafo si aggiornano
 con Graphify.
 
@@ -14,7 +14,8 @@ con Graphify.
 
 - [Chat diretta iOS](STATO-IOS.md#chat-diretta--composizione-foto-e-gestione-dei-messaggi)
   con stato, limiti e collegamenti ai due rapporti su iPhone.
-- [Antigravity e Gemini](ANTIGRAVITY.md) con il prompt per riprendere dalla chat di gruppo.
+- [Antigravity e Gemini](ANTIGRAVITY.md) con il prompt di ripresa e i collaudi aperti.
+- [Completamento M3](evidence/ios-m3-chiusura-2026-12-03.md) con contratto e prove.
 - [Pubblicazione avanzata iOS](evidence/ios-advanced-publishing-2026-11-26.md): carousel, sondaggi e apertura collaborazioni/inviti, prove e limiti.
 
 - [Percorso fino all'App Store](PERCORSO-APP-STORE.md): piano del 14 novembre 2026,

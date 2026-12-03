@@ -7,7 +7,7 @@ private enum ComposerPresentation: String, Identifiable {
     var id: String { rawValue }
 }
 
-enum ProfileRoute: Hashable { case requests, saved, albumInvitations, circles, chatGroups, notifications, person(String) }
+enum ProfileRoute: Hashable { case requests, saved, albumInvitations, circles, chatGroups, notifications, blockedAccounts, person(String) }
 
 struct FeedView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -109,6 +109,7 @@ struct FeedView: View {
                     }
                     Section {
                         NavigationLink("Notifiche", value: ProfileRoute.notifications)
+                        NavigationLink("Account bloccati", value: ProfileRoute.blockedAccounts)
                         NavigationLink("Richieste di follow", value: ProfileRoute.requests)
                         NavigationLink("Salvati", value: ProfileRoute.saved)
                         NavigationLink("Inviti agli album", value: ProfileRoute.albumInvitations)
@@ -161,6 +162,7 @@ struct FeedView: View {
                 .navigationDestination(for: ProfileRoute.self) { route in
                     switch route {
                     case .notifications: NotificationsView()
+                    case .blockedAccounts: BlockedAccountsView()
                     case .requests: FollowRequestsView()
                     case .saved: SavedPostsView()
                     case .albumInvitations: AlbumInvitationsView()
@@ -208,9 +210,12 @@ struct PostRow: View {
     let post: FeedPost
     let author: FeedProfile?
     var onRemoveBookmark: (() -> Void)? = nil
+    var showCommentsOnOpen = false
     @EnvironmentObject private var coordinator: AuthCoordinator
     @State private var revealed = false
     @State private var showingComments = false
+    @State private var showingShare = false
+    @State private var showingAlbum = false
     @State private var showingReaction = false
     @State private var reaction: PostReaction?
 
@@ -276,15 +281,18 @@ struct PostRow: View {
                         .disabled(coordinator.updatingReactions.contains(post.id))
 
                         if post.collaboration?.post_id == post.id {
-                            NavigationLink {
-                                PostAlbumView(post: post)
-                            } label: {
+                            Button { showingAlbum = true } label: {
                                 PostActionIcon(symbol: "photo.on.rectangle")
                             }
                             .buttonStyle(.borderless)
                             .accessibilityLabel("Album condiviso")
                             .accessibilityIdentifier("post-album")
                         }
+                        Button { showingShare = true } label: {
+                            PostActionIcon(symbol: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Condividi post")
                     }
                     Spacer(minLength: 0)
                     BookmarkButton(post: post, onRemove: onRemoveBookmark)
@@ -298,6 +306,27 @@ struct PostRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .sheet(isPresented: $showingShare) {
+            ShareComposer(post: post, commentID: nil)
+        }
+        .sheet(isPresented: $showingAlbum) {
+            NavigationStack {
+                PostAlbumView(post: post)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Fine") { showingAlbum = false }
+                        }
+                    }
+            }
+            #if DEBUG
+            .safeAreaInset(edge: .top) {
+                if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
+                    Text("Collaudo M3 · dati locali").font(.caption2)
+                }
+            }
+            #endif
+        }
+        .onAppear { if showCommentsOnOpen { showingComments = true } }
         .onChange(of: post.content_warning) { _, _ in revealed = false }
         .onChange(of: contentVisible) { _, visible in
             if !visible {
@@ -514,6 +543,7 @@ private struct PostCommentsList: View {
     let post: FeedPost
     @State private var comments: [PostComment] = []
     @State private var replyToID: String?
+    @State private var sharingComment: PostComment?
     @FocusState private var composerFocused: Bool
     @State private var cursor: CommentCursor?
     @State private var loaded = false
@@ -548,6 +578,9 @@ private struct PostCommentsList: View {
                     }
                         .buttonStyle(.borderless)
                         .accessibilityHint("Rispondi a questo commento.")
+                        .disabled(sending || !loaded)
+                    Button("Condividi commento") { sharingComment = comment }
+                        .buttonStyle(.borderless)
                         .disabled(sending || !loaded)
                 }
             }
@@ -599,6 +632,9 @@ private struct PostCommentsList: View {
         }
         Color.clear.frame(height: 0)
             .accessibilityHidden(true)
+            .sheet(item: $sharingComment) { comment in
+                ShareComposer(post: post, commentID: comment.id)
+            }
             .task(id: request) {
                 guard scenePhase == .active else { return }
                 error = false

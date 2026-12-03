@@ -2433,6 +2433,36 @@ describe('Autorizzazioni Postgres reali (PGlite)', () => {
       ),
     ).rejects.toThrow('row-level security');
   });
+  it('revoca le condivisioni in cerchia a invitati, estranei ed ex membri', async () => {
+    const [{ create_circle: circleId }] = await asUser<{ create_circle: string }>(
+      alice, "select public.create_circle('Condivisioni M3','Fixture',null)",
+    );
+    const [{ id: postId }] = await asUser<{ id: string }>(
+      alice, "insert into public.posts(author_id,body) values($1,'Post di prova M3') returning id",
+      [alice],
+    );
+    try {
+      await asUser(alice, 'select public.invite_circle_member($1,$2)', [circleId, bob]);
+      await asUser(alice,
+        "insert into public.shares(user_id,target_type,target_id,destination_type,destination_id,note) values($1,'post',$2,'circle',$3,'Nota M3')",
+        [alice, postId, circleId]);
+      const readShares = (user: string) => asUser(
+        user, "select note from public.shares where destination_type='circle' and destination_id=$1", [circleId],
+      );
+      expect(await readShares(alice)).toEqual([{ note: 'Nota M3' }]);
+      expect(await readShares(eve)).toEqual([]);
+      expect(await readShares(bob)).toEqual([]);
+      await asUser(bob, 'select public.respond_circle_invite($1,true)', [circleId]);
+      expect(await readShares(bob)).toEqual([{ note: 'Nota M3' }]);
+      await asUser(alice, 'select public.remove_circle_member($1,$2)', [circleId, bob]);
+      expect(await readShares(bob)).toEqual([]);
+    } finally {
+      await db.query("delete from public.shares where destination_type='circle' and destination_id=$1", [circleId]);
+      await db.query('delete from public.posts where id=$1', [postId]);
+      await asUser(alice, 'select public.delete_circle($1)', [circleId]);
+    }
+  });
+
   it('limita le collaborazioni ai contatti reciproci e blocca l’album dopo la chiusura', async () => {
     await asUser(alice, "insert into public.posts(author_id,body) values($1,'Collaboriamo')", [
       alice,

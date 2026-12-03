@@ -85,6 +85,42 @@ final class M1HTTPTests: XCTestCase {
         XCTAssertTrue(M1HTTPFixture.control.validRequests)
     }
 
+    func testM3BlockListUnblocksAndRereadsWithBearer() async throws {
+        let coordinator = M1HTTPFixture.coordinator(screen: "m3-blocks")
+        await coordinator.restore()
+        let first = try await coordinator.blocks(after: nil)
+        let id = try XCTUnwrap(first.items.first)
+        XCTAssertEqual(first.items, [M1HTTPFixture.peerId])
+        let tail = try await coordinator.blocks(after: first.nextCursor)
+        XCTAssertTrue(tail.items.isEmpty)
+        try await coordinator.changeRelationship(id: id, action: .unblock)
+        let refreshed = try await coordinator.blocks(after: nil)
+        XCTAssertTrue(refreshed.items.isEmpty)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
+    func testM3NotificationsOpenCurrentEventAndGroupAndShareOnce() async throws {
+        let coordinator = M1HTTPFixture.coordinator(screen: "m3-alerts")
+        await coordinator.restore()
+        let notifications = try await coordinator.notifications(before: nil)
+        let eventID = try XCTUnwrap(notifications.items.first(where: { $0.event != nil })?.event?.id)
+        let groupID = try XCTUnwrap(notifications.items.first(where: { $0.group != nil })?.group?.id)
+        let event = try await coordinator.event(id: eventID)
+        let group = try await coordinator.chatGroup(id: groupID)
+        XCTAssertEqual(event.title, "Evento sintetico")
+        XCTAssertEqual(group.name, "Gruppo sintetico")
+        XCTAssertTrue(notifications.items.contains { $0.kind == "message" && $0.actor?.id == M1HTTPFixture.peerId })
+        let contacts = try await coordinator.shareContacts(after: nil)
+        XCTAssertEqual(contacts.items.map(\.id), [M1HTTPFixture.peerId])
+        try await coordinator.share(NativeShareInput(target_type: "post", target_id: groupID,
+            destination_type: .chat, destination_id: M1HTTPFixture.peerId, note: "Nota sintetica"))
+        let shared = try await coordinator.sharedItems(destination: .chat, id: M1HTTPFixture.peerId, before: nil)
+        XCTAssertEqual(shared.items.first?.post_id, groupID)
+        XCTAssertEqual(shared.items.first?.note, "Nota sintetica")
+        XCTAssertEqual(M1HTTPFixture.control.requests.filter { $0 == "/api/native/shares" }.count, 1)
+        XCTAssertTrue(M1HTTPFixture.control.validRequests)
+    }
+
     func testNativeChatGroupsListCreatesAndAcceptsWithBearer() async throws {
         let coordinator = M1HTTPFixture.coordinator()
         await coordinator.restore()

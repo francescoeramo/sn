@@ -216,6 +216,13 @@ struct DirectChatView: View {
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if canShow {
+                NavigationLink {
+                    SharedItemsView(destination: .chat, id: contact.id)
+                } label: {
+                    Label("Condivisioni", systemImage: "square.and.arrow.up")
+                }
+            }
             Button("Aggiorna", systemImage: "arrow.clockwise") { request += 1 }.disabled(sending || changing)
         }
         .confirmationDialog("Eliminare il messaggio?", isPresented: Binding(

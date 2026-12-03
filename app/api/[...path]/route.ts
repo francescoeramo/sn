@@ -1,3 +1,4 @@
+import { nativeShares } from '@/lib/server/native-shares';
 import { markNativeChatRead, nativeChatThread, requireNativeChatContact } from '@/lib/server/native-chat-thread';
 import { registerNativeChatDevice } from '@/lib/server/native-chat-device';
 import { nativeChatGroups } from '@/lib/server/native-chat-groups';
@@ -53,6 +54,7 @@ import {
   collaborationResponseInput,
   reactionInput,
   storyViewInput,
+  shareInput,
 } from '@/lib/core/rules';
 import {
   database,
@@ -195,6 +197,63 @@ export async function GET(request: NextRequest, { params }: Context) {
         .select('mentions_enabled').eq('user_id', user.id).maybeSingle());
       return json({ enabled: preference?.mentions_enabled ?? true });
     }
+    if (route === 'native/blocks') {
+      requireBearer(request);
+      const { db, user } = await identityFrom(request);
+      const raw = request.nextUrl.searchParams.get('after');
+      let query = db.from('blocks').select('blocked_id').eq('blocker_id', user.id)
+        .order('blocked_id').limit(41);
+      if (raw !== null) query = query.gt('blocked_id', userId.parse(raw));
+      const rows = checked(await query);
+      const items = rows.slice(0, 40).map(({ blocked_id }) => blocked_id);
+      return json({ items, nextCursor: rows.length > 40 ? items.at(-1) : null });
+    }
+    if (route === 'native/contacts') {
+      requireBearer(request);
+      const { db, user } = await identityFrom(request);
+      const raw = request.nextUrl.searchParams.get('after');
+      let query = db.from('profiles').select(
+        'id,username,display_name,bio,outgoing:follows!follows_follower_id_fkey!inner(following_id),incoming:follows!follows_following_id_fkey!inner(follower_id)',
+      ).eq('outgoing.following_id', user.id).eq('outgoing.accepted', true)
+        .eq('incoming.follower_id', user.id).eq('incoming.accepted', true)
+        .order('id').limit(41);
+      if (raw !== null) query = query.gt('id', userId.parse(raw));
+      const rows = checked(await query);
+      const items = rows.slice(0, 40).map(({ id, username, display_name, bio }) => ({ id, username, display_name, bio }));
+      return json({ items, nextCursor: rows.length > 40 ? items.at(-1)?.id : null });
+    }
+    if (route === 'native/shares') {
+      requireBearer(request);
+      const subject = await identityFrom(request);
+      const parameters = request.nextUrl.searchParams;
+      const destination = shareInput.shape.destination_type.parse(parameters.get('destination'));
+      const id = userId.parse(parameters.get('id'));
+      const before = parameters.get('before');
+      const share = parameters.get('share_id');
+      const cursor = before !== null || share !== null
+        ? postCursorInput.parse({ created_at: before, post_id: share }) : undefined;
+      return json(await nativeShares(subject, destination, id, cursor));
+    }
+    if (route === 'native/chat/group') {
+      requireBearer(request);
+      const { db, user } = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      const membership = checked(await db.from('chat_group_members').select('group_id')
+        .eq('group_id', id).eq('user_id', user.id).maybeSingle());
+      if (!membership) throw new ApiError('Gruppo non disponibile.', 404);
+      const group = checked(await db.from('chat_groups').select('name').eq('id', id).maybeSingle());
+      if (!group) throw new ApiError('Gruppo non disponibile.', 404);
+      return json(group);
+    }
+    if (route === 'native/event') {
+      requireBearer(request);
+      const { db } = await identityFrom(request);
+      const id = userId.parse(request.nextUrl.searchParams.get('id'));
+      const event = checked(await db.from('events')
+        .select('id,title,description,location,starts_at,ends_at,cancelled_at').eq('id', id).maybeSingle());
+      if (!event) throw new ApiError('Evento non disponibile.', 404);
+      return json(event);
+    }
     if (route === 'native/notifications') {
       requireBearer(request);
       const { db, user } = await identityFrom(request);
@@ -204,7 +263,7 @@ export async function GET(request: NextRequest, { params }: Context) {
         ? postCursorInput.parse({ created_at: before, post_id: id })
         : undefined;
       let query = db.from('notifications')
-        .select('id,kind,read,created_at,actor:profiles!notifications_actor_id_fkey(id,display_name),post:posts!notifications_post_id_fkey(id)')
+        .select('id,kind,read,created_at,actor:profiles!notifications_actor_id_fkey(id,display_name,username),post:posts!notifications_post_id_fkey(id),event:events!notifications_event_id_fkey(id),group:chat_groups!notifications_group_id_fkey(id)')
         .eq('user_id', user.id).eq('post.kind', 'post').order('created_at', { ascending: false })
         .order('id', { ascending: false }).limit(41);
       if (cursor) query = query.or(
@@ -630,6 +689,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     const nativeWrite =
       route === 'native/mention-preference' ||
       route === 'native/notifications' ||
+      route === 'native/shares' ||
       route === 'native/relationship' ||
       route === 'native/saved' ||
       route === 'native/album-invitations' ||
@@ -657,6 +717,19 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (nativeWrite) requireBearer(request);
     else sameOrigin(request);
     const nativeIdentity = nativeWrite ? await identityFrom(request) : undefined;
+    if (route === 'native/shares') {
+      const value = shareInput.strict().parse(await body(request));
+      const subject = nativeIdentity!;
+      let postId = value.target_id;
+      if (value.target_type === 'comment') {
+        const comment = checked(await subject.db.from('comments').select('post_id')
+          .eq('id', value.target_id).maybeSingle());
+        if (!comment) throw new ApiError('Commento non disponibile.', 404);
+        postId = comment.post_id;
+      }
+      await requireNativePost(subject, postId);
+      return json(await mutate({ type: 'share', ...value }, false, subject));
+    }
     if (route === 'native/notifications') {
       const { id } = z.strictObject({ id: userId }).parse(await body(request));
       const { db, user } = nativeIdentity!;

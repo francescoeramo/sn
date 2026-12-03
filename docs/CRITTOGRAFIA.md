@@ -3,7 +3,7 @@
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 Ogni browser genera una coppia ECDH P-256 con Web Crypto. La chiave privata viene salvata come CryptoKey non esportabile in IndexedDB; il server riceve soltanto la chiave pubblica. Sono ammessi fino a cinque browser per account, registrati attraverso una sessione autenticata.

@@ -193,6 +193,50 @@ struct APIClient: APIClientProtocol {
         return try decode(FeedPost.self, from: data)
     }
 
+    func shareContacts(accessToken: String, after: String?) async throws -> NativeContactsPage {
+        let query = after.map { [URLQueryItem(name: "after", value: $0)] } ?? []
+        return try await readNative(NativeContactsPage.self, path: "/api/native/contacts", query: query, token: accessToken)
+    }
+
+    func blocks(accessToken: String, after: String?) async throws -> NativeBlocksPage {
+        let query = after.map { [URLQueryItem(name: "after", value: $0)] } ?? []
+        return try await readNative(NativeBlocksPage.self, path: "/api/native/blocks", query: query, token: accessToken)
+    }
+
+    func chatGroup(accessToken: String, id: String) async throws -> NativeChatGroupEntry.Group {
+        try await readNative(NativeChatGroupEntry.Group.self, path: "/api/native/chat/group",
+                             query: [URLQueryItem(name: "id", value: id)], token: accessToken)
+    }
+
+    func event(accessToken: String, id: String) async throws -> NativeEvent {
+        try await readNative(NativeEvent.self, path: "/api/native/event",
+                             query: [URLQueryItem(name: "id", value: id)], token: accessToken)
+    }
+
+    func sharedItems(accessToken: String, destination: NativeShareDestination, id: String, before: PostCursor?) async throws -> NativeSharesPage {
+        var query = [URLQueryItem(name: "destination", value: destination.rawValue), URLQueryItem(name: "id", value: id)]
+        if let before {
+            query += [URLQueryItem(name: "before", value: before.created_at),
+                      URLQueryItem(name: "share_id", value: before.post_id)]
+        }
+        return try await readNative(NativeSharesPage.self, path: "/api/native/shares", query: query, token: accessToken)
+    }
+
+    private func readNative<T: Decodable>(_ type: T.Type, path: String, query: [URLQueryItem], token: String) async throws -> T {
+        var components = URLComponents()
+        components.path = path
+        if !query.isEmpty { components.queryItems = query }
+        let url = components.string!.replacingOccurrences(of: "+", with: "%2B")
+        return try decode(type, from: await request(path: url, method: "GET", token: token, body: nil))
+    }
+
+    func share(accessToken: String, input: NativeShareInput) async throws {
+        struct Receipt: Decodable { let ok: Bool }
+        let data = try await request(path: "/api/native/shares", method: "POST",
+                                     token: accessToken, body: encoder.encode(input))
+        guard try decode(Receipt.self, from: data).ok else { throw APIError.invalidResponse }
+    }
+
     func notifications(accessToken: String, before: NativeNotificationCursor?) async throws -> NativeNotificationsPage {
         var components = URLComponents()
         components.path = "/api/native/notifications"

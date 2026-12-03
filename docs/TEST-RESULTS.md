@@ -1,5 +1,15 @@
 # Risultati delle verifiche
 
+## 3 dicembre 2026 — completamento dello sviluppo M3 iOS
+
+Lint, typecheck, 283 test Vitest/Postgres, 129 XCTest sessione/HTTP su Linux,
+3 test Swift Crypto e 15 test Python dei runner superati. Build Darwin e
+build Next di produzione riuscite. Playwright desktop/mobile ha superato
+88 test sul bundle standalone isolato con configurazione fittizia e
+risposte intercettate. Le prove sono indipendenti da Supabase reale.
+
+[Contratto ed evidenze iPhone](evidence/ios-m3-chiusura-2026-12-03.md).
+
 ## 3 dicembre 2026 — notifiche, menzioni e risposte iOS
 
 Lint, typecheck, 277 test server e Postgres locale, 127 XCTest Linux e build
@@ -68,7 +78,7 @@ Il proprietario conferma audio/pausa/background/VoiceOver del player M2 esistent
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## 26 novembre 2026 — pubblicazione avanzata nativa

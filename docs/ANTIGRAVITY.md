@@ -15,17 +15,16 @@ collaudato in questa sessione. I comandi `.opencode/commands/` appartengono a
 OpenCode: in Antigravity leggere GEMINI.md e richiamare le skill disponibili.
 
 
-Il checkpoint del 3 dicembre 2026 aggiunge notifiche interne, preferenza sulle menzioni e risposte ai commenti. Il collaudo dei viewer M2 con più account Supabase resta aperto.
-[Stato e verifiche](STATO-IOS.md).
+Il checkpoint del 3 dicembre 2026 chiude lo sviluppo di M3.
+[Contratto e collaudo](evidence/ios-m3-chiusura-2026-12-03.md).
 
 ## Prompt pronto
 
 ```text
 Riprendi SN. Leggi GEMINI.md, AGENTS.md, tutto docs/MANUALE-PROGETTO.md,
 docs/STATO-IOS.md, docs/PROSSIMA-SESSIONE.md e ios/README.md.
-Riprendi da M3.4, notifiche interne e preferenza sulle menzioni.
-Verifica notifiche e risposte ai commenti su iPhone. Segui i residui M3
-in docs/STATO-IOS.md.
+M3 è implementata. Riprendi dalle verifiche aperte in docs/STATO-IOS.md:
+account distinti, picker album reale e VoiceOver sui nuovi percorsi.
 Per la matrice viewer M2 consulta docs/IOS-M2-VERIFICA.md.
 Distingui test Linux, build Darwin, installazione, fixture e conferme reali.
 Restano prove cloud multi-account; preserva il lavoro

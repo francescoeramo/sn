@@ -28,7 +28,10 @@ La risposta contiene il contesto corrente del commento originale quando
 disponibile. Il testo salvato in `quote` rimane fuori dalla risposta nativa.
 L’elenco resta cronologico inverso e paginato. Nessuna migrazione.
 
-## Verifiche
+## Verifiche del primo incremento
+
+Per le prove successive su iPhone e la chiusura dello sviluppo M3 vedere il
+[verbale M3](ios-m3-chiusura-2026-12-03.md).
 
 - Lint, typecheck e 277 test in 18 file superati. Test route per bearer, MFA, paginazione con timestamp identici, destinatario
   e input ammessi. PGlite verifica che un account distinto non possa leggere o

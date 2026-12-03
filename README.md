@@ -25,7 +25,8 @@ conserva i dati nel browser.
 | Organizzare cerchie ed eventi e usare chat cifrate dirette e di gruppo. | Gestire cerchie e inviti ai gruppi, scambiare testo e foto cifrati nella chat diretta. |
 
 Su iOS sono disponibili anche notifiche interne con stato letto individuale
-e preferenze sulle menzioni. La chat diretta include ricevute, messaggi
+e preferenze sulle menzioni, gestione dei blocchi e condivisioni interne.
+La chat diretta include ricevute, messaggi
 temporanei, eliminazione e recupero degli invii incerti. Restano aperti i
 collaudi Supabase multi-account.
 [Stato iOS e verifiche](docs/STATO-IOS.md).

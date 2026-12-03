@@ -3,7 +3,7 @@
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md)
 <!-- sn-ios-context:end -->
 
 ## Ripresa M2 e M3 — 3 dicembre 2026
@@ -11,12 +11,11 @@
 - M2.1–M2.4 sono implementate. Per l’accettazione M2 eseguire la matrice
   viewer con account di prova autorizzati. Le prove locali già passate possono
   essere consultate nella [matrice M2](IOS-M2-VERIFICA.md).
-- M3.4 include notifiche interne e preferenza sulle menzioni. M3.2 include le
-  risposte ai commenti. Prima verificare questi flussi su iPhone. Poi riprendere la
-  gestione globale dei blocchi e i collegamenti a eventi e conversazioni.
-- Consultare le righe M3.1–M3.4 nel [percorso di rilascio](PERCORSO-APP-STORE.md)
-  e il [verbale corrente](evidence/ios-notifications-2026-12-03.md).
-  La chat cifrata di gruppo appartiene a M4.3.
+- M3.1–M3.4 sono implementate. Riprendere dal collaudo con account di prova
+  autorizzati, dal picker album reale e da VoiceOver. Per le prove sintetiche
+  seguire il [verbale M3](evidence/ios-m3-chiusura-2026-12-03.md).
+- Per il prossimo sviluppo seguire il [percorso di rilascio](PERCORSO-APP-STORE.md).
+  La conversazione cifrata di gruppo appartiene a M4.3.
 - Le istruzioni datate qui sotto sono checkpoint storici. Seguire
   [GEMINI.md](../GEMINI.md) e [ANTIGRAVITY.md](ANTIGRAVITY.md) per Antigravity.
 

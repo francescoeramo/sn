@@ -10,7 +10,7 @@ I verbali datati precedenti conservano le prove storiche.
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 La chat diretta iOS usa `GET/POST /api/native/chat/thread` per i messaggi
@@ -73,6 +73,16 @@ Il percorso nativo è un client delle API SN; server e database restano invariat
 - MFA, logout e refresh usano GoTrue REST con il bearer (`lib/server/auth.ts`), senza `setSession`. `lib/server/supabase.ts` espone `tokenDatabase(token)` per le query RLS come utente e `identityFrom(request)` per la verifica del token.
 - Gli errori nativi hanno un `code` stabile (`session_invalid`, `refresh_invalid`, `auth_unavailable`, `mfa_required`, `mfa_invalid`, `mfa_unavailable`, `logout_failed`) oltre al messaggio localizzabile. I `code` sono per ora limitati ai percorsi `native/auth/*`.
 - Ambito logout M0: sessione corrente (`scope=local`), idempotente. App Attest resta una difesa futura.
+
+## API native M3
+
+Le letture dei blocchi, contatti reciproci, condivisioni e destinazioni
+delle notifiche sono separate dal bootstrap. Le righe di blocco riportano
+soltanto l’UUID già leggibile dal proprietario del blocco. Le condivisioni
+riusano `shareInput`, l’identità bearer e la mutazione web. Le pagine
+verificano RLS del mittente e del contenuto di origine e risolvono i
+commenti al post visibile. Nessun dato del gruppo viene caricato senza
+membership attuale. [Contratto M3](evidence/ios-m3-chiusura-2026-12-03.md).
 
 ## Client iOS e prova crittografica (15 ottobre 2026)
 

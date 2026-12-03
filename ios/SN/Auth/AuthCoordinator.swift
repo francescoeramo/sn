@@ -110,7 +110,7 @@ final class AuthCoordinator: ObservableObject {
     private var imageTasks: [String: Task<Data, Error>] = [:]
     private var followedIds: Set<String> = []
     private var relationshipDeniedIds: Set<String> = []
-    private var currentUserId: String?
+    private(set) var currentUserId: String?
     private var circlePostIds: Set<String> = []
 
     var regularPosts: [FeedPost] { feed.filter { $0.kind == "post" && !circlePostIds.contains($0.id) && ($0.circle_links?.isEmpty ?? true) } }
@@ -770,6 +770,35 @@ final class AuthCoordinator: ObservableObject {
         guard generation == feedGeneration else { throw CancellationError() }
         try Task.checkCancellation()
         return post
+    }
+
+    func shareContacts(after: String?) async throws -> NativeContactsPage {
+        try await read { [api] token in try await api.shareContacts(accessToken: token, after: after) }
+    }
+
+    func blocks(after: String?) async throws -> NativeBlocksPage {
+        try await read { [api] token in try await api.blocks(accessToken: token, after: after) }
+    }
+
+    func chatGroup(id: String) async throws -> NativeChatGroupEntry.Group {
+        try await read { [api] token in try await api.chatGroup(accessToken: token, id: id) }
+    }
+
+    func event(id: String) async throws -> NativeEvent {
+        try await read { [api] token in try await api.event(accessToken: token, id: id) }
+    }
+
+    func sharedItems(destination: NativeShareDestination, id: String, before: PostCursor?) async throws -> NativeSharesPage {
+        let generation = feedGeneration
+        let page = try await read { [api] token in
+            try await api.sharedItems(accessToken: token, destination: destination, id: id, before: before)
+        }
+        guard generation == feedGeneration else { throw CancellationError() }
+        return page
+    }
+
+    func share(_ input: NativeShareInput) async throws {
+        try await write { [api] token in try await api.share(accessToken: token, input: input) }
     }
 
     func notifications(before: NativeNotificationCursor?) async throws -> NativeNotificationsPage {

@@ -3,14 +3,13 @@
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## Checkpoint corrente — 3 dicembre 2026
 
-M2 è implementata e resta aperto il collaudo cloud dei viewer. In M3.4 sono
-implementate notifiche interne e preferenza sulle menzioni. Le righe M3
-sotto elencano il residuo. [Stato iOS](STATO-IOS.md).
+M2 e M3 sono implementate. Restano le prove Supabase multi-account,
+il picker album reale e VoiceOver sui nuovi flussi. [Stato iOS](STATO-IOS.md).
 
 ## Stato al 21 novembre 2026
 
@@ -135,10 +134,10 @@ export/cancellazione, test, accessibilità e documento di chiusura.
 
 | Ordine | Flusso da completare | Prove e dipendenze di uscita |
 | --- | --- | --- |
-| M3.1 | Profilo altrui, modifica profilo e relazioni/follow implementati | Restano gestione globale dei blocchi e collaudo multi-account |
+| M3.1 | Profilo altrui, modifica profilo e relazioni/follow implementati | Gestione globale dei blocchi implementata. Resta il collaudo multi-account |
 | M3.2 | Commenti, reazioni, salvati e ricerca implementati | Il dettaglio si apre dalla notifica e si può rispondere ai commenti. Resta il collaudo multi-account |
 | M3.3 | Caroselli, sondaggi con voto e ciclo album con inviti e contributi implementati | Restano picker album reale e collaudo cloud multi-account. [Stato iOS](STATO-IOS.md) |
-| M3.4 | Notifiche interne, stato letto privato e preferenza sulle menzioni implementati | Restano navigazione a eventi e conversazioni, condivisioni native e collaudo iPhone/VoiceOver/Supabase. [Verbale](evidence/ios-notifications-2026-12-03.md) |
+| M3.4 | Notifiche interne, stato letto, menzioni, navigazione e condivisioni implementati | Restano VoiceOver, Supabase e chat di gruppo M4.3. [Verbale](evidence/ios-m3-chiusura-2026-12-03.md) |
 | M4.1 | Chat 1:1: dispositivo e custodia chiavi | Persistenza locale protetta, ciclo vita chiavi e interoperabilità M0.5 preservata; perdita dispositivo spiegata |
 | M4.2 | Chat 1:1: UI, testo, allegati, ricevute e scadenze | Due account/dispositivi sintetici autorizzati, messaggi alterati, offline, cancellazione e logout; nessuna promessa Signal/forward secrecy |
 | M4.3 | Gruppi cifrati | Membership, revisioni chiavi, rimozioni, più dispositivi, concorrenza e revoca; nessuna riscrittura protocollo implicita |

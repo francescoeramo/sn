@@ -8,12 +8,25 @@ import UIKit
 struct ChatDeviceSetupView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     let userID: String
+    var initialContact: FeedProfile? = nil
     @State private var activating = false
     @State private var registered = false
     @State private var device: ChatLocalDevice?
     @State private var message: String?
 
     var body: some View {
+        Group {
+            if let device, let contact = initialContact,
+               coordinator.mutualContactIds.contains(contact.id) {
+                DirectChatView(contact: contact, local: device)
+            } else {
+                directory
+            }
+        }
+        .task { loadDevice() }
+    }
+
+    private var directory: some View {
         List {
             Section {
                 if registered {
@@ -28,8 +41,10 @@ struct ChatDeviceSetupView: View {
             }
             if let device {
                 Section("Contatti") {
-                    let contacts = coordinator.profiles.filter { coordinator.mutualContactIds.contains($0.id) }
-                    if contacts.isEmpty { Text("Le conversazioni sono disponibili tra contatti reciproci.") }
+                    let contacts = coordinator.profiles.filter { coordinator.mutualContactIds.contains($0.id) && (initialContact == nil || $0.id == initialContact?.id) }
+                    if contacts.isEmpty {
+                        Text("Le conversazioni sono disponibili tra contatti reciproci.")
+                    }
                     ForEach(contacts) { contact in
                         NavigationLink {
                             DirectChatView(contact: contact, local: device)
@@ -42,20 +57,21 @@ struct ChatDeviceSetupView: View {
             }
         }
         .navigationTitle("Messaggi")
-        .task {
-            #if DEBUG
-            if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
-                let screen = ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]
-                if ["chat-thread", "chat-image", "chat-compose", "chat-manage"].contains(screen) {
-                    device = try? seedThread(withImage: screen == "chat-image")
-                    registered = device != nil
-                }
-                return
+    }
+
+    private func loadDevice() {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["SN_M1_UI_FIXTURE"] == "1" {
+            let screen = ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]
+            if ["chat-thread", "chat-image", "chat-compose", "chat-manage", "m3-alerts"].contains(screen) {
+                device = try? seedThread(withImage: screen == "chat-image")
+                registered = device != nil
             }
-            #endif
-            if let existing = try? ChatDeviceKeychain().loadExisting(userID: userID) {
-                device = existing
-            }
+            return
+        }
+        #endif
+        if let existing = try? ChatDeviceKeychain().loadExisting(userID: userID) {
+            device = existing
         }
     }
 

@@ -3,8 +3,15 @@
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](../docs/STATO-IOS.md) · [Ripresa](../docs/PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](../docs/STATO-IOS.md) · [Ripresa](../docs/PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
+
+## Collaudo M3 — 3 dicembre 2026
+
+Dopo la build e l’installazione, usare
+`/home/fra/pymobile3-venv/bin/python scripts/check-ios-person.py --m3 --output /tmp/sn-m3-iphone`.
+Le prove usano soltanto fixture interne e ripristinano l’avvio normale.
+[Contratto e verifiche](../docs/evidence/ios-m3-chiusura-2026-12-03.md).
 
 ## Notifiche e menzioni — 3 dicembre 2026
 

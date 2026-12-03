@@ -23,6 +23,12 @@ protocol APIClientProtocol: Sendable {
     func mentionPreference(accessToken: String) async throws -> Bool
     func setMentionPreference(accessToken: String, enabled: Bool) async throws
     func postDetail(accessToken: String, id: String) async throws -> FeedPost
+    func shareContacts(accessToken: String, after: String?) async throws -> NativeContactsPage
+    func blocks(accessToken: String, after: String?) async throws -> NativeBlocksPage
+    func chatGroup(accessToken: String, id: String) async throws -> NativeChatGroupEntry.Group
+    func event(accessToken: String, id: String) async throws -> NativeEvent
+    func sharedItems(accessToken: String, destination: NativeShareDestination, id: String, before: PostCursor?) async throws -> NativeSharesPage
+    func share(accessToken: String, input: NativeShareInput) async throws
     func notifications(accessToken: String, before: NativeNotificationCursor?) async throws -> NativeNotificationsPage
     func markNotificationRead(accessToken: String, id: String) async throws
     func chatGroups(accessToken: String, invites: Bool, after: String?) async throws -> NativeChatGroupsPage

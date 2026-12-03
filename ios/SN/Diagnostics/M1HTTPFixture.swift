@@ -15,6 +15,8 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
     static func coordinator(screen: String? = nil) -> AuthCoordinator {
         control.reset()
         if screen == "feed-avatar" { control.saveAvatar(Data(base64Encoded: "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAwADADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAMF/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AmAFmKAAAAAAAAAAAAAAAA//Z")) }
+        control.setM3Notifications(screen == "m3-alerts")
+        if screen == "m3-blocks" { _ = control.applyRelationship(.block) }
         control.setRelationshipMode(screen?.hasPrefix("relationships") == true ? screen! : "")
         control.setPersonMode(screen?.hasPrefix("person") == true ? screen! : "")
         control.setWarningFixture(screen == "warning")
@@ -190,6 +192,25 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         }
         private var contractValid = true
 
+        private var m3NotificationsEnabled = false
+        func setM3Notifications(_ enabled: Bool) { lock.withLock { m3NotificationsEnabled = enabled } }
+        var hasM3Notifications: Bool { lock.withLock { m3NotificationsEnabled } }
+        private var shareSucceeded = false
+        func recordShare() { lock.withLock { shareSucceeded = true } }
+        func shared() -> Bool { lock.withLock { shareSucceeded } }
+        var blockedAccount: Bool { lock.withLock { blocked } }
+        func m3Notifications() -> [[String: Any]] {
+            let actor = ["id": M1HTTPFixture.peerId, "display_name": "Ospite sintetico"]
+            let target = ["id": M1HTTPFixture.peerId]
+            return [
+                ["id": "m3-event", "kind": "event_update", "read": true,
+                 "created_at": M1HTTPFixture.timestamp, "actor": actor, "event": target],
+                ["id": "m3-group", "kind": "group_message", "read": true,
+                 "created_at": M1HTTPFixture.timestamp, "actor": actor, "group": target],
+                ["id": "m3-chat", "kind": "message", "read": true,
+                 "created_at": M1HTTPFixture.timestamp, "actor": actor],
+            ]
+        }
         private var notificationRead = false
         private var mentionsEnabled = true
 
@@ -208,6 +229,8 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
         func reset() {
             lock.withLock {
                 notificationRead = false
+                shareSucceeded = false
+                m3NotificationsEnabled = false
                 mentionsEnabled = true
                 directThread = nil
                 directImage = nil
@@ -500,6 +523,47 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     throw URLError(.badServerResponse)
                 }
                 payload = ["ok": true]
+            } else if url.path == "/api/native/blocks" {
+                let continued = params["after"] != nil
+                let visible = Self.control.blockedAccount && !continued
+                payload = ["items": visible ? [Self.peerId] : [], "nextCursor": visible ? Self.peerId as Any : NSNull()]
+            } else if url.path == "/api/native/contacts" {
+                payload = ["items": [["id": Self.peerId, "display_name": "Persona di collaudo",
+                                      "username": "persona", "bio": "Contatto sintetico"]],
+                           "nextCursor": NSNull()]
+            } else if url.path == "/api/native/event" {
+                guard params["id"] == Self.peerId else { throw URLError(.badServerResponse) }
+                payload = ["title": "Evento sintetico", "description": "Programma", "location": "Luogo sintetico",
+                           "starts_at": Self.timestamp]
+            } else if url.path == "/api/native/chat/group" {
+                guard params["id"] == Self.peerId else { throw URLError(.badServerResponse) }
+                payload = ["name": "Gruppo sintetico"]
+            } else if url.path == "/api/native/shares" {
+                if request.httpMethod == "POST" {
+                    let bytes = try Self.requestBody(request)
+                    struct Share: Decodable {
+                        let target_type: String
+                        let target_id: String
+                        let destination_type: String
+                        let destination_id: String
+                        let note: String
+                    }
+                    let share = try JSONDecoder().decode(Share.self, from: bytes)
+                    guard ["post", "comment"].contains(share.target_type),
+                          !share.target_id.isEmpty,
+                          ["chat", "circle"].contains(share.destination_type),
+                          !share.destination_id.isEmpty else { throw URLError(.badServerResponse) }
+                    Self.control.recordShare()
+                    payload = ["ok": true]
+                } else {
+                    guard ["chat", "circle"].contains(params["destination"] ?? ""),
+                          params["id"] != nil else { throw URLError(.badServerResponse) }
+                    let rows = Self.control.shared() ? [
+                        ["id": Self.peerId, "post_id": Self.peerId, "user_id": Self.userId,
+                         "target_type": "post", "note": "Nota sintetica"]
+                    ] : []
+                    payload = ["items": rows, "nextCursor": NSNull()]
+                }
             } else if url.path == "/api/native/post/detail" {
                 guard params["id"] == Self.peerId else { throw URLError(.badServerResponse) }
                 payload = ["id": Self.peerId, "author_id": Self.userId, "body": "Post sintetico",
@@ -517,8 +581,13 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     }
                     payload = ["items": [], "nextCursor": NSNull()]
                 } else {
-                    payload = ["items": [Self.control.notification()],
+                    if Self.control.hasM3Notifications {
+                        payload = ["items": [Self.control.notification()] + Self.control.m3Notifications(),
+                                   "nextCursor": NSNull()]
+                    } else {
+                        payload = ["items": [Self.control.notification()],
                                "nextCursor": ["created_at": Self.timestamp, "id": Self.peerId]]
+                    }
                 }
             } else if url.path == "/api/native/mention-preference" {
                 if request.httpMethod == "POST" {
@@ -728,7 +797,7 @@ final class M1HTTPFixture: URLProtocol, @unchecked Sendable {
                     "me": ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1"],
                     "profiles": [["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"]],
                     "posts": page, "nextCursor": Self.timestamp, "nextPostId": page.last!["id"]!]
-                if ["advanced-collaboration", "chat-thread", "chat-image", "chat-compose", "chat-manage"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
+                if ["advanced-collaboration", "chat-thread", "chat-image", "chat-compose", "chat-manage", "m3-alerts", "m3-shares"].contains(ProcessInfo.processInfo.environment["SN_M1_FIXTURE_SCREEN"]) {
                     payload["profiles"] = [
                         ["id": Self.userId, "username": "collaudo", "display_name": "Collaudo M1", "bio": "Dati sintetici locali"],
                         ["id": Self.peerId, "username": "persona", "display_name": "Persona di collaudo", "bio": "Contatto sintetico"]]

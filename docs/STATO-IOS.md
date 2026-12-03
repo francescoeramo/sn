@@ -3,7 +3,7 @@
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## M2 e M3 — stato al 3 dicembre 2026
@@ -26,10 +26,13 @@ In **M3.2** si può rispondere a un commento. Il contesto della risposta viene
 letto soltanto se il commento originale è visibile al chiamante. Il server
 usa il vincolo esistente per rifiutare risposte a commenti di altri post.
 
-M3 resta aperta per la gestione globale dei blocchi, i collegamenti dalle notifiche
-a eventi e conversazioni e le condivisioni native, oltre al
-collaudo su iPhone e cloud. La chat cifrata di gruppo è M4.3.
-[Contratto e verifiche M3.4](evidence/ios-notifications-2026-12-03.md) ·
+**M3 è implementata.** Profilo → Account bloccati consente lo sblocco con
+conferma. Le notifiche aprono i contenuti disponibili, inclusi evento, chat
+diretta e scheda del gruppo. Post e commenti si condividono verso una
+cerchia o un contatto reciproco. Restano le prove Supabase multi-account,
+il picker album reale e VoiceOver sui nuovi flussi. La chat cifrata di gruppo
+rimane M4.3.
+[Contratto e verifiche M3](evidence/ios-m3-chiusura-2026-12-03.md) ·
 [Percorso di rilascio](PERCORSO-APP-STORE.md).
 
 ## Chat diretta — composizione foto e gestione dei messaggi

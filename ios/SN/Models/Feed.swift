@@ -241,6 +241,7 @@ struct NativeNotification: Decodable, Identifiable, Sendable {
     struct Actor: Decodable, Sendable {
         let id: String
         let display_name: String
+        let username: String?
     }
 
     let id: String
@@ -249,6 +250,9 @@ struct NativeNotification: Decodable, Identifiable, Sendable {
     let created_at: String
     let actor: Actor?
     let post: RelatedPost?
+
+    let event: RelatedPost?
+    let group: RelatedPost?
 
     struct RelatedPost: Decodable, Sendable { let id: String }
 
@@ -391,4 +395,49 @@ struct FeedPoll: Decodable, Sendable {
         let body: String
         let position: Int
     }
+}
+
+struct NativeContactsPage: Decodable, Sendable {
+    let items: [FeedProfile]
+    let nextCursor: String?
+}
+
+struct NativeBlocksPage: Decodable, Sendable {
+    let items: [String]
+    let nextCursor: String?
+}
+
+enum NativeShareDestination: String, Codable, Hashable, Sendable {
+    case chat, circle
+}
+
+struct NativeShareInput: Encodable, Sendable {
+    let target_type: String
+    let target_id: String
+    let destination_type: NativeShareDestination
+    let destination_id: String
+    let note: String
+}
+
+struct NativeSharedItem: Decodable, Identifiable, Sendable {
+    let id: String
+    let user_id: String
+    let target_type: String
+    let post_id: String
+    let comment_id: String?
+    let note: String
+}
+
+struct NativeSharesPage: Decodable, Sendable {
+    let items: [NativeSharedItem]
+    let nextCursor: PostCursor?
+}
+
+struct NativeEvent: Decodable, Sendable {
+    let title: String
+    let description: String
+    let location: String
+    let starts_at: String
+    let ends_at: String?
+    let cancelled_at: String?
 }

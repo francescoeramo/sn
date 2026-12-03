@@ -30,6 +30,19 @@ actor MockAPI: APIClientProtocol {
         throw APIError.invalidResponse
     }
 
+    func shareContacts(accessToken: String, after: String?) async throws -> NativeContactsPage {
+        NativeContactsPage(items: [], nextCursor: nil)
+    }
+
+    func blocks(accessToken: String, after: String?) async throws -> NativeBlocksPage { NativeBlocksPage(items: [], nextCursor: nil) }
+    func chatGroup(accessToken: String, id: String) async throws -> NativeChatGroupEntry.Group { throw APIError.invalidResponse }
+    func event(accessToken: String, id: String) async throws -> NativeEvent { throw APIError.invalidResponse }
+    func sharedItems(accessToken: String, destination: NativeShareDestination, id: String, before: PostCursor?) async throws -> NativeSharesPage {
+        NativeSharesPage(items: [], nextCursor: nil)
+    }
+
+    func share(accessToken: String, input: NativeShareInput) async throws {}
+
     func notifications(accessToken: String, before: NativeNotificationCursor?) async throws -> NativeNotificationsPage {
         NativeNotificationsPage(items: [], nextCursor: nil)
     }

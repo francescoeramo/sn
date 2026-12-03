@@ -36,6 +36,27 @@ struct NotificationsView: View {
                             }
                             .buttonStyle(.borderless)
                         }
+                        if let event = item.event {
+                            NavigationLink {
+                                NotificationDestinationView(destination: .event(event.id))
+                            } label: { Text("Apri evento") }
+                            .buttonStyle(.borderless)
+                        }
+                        if let group = item.group {
+                            NavigationLink {
+                                NotificationDestinationView(destination: .group(group.id))
+                            } label: { Text("Apri gruppo") }
+                            .buttonStyle(.borderless)
+                        }
+                        if item.kind == "message", let actor = item.actor, let user = coordinator.currentUserId {
+                            NavigationLink {
+                                ChatDeviceSetupView(userID: user, initialContact: FeedProfile(
+                                    id: actor.id, username: actor.username ?? "",
+                                    display_name: actor.display_name, bio: ""
+                                ))
+                            } label: { Text("Apri conversazione") }
+                            .buttonStyle(.borderless)
+                        }
                         if !item.read {
                             Button("Segna come letta") {
                                 Task { await markRead(item.id) }
@@ -202,10 +223,11 @@ private struct MentionPreferenceView: View {
     }
 }
 
-private struct NotificationPostView: View {
+struct NotificationPostView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     @Environment(\.scenePhase) private var scenePhase
     let id: String
+    var showComments = false
     @State private var post: FeedPost?
     @State private var failed = false
     @State private var request = 0
@@ -214,7 +236,7 @@ private struct NotificationPostView: View {
         List {
             if scenePhase == .active {
                 if let post {
-                    PostRow(post: post, author: post.author)
+                    PostRow(post: post, author: post.author, showCommentsOnOpen: showComments)
                 } else if failed {
                     Text("Post non disponibile.")
                     Button("Riprova") { reload() }
@@ -247,5 +269,89 @@ private struct NotificationPostView: View {
         post = nil
         failed = false
         request += 1
+    }
+}
+
+private struct NotificationDestinationView: View {
+    enum Destination {
+        case event(String)
+        case group(String)
+    }
+
+    @EnvironmentObject private var coordinator: AuthCoordinator
+    @Environment(\.scenePhase) private var scenePhase
+    let destination: Destination
+    @State private var event: NativeEvent?
+    @State private var group: NativeChatGroupEntry.Group?
+    @State private var request = 0
+    @State private var failed = false
+
+    var body: some View {
+        List {
+            if scenePhase == .active {
+                if let event {
+                    Text(event.title).font(.headline)
+                    if event.cancelled_at != nil { Text("Evento annullato") }
+                    if let start = date(event.starts_at) {
+                        LabeledContent("Inizio", value: start.formatted(date: .abbreviated, time: .shortened))
+                    }
+                    if let end = event.ends_at.flatMap(date) {
+                        LabeledContent("Fine", value: end.formatted(date: .abbreviated, time: .shortened))
+                    }
+                    if !event.location.isEmpty { LabeledContent("Luogo", value: event.location) }
+                    if !event.description.isEmpty { Text(event.description) }
+                } else if let group {
+                    Text(group.name).font(.headline)
+                    NavigationLink("Gruppi chat") { ChatGroupDirectoryView() }
+                } else if failed {
+                    Text("Contenuto non disponibile.")
+                    Button("Riprova") { reload() }
+                } else {
+                    ProgressView("Caricamento…")
+                }
+            }
+        }
+        .navigationTitle(title)
+        .refreshable { reload() }
+        .task(id: request) {
+            guard scenePhase == .active else { return }
+            let generation = request
+            do {
+                switch destination {
+                case .event(let id):
+                    let result = try await coordinator.event(id: id)
+                    try Task.checkCancellation()
+                    if generation == request { event = result }
+                case .group(let id):
+                    let result = try await coordinator.chatGroup(id: id)
+                    try Task.checkCancellation()
+                    if generation == request { group = result }
+                }
+            } catch {
+                if !Task.isCancelled, generation == request { failed = true }
+            }
+        }
+        .onChange(of: scenePhase) { _, _ in reload() }
+        .onChange(of: coordinator.feedGeneration) { _, _ in reload() }
+    }
+
+    private var title: String {
+        switch destination {
+        case .event: "Evento"
+        case .group: "Gruppo chat"
+        }
+    }
+
+    private func reload() {
+        event = nil
+        group = nil
+        failed = false
+        request += 1
+    }
+
+    private func date(_ value: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions.insert(.withFractionalSeconds)
+        return formatter.date(from: value) ?? ISO8601DateFormatter().date(from: value)
     }
 }

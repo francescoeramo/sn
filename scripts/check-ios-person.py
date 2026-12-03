@@ -49,6 +49,10 @@ async def run(args):
                               ('light', 'relationships-lost'), ('light', 'relationships-reject')]
                              if args.relationships else [('dark', 'person'), ('light', 'person'),
                                                         ('light', 'person-empty'), ('light', 'person-denied')])
+                    if args.m3:
+                        cases = [('light', 'm3-blocks'), ('light', 'm3-alerts'), ('light', 'm3-shares'),
+                                 ('light', 'm3-group-link'), ('light', 'm3-chat-link')]
+                        report['scope'] = 'Synthetic blocked accounts, notification destinations and sharing'
                     if args.chat_thread:
                         cases = [('light', 'chat-thread'), ('light', 'chat-image'), ('light', 'chat-compose'), ('light', 'chat-manage')]
                         report['scope'] = 'Synthetic direct encrypted conversation UI'
@@ -97,7 +101,8 @@ async def run(args):
                         prefix = appearance + '-' + mode
                         await config.set_user_interface_style(appearance)
                         run_id = str(uuid.uuid4())
-                        environment = {'SN_M1_UI_FIXTURE': '1', 'SN_M1_FIXTURE_SCREEN': mode, 'SN_M2_UI_RUN_ID': run_id}
+                        fixture_mode = 'm3-alerts' if mode in ('m3-group-link', 'm3-chat-link') else mode
+                        environment = {'SN_M1_UI_FIXTURE': '1', 'SN_M1_FIXTURE_SCREEN': fixture_mode, 'SN_M2_UI_RUN_ID': run_id}
                         for attempt in range(2):
                             try:
                                 async with AppServiceService(rsd) as service:
@@ -116,7 +121,12 @@ async def run(args):
                                     data = (await screen.capture_screenshot())['image']
                                 width, height = struct.unpack('>II', data[16:24])
                                 ocr_data = data
-                                if name in ('before-scrivi', 'after-send', 'before-testo', 'before-aggiungi', 'before-rimuovi', 'before-nome', 'before-messaggio'):
+                                if appearance == 'dark' and name.startswith('action-sheet-'):
+                                    ocr_data = subprocess.run(
+                                        ['magick', 'png:-', '-channel', 'R', '-separate', '-threshold', '48%', '-negate', 'PNG24:-'],
+                                        input=data, capture_output=True, check=True, timeout=10,
+                                    ).stdout
+                                elif name in ('before-scrivi', 'after-send', 'before-testo', 'before-aggiungi', 'before-rimuovi', 'before-nome', 'before-messaggio'):
                                     ocr_data = subprocess.run(
                                         ['magick', 'png:-', '-colorspace', 'gray', '-threshold', '94%', '-strip', 'PNG24:-'],
                                         input=data, capture_output=True, check=True, timeout=10,
@@ -138,16 +148,20 @@ async def run(args):
                             report['marker_signals'] = {token: token in signal for token in ['collaudo', 'dati', 'locali', 'persona', '085']}
                             raise ValueError('Fixture portrait marker missing; screenshot discarded, no touches.')
 
-                        async def tap_word(word, below_banner=False, last=False, dialog=False, switch=False, hold=.05):
-                            _, words, width, height = await snapshot(('confirm-' if dialog else 'before-') + word)
+                        async def tap_word(word, below_banner=False, last=False, dialog=False, switch=False, hold=.05, rightmost=False, action_sheet=False):
+                            stage = 'action-sheet-' if action_sheet else 'confirm-' if dialog else 'before-'
+                            _, words, width, height = await snapshot(stage + word)
                             aliases = {'segui': {'segui', 'segqui'},
                                        'immagine': {'immagine', 'apriimmagine'},
-                                       'ora': {'ora', '1ora'}}.get(word, {word})
+                                       'ora': {'ora', '1ora'},
+                                       'messaggi': {'messaggi', 'messaqqi'}}.get(word, {word})
                             matches = [w for w in words if w['text'].strip().lower() in aliases
                                        and (not below_banner or int(w['top']) > height * .17)
-                                       and (not dialog or height * .36 < int(w['top']) < height * .60)]
+                                       and (not dialog or height * .36 < int(w['top']) < height * .60)
+                                       and (not action_sheet or int(w['top']) > height * .70)]
                             check(prefix + '_target_' + word, bool(matches))
-                            target = (max if last else min)(matches, key=lambda w: int(w['top']))
+                            target = (max if last or rightmost else min)(
+                                matches, key=lambda w: int(w['left'] if rightmost else w['top']))
                             center_x = width * .85 if switch else int(target['left']) + int(target['width']) / 2
                             x = round(center_x * 65535 / width)
                             y = round((int(target['top']) + int(target['height']) / 2) * 65535 / height)
@@ -168,7 +182,7 @@ async def run(args):
                             anchors = [word for word in words if word['text'].strip() == '085']
                             check(prefix + '_post_anchor_' + action, bool(anchors))
                             x_ratio = {'comments': .108, 'reaction': .241, 'album': .374,
-                                       'bookmark': .894, 'reaction-menu': .108}[action]
+                                       'bookmark': .894, 'reaction-menu': .108, 'share': .374}[action]
                             offset = .274 if action == 'reaction-menu' else .128
                             y_pixel = int(anchors[0]['top']) + width * offset
                             check(prefix + '_visible_' + action, height * .16 < y_pixel < height * .88)
@@ -195,22 +209,65 @@ async def run(args):
                             finally:
                                 await hid.send_keyboard(keyboard)
 
-                        async def scroll_to(text_to_find, stage):
+                        async def scroll_to(text_to_find, stage, distance=.35):
                             for _ in range(4):
                                 text, _, _, _ = await snapshot(stage)
-                                if text_to_find in text:
+                                if text_to_find in text or (text_to_find == 'messaggi' and 'messaqqi' in text):
                                     return text
                                 x = round(65535 * .83)
                                 await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, round(65535 * .76))
                                 for step in range(1, 13):
-                                    y = round(65535 * (.76 - .35 * step / 12))
+                                    y = round(65535 * (.76 - distance * step / 12))
                                     await hid.send_touchscreen(TOUCHSCREEN_STATE_CONTACT, x, y)
                                     await asyncio.sleep(.025)
-                                await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, round(65535 * .41))
+                                await hid.send_touchscreen(TOUCHSCREEN_STATE_RELEASE, x, round(65535 * (.76 - distance)))
                                 await asyncio.sleep(.4)
                             return text
 
                         await snapshot('feed')
+                        if args.m3 and mode == 'm3-shares':
+                            await tap_post_action('share')
+                            await tap_word('persona')
+                            await tap_word('condividi', rightmost=True)
+                            text, _, _, _ = await snapshot('share-completed')
+                            check(prefix + '_composer_dismissed', '085' in text)
+                            async with await HouseArrestService.create(lockdown, bundle) as files:
+                                network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                            check(prefix + '_current_run', network.get('run_id') == run_id)
+                            check(prefix + '_contacts_read', '/api/native/contacts' in network['requests'])
+                            check(prefix + '_one_share', network['requests'].count('/api/native/shares') == 1)
+                            continue
+                        if args.m3:
+                            await tap_profile_tab()
+                            if mode == 'm3-blocks':
+                                await scroll_to('bloccati', 'before-block-list')
+                                await tap_word('bloccati')
+                                await tap_word('sblocca')
+                                await tap_word('sblocca', last=True)
+                                text, _, _, _ = await snapshot('unblocked')
+                                check(prefix + '_block_removed', 'non hai account bloccati' in text)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                check(prefix + '_current_run', network.get('run_id') == run_id)
+                                check(prefix + '_one_unblock', network['requests'].count('/api/native/relationship') == 1)
+                            else:
+                                await scroll_to('notifiche', 'before-notifications')
+                                await tap_word('notifiche')
+                                link, content, endpoint = {
+                                    'm3-alerts': ('evento', 'luogo sintetico', 'event?id='),
+                                    'm3-group-link': ('gruppo', 'gruppo sintetico', 'chat/group?id='),
+                                    'm3-chat-link': ('conversazione', 'conferma', 'chat/thread?'),
+                                }[mode]
+                                await scroll_to('apri ' + link, 'before-notification-link')
+                                await tap_word(link, last=True)
+                                text, _, _, _ = await snapshot('notification-destination')
+                                check(prefix + '_destination_opened', content in text)
+                                async with await HouseArrestService.create(lockdown, bundle) as files:
+                                    network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
+                                check(prefix + '_current_run', network.get('run_id') == run_id)
+                                check(prefix + '_destination_read', any(
+                                    path.startswith('/api/native/' + endpoint) for path in network['requests']))
+                            continue
                         if args.chat_thread:
                             await tap_profile_tab()
                             await scroll_to('messaggi', 'before-messages')
@@ -341,7 +398,7 @@ async def run(args):
                             await tap_word('accetta')
                             await tap_word('camminate')
                             text, _, _, _ = await snapshot('circle-posts')
-                            check(prefix + '_private_post', 'post riservato ai membri' in text)
+                            check(prefix + '_private_post', bool(re.search(r'post riservato ai memb[ir]+', text)))
                             async with await HouseArrestService.create(lockdown, bundle) as files:
                                 network = json.loads(await files.get_file_contents('/Documents/m2-ui-network.json'))
                             paths = network['requests']
@@ -363,7 +420,7 @@ async def run(args):
                                 )
                                 check(prefix + '_photo_in_tab', float(pixel.stdout) > .10)
                                 await tap_profile_tab()
-                                text, _, _, _ = await snapshot('own-profile')
+                                text = await scroll_to('foto profilo', 'own-profile', distance=.18)
                                 check(prefix + '_profile_tab_opens', 'foto profilo' in text)
                             else:
                                 check(prefix + '_first_caption', 'didascalia uno' in text)
@@ -609,7 +666,7 @@ async def run(args):
                                 check(prefix + '_outgoing_removed', 'richiesta inviata' not in text and 'smetti di seguire' not in text)
                                 await tap_word('blocca')
                                 await snapshot('block-confirmation')
-                                await tap_word('blocca', last=True)
+                                await tap_word('blocca', action_sheet=True, last=True)
                                 text, _, _, _ = await snapshot('blocked')
                                 check(prefix + '_blocked', 'hai bloccato questo profilo' in text and 'biografia sintetica' not in text)
                                 async with AccessibilityAudit(rsd) as ax:
@@ -702,6 +759,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', help='Run only a named case within the selected suite')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--m3', action='store_true', help='Exercise synthetic blocked accounts and notification destinations')
     mode.add_argument('--chat-thread', action='store_true', help='Exercise a synthetic direct encrypted thread')
     mode.add_argument('--chat-device', action='store_true', help='Exercise the protected synthetic chat identity')
     mode.add_argument('--chat-groups', action='store_true', help='Exercise synthetic group creation and invitations')

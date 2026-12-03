@@ -1,5 +1,12 @@
 # SN — manuale operativo del progetto
 
+## Completamento dello sviluppo M3 — 3 dicembre 2026
+
+Profilo → Account bloccati elenca i blocchi di chi è collegato. Post e
+commenti sono condivisibili verso cerchie e chat dirette. Le notifiche
+aprono anche evento, chat diretta e scheda del gruppo quando accessibili.
+[Contratto e collaudo](evidence/ios-m3-chiusura-2026-12-03.md).
+
 ## Notifiche e menzioni iOS — 3 dicembre 2026
 
 Da Profilo → Notifiche si possono leggere gli avvisi, aprire il profilo
@@ -256,7 +263,7 @@ non eseguire comandi che stampino ambiente o configurazioni risolte.
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](STATO-IOS.md) · [Ripresa](PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 ## Pubblicazione avanzata iOS — aggiornamento del 26 novembre 2026

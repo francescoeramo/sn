@@ -11,6 +11,9 @@ const fixture = vi.hoisted(() => ({
   avatar: null as { jpeg: string } | null,
   albumOwner: 'native-user',
   queryTable: '',
+  rowsByTable: {} as Record<string, object[]>,
+  eventAvailable: true,
+  groupAvailable: true,
   story: { id: '00000000-0000-4000-8000-000000000010', author_id: 'friend' } as {
     id: string;
     author_id: string;
@@ -53,7 +56,11 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
                 is_private: true,
               }
             : null
-          : fixture.queryTable === 'chat_devices' ? fixture.chatDevice
+          : fixture.queryTable === 'events' ? fixture.eventAvailable ? { title: 'Evento sintetico' } : null
+            : fixture.queryTable === 'chat_group_members' ? fixture.groupAvailable ? { group_id: fixture.story!.id } : null
+            : fixture.queryTable === 'chat_groups' ? { name: 'Gruppo sintetico' }
+            : fixture.queryTable === 'comments' ? fixture.rowsByTable.comments?.[0] ?? null
+            : fixture.queryTable === 'chat_devices' ? fixture.chatDevice
             : fixture.queryTable === 'profile_avatars' ? fixture.avatar
             : fixture.queryTable === 'circle_members' ? fixture.circleActive ? { circle_id: fixture.story!.id } : null
             : fixture.queryTable === 'collaborative_posts'
@@ -99,8 +106,8 @@ vi.mock('@/lib/server/supabase', async (importOriginal) => {
       fixture.queryCalls.push(['limit', count]);
       return query;
     },
-    then: (resolve: (value: { data: typeof fixture.rows; error: null }) => unknown) =>
-      Promise.resolve({ data: fixture.rows, error: null }).then(resolve),
+    then: (resolve: (value: { data: object[]; error: null }) => unknown) =>
+      Promise.resolve({ data: fixture.rowsByTable[fixture.queryTable] ?? fixture.rows, error: null }).then(resolve),
   };
   fixture.identity.db = {
     from: (table: string) => {
@@ -166,6 +173,9 @@ function get(route: string, token: string) {
 }
 beforeEach(() => {
   fixture.mfa = false;
+  fixture.rowsByTable = {};
+  fixture.eventAvailable = true;
+  fixture.groupAvailable = true;
   fixture.personAvailable = true;
   fixture.albumAvailable = true;
   fixture.circleActive = true;
@@ -1284,4 +1294,117 @@ it('native post detail is bearer-only and checks current visibility and expiry',
   expect(fixture.queryCalls).toContainEqual(['or', expect.stringMatching(/^expires_at\.is\.null,expires_at\.gt\./)]);
   fixture.story = null;
   expect((await get(path, 'Bearer valid')).status).toBe(404);
+});
+
+it('lists caller blocks only, with bounded UUID pagination', async () => {
+  const path = 'native/blocks';
+  expect((await get(path, '')).status).toBe(401);
+  fixture.mfa = true;
+  expect((await get(path, 'Bearer valid')).status).toBe(403);
+  fixture.mfa = false;
+  expect((await get(`${path}?after=invalid`, 'Bearer valid')).status).toBe(400);
+  const rows = Array.from({ length: 41 }, (_, index) => ({
+    blocked_id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+  }));
+  fixture.rowsByTable.blocks = rows;
+  const response = await get(`${path}?after=${personId}`, 'Bearer valid');
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(await response.json()).toEqual({
+    items: rows.slice(0, 40).map(({ blocked_id }) => blocked_id),
+    nextCursor: rows[39].blocked_id,
+  });
+  expect(fixture.queryCalls).toContainEqual(['eq', 'blocker_id', 'native-user']);
+  expect(fixture.queryCalls).toContainEqual(['gt', 'blocked_id', personId]);
+});
+
+it('opens notification event and group destinations only while visible', async () => {
+  for (const [route, fixtureKey, result] of [
+    ['native/event', 'eventAvailable', { title: 'Evento sintetico' }],
+    ['native/chat/group', 'groupAvailable', { name: 'Gruppo sintetico' }],
+  ] as const) {
+    const path = `${route}?id=${personId}`;
+    expect((await get(path, '')).status).toBe(401);
+    fixture.mfa = true;
+    expect((await get(path, 'Bearer valid')).status).toBe(403);
+    fixture.mfa = false;
+    expect((await get(`${route}?id=invalid`, 'Bearer valid')).status).toBe(400);
+    expect(await (await get(path, 'Bearer valid')).json()).toEqual(result);
+    fixture[fixtureKey] = false;
+    expect((await get(path, 'Bearer valid')).status).toBe(404);
+  }
+  expect(fixture.queryCalls).toContainEqual(['eq', 'user_id', 'native-user']);
+});
+
+it('shares ordinary posts and visible comments using the existing user mutation', async () => {
+  const path = 'native/shares';
+  const postId = fixture.story!.id;
+  const input = {
+    target_type: 'post', target_id: postId, destination_type: 'circle',
+    destination_id: personId, note: ' Da leggere ',
+  };
+  expect((await post(path, undefined, input)).status).toBe(401);
+  fixture.mfa = true;
+  expect((await post(path, 'Bearer valid', input)).status).toBe(403);
+  fixture.mfa = false;
+  expect((await post(path, 'Bearer valid', { ...input, user_id: personId })).status).toBe(400);
+  expect((await post(path, 'Bearer valid', { ...input, target_type: 'comment' })).status).toBe(404);
+  expect(mutate).not.toHaveBeenCalled();
+  expect((await post(path, 'Bearer valid', input)).status).toBe(200);
+  expect(mutate).toHaveBeenLastCalledWith({ type: 'share', ...input, note: 'Da leggere' }, false, fixture.identity);
+  const comment = { ...input, target_type: 'comment', target_id: personId, note: '' };
+  fixture.rowsByTable.comments = [{ id: personId, post_id: postId }];
+  expect((await post(path, 'Bearer valid', comment)).status).toBe(200);
+  expect(mutate).toHaveBeenLastCalledWith({ type: 'share', ...comment }, false, fixture.identity);
+});
+
+it('reads shares for the chosen circle or reciprocal chat and drops inaccessible targets', async () => {
+  const id = personId;
+  const postId = fixture.story!.id;
+  const created_at = '2026-12-03T11:00:00Z';
+  fixture.rowsByTable.shares = [
+    { id, user_id: 'native-user', target_type: 'comment', target_id: id, note: 'Nota', created_at },
+    { id: postId, user_id: 'native-user', target_type: 'post', target_id: id, note: 'Nascosta', created_at },
+  ];
+  fixture.rowsByTable.comments = [{ id, post_id: postId }];
+  fixture.rowsByTable.posts = [{ id: postId }];
+  const relativePath = `native/shares?destination=circle&id=${id}`;
+  expect((await get(relativePath, '')).status).toBe(401);
+  expect((await get(`${relativePath}&share_id=${postId}`, 'Bearer valid')).status).toBe(400);
+  fixture.circleActive = false;
+  expect((await get(relativePath, 'Bearer valid')).status).toBe(404);
+  fixture.circleActive = true;
+  const expected = {
+    items: [{ id, user_id: 'native-user', target_type: 'comment', post_id: postId, comment_id: id, note: 'Nota', created_at }],
+    nextCursor: null,
+  };
+  expect(await (await get(relativePath, 'Bearer valid')).json()).toEqual(expected);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'destination_id', id]);
+  const chat = `native/shares?destination=chat&id=${id}`;
+  expect((await get(chat, 'Bearer valid')).status).toBe(404);
+  fixture.rowsByTable.follows = [
+    { follower_id: 'native-user', following_id: id },
+    { follower_id: id, following_id: 'native-user' },
+  ];
+  expect(await (await get(chat, 'Bearer valid')).json()).toEqual(expected);
+  expect(fixture.queryCalls).toContainEqual([
+    'or', `and(user_id.eq.native-user,destination_id.eq.${id}),and(user_id.eq.${id},destination_id.eq.native-user)`,
+  ]);
+});
+
+it('pages reciprocal contacts under the caller profile policies', async () => {
+  const path = 'native/contacts';
+  expect((await get(path, '')).status).toBe(401);
+  fixture.mfa = true;
+  expect((await get(path, 'Bearer valid')).status).toBe(403);
+  fixture.mfa = false;
+  expect((await get(`${path}?after=invalid`, 'Bearer valid')).status).toBe(400);
+  const items = [{ id: personId, username: 'test', display_name: 'Contatto', bio: '' }];
+  fixture.rowsByTable.profiles = items.map((item) => ({ ...item, outgoing: [], incoming: [] }));
+  const response = await get(`${path}?after=${personId}`, 'Bearer valid');
+  expect(await response.json()).toEqual({ items, nextCursor: null });
+  expect(fixture.queryCalls).toContainEqual(['eq', 'outgoing.following_id', 'native-user']);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'incoming.follower_id', 'native-user']);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'incoming.accepted', true]);
+  expect(fixture.queryCalls).toContainEqual(['eq', 'outgoing.accepted', true]);
+  expect(fixture.queryCalls).toContainEqual(['gt', 'id', personId]);
 });

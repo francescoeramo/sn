@@ -3,7 +3,7 @@
 <!-- sn-ios-context:start -->
 > **Checkpoint iOS — 3 dicembre 2026.** M2 è implementata e il proprietario ha
 > confermato il player. Resta il collaudo Supabase multi-account dei viewer.
-> M3.4 include notifiche interne e preferenza sulle menzioni. [Stato e verifiche](../STATO-IOS.md) · [Ripresa](../PROSSIMA-SESSIONE.md)
+> M3 è implementata. Restano i collaudi con account reali. [Stato e verifiche](../STATO-IOS.md) · [Ripresa](../PROSSIMA-SESSIONE.md)
 <!-- sn-ios-context:end -->
 
 Lavora in italiano. Usa il modello configurato nella sessione e completa l'incarico con modifiche piccole e verificabili.
@@ -13,8 +13,8 @@ Leggi AGENTS.md e il manuale come richiesto dal repository. Per iOS carica la sk
 ## Stato e incremento successivo
 
 Leggi [STATO-IOS.md](../STATO-IOS.md) e [PROSSIMA-SESSIONE.md](../PROSSIMA-SESSIONE.md).
-Checkpoint del 3 dicembre 2026. Per riprendere da M3.4 e dal collaudo M2
-leggi lo stato e i gate in docs/STATO-IOS.md.
+Checkpoint del 3 dicembre 2026. M2 e M3 sono implementate. Per riprendere
+dai collaudi aperti, leggi docs/STATO-IOS.md e docs/PROSSIMA-SESSIONE.md.
 Il dettaglio autorevole resta nello stato, senza ripetere le tappe concluse.
 Per Gemini è disponibile anche [GEMINI.md](../../GEMINI.md).
 

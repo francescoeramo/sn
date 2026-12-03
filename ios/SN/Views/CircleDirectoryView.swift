@@ -135,6 +135,7 @@ private struct CirclePostsView: View {
     var body: some View {
         List {
             if scenePhase == .active {
+                NavigationLink("Condivisioni") { SharedItemsView(destination: .circle, id: circle.id) }
                 ForEach(posts) { post in
                     PostRow(post: post, author: coordinator.profiles.first { $0.id == post.author_id })
                 }
